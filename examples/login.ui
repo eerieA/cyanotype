@@ -1,0 +1,15 @@
+# Login screen — brace-delimited syntax.
+# Props live on the header line; braces hold only children.
+screen "Login" {
+    column padded gap:16 {
+        text "Welcome back" size:xl
+        text "Sign in to continue" size:sm
+        input placeholder:"Email"
+        input placeholder:"Password"
+        row gap:8 justify:flex-end {
+            button "Cancel"
+            button "Sign in" variant:primary
+        }
+        text "Forgot password?" size:sm
+    }
+}
