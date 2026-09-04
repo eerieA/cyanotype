@@ -56,7 +56,7 @@ Brace-delimited, CSS-like. Each node is a header line plus an optional `{ }` blo
 | Type | Role | Notes |
 |---|---|---|
 | `screen` | frame | labeled card; holds one layout child |
-| `row` / `column` | layout | flexbox; props `gap`, `padded`/`pad`, `align`, `justify` |
+| `row` / `column` | layout | flexbox; props `gap`, `padded`/`pad`, `align`, `justify`. `row` also takes `fill` — children divide the row evenly instead of shrink-wrapping, for nav/tab bars |
 | `box` | layout | dashed-border container |
 | `text` | content | prop `size:` (`sm`/`md`/`lg`/`xl`) |
 | `button` | control | prop `variant:primary` |

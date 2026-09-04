@@ -36,8 +36,10 @@ const emitters = {
   column: (n, kids) =>
     `<div class="stack" style="${containerStyle(n.props, "column")}">${kids}</div>`,
 
-  row: (n, kids) =>
-    `<div class="stack" style="${containerStyle(n.props, "row")}">${kids}</div>`,
+  row: (n, kids) => {
+    const fill = n.props.fill ? " stack-fill" : "";
+    return `<div class="stack${fill}" style="${containerStyle(n.props, "row")}">${kids}</div>`;
+  },
 
   box: (n, kids) =>
     `<div class="box" style="${containerStyle(n.props, "column")}">${kids}</div>`,
@@ -88,8 +90,22 @@ const STYLESHEET = `
   .stack { min-width: 0; }
   .box { border: 1px dashed #bbb; padding: 12px; border-radius: 4px; }
   .text { color: #333; }
-  .btn { padding: 8px 16px; border: 1px solid #999; border-radius: 4px;
+  /* A too-long label is truncated by the browser rather than overflowing its
+     button. min-width:0 is what lets a flex item shrink below its content
+     width; without it the ellipsis never engages. */
+  .btn { min-width: 0; overflow: hidden; text-overflow: ellipsis;
+         white-space: nowrap;
+         padding: 8px 16px; border: 1px solid #999; border-radius: 4px;
          background: #eee; color: #333; cursor: pointer; font-size: 14px; }
+  /* In a fill row, children divide the row evenly instead of shrink-wrapping
+     — a nav bar's items span the bar as they do in a real UI. Opt-in, because a
+     row of actions (Cancel / Sign in) wants the opposite and relies on
+     justify: to place its shrink-wrapped buttons. */
+  .stack-fill > * { flex: 1; }
+  /* A filled button gets its width from the row, so its horizontal padding is
+     no longer holding the button open — it only steals room from the label and
+     makes the ellipsis engage early ("HO…" on a 70px tab). */
+  .stack-fill > .btn { padding-left: 6px; padding-right: 6px; text-align: center; }
   .btn-primary { background: #3355dd; border-color: #3355dd; color: #fff; }
   .input { padding: 8px 10px; border: 1px solid #bbb; border-radius: 4px;
            color: #999; background: #fff; font-size: 14px; }
