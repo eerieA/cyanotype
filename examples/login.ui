@@ -1,4 +1,4 @@
-# Login screen — brace-delimited syntax.
+# Login screen - brace-delimited syntax.
 # Props live on the header line; braces hold only children.
 screen "Login" {
     column padded gap:16 {

@@ -1,4 +1,4 @@
-// SPIKE — throwaway. See docs/engineering/build-plan.md §3.2 and FINDINGS.md.
+// SPIKE - throwaway. See docs/engineering/build-plan.md §3.2 and FINDINGS.md.
 //
 // The manifest: what the render stage hands Layer 2 so it can route edges while
 // treating a screen as opaque. Layer 2 gets {size, anchors} -- numbers, never

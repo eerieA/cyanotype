@@ -1,4 +1,4 @@
-// SPIKE — throwaway. Measures the manifest's arithmetic against the browser's
+// SPIKE - throwaway. Measures the manifest's arithmetic against the browser's
 // real layout, so the error is a number rather than an impression.
 //
 // Checks CONTAINER anchors (the row-anchor model), not leaf rects. Reports each

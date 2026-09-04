@@ -98,12 +98,12 @@ const STYLESHEET = `
          padding: 8px 16px; border: 1px solid #999; border-radius: 4px;
          background: #eee; color: #333; cursor: pointer; font-size: 14px; }
   /* In a fill row, children divide the row evenly instead of shrink-wrapping
-     — a nav bar's items span the bar as they do in a real UI. Opt-in, because a
+     - a nav bar's items span the bar as they do in a real UI. Opt-in, because a
      row of actions (Cancel / Sign in) wants the opposite and relies on
      justify: to place its shrink-wrapped buttons. */
   .stack-fill > * { flex: 1; }
   /* A filled button gets its width from the row, so its horizontal padding is
-     no longer holding the button open — it only steals room from the label and
+     no longer holding the button open - it only steals room from the label and
      makes the ellipsis engage early ("HO…" on a 70px tab). */
   .stack-fill > .btn { padding-left: 6px; padding-right: 6px; text-align: center; }
   .btn-primary { background: #3355dd; border-color: #3355dd; color: #fff; }

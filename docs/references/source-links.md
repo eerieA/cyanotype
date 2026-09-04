@@ -1,6 +1,6 @@
-# Reference corpus — sources
+# Reference corpus - sources
 
-The wireframes and flow diagrams that `../engineering/component-scope.md` derives the DSL's vocabulary from. They are the work of the designers credited below and remain their copyright, so the image and PDF files are not redistributed here — this file points at every original instead. To follow the scope document's citations, fetch the sources from these links into this folder under the filenames on the left.
+The wireframes and flow diagrams that `../engineering/component-scope.md` derives the DSL's vocabulary from. They are the work of the designers credited below and remain their copyright, so the image and PDF files are not redistributed here - this file points at every original instead. To follow the scope document's citations, fetch the sources from these links into this folder under the filenames on the left.
 
 Accountability-buddy-by-pronab-biswas.jpg
 https://www.behance.net/gallery/113094173/Accountability-buddy-Productivity-App

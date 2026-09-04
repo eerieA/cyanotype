@@ -1,4 +1,4 @@
-# Spike fixture — pet-sitting/03pet-sitters-list at reduced fidelity.
+# Spike fixture - pet-sitting/03pet-sitters-list at reduced fidelity.
 # Sitter cards become boxes; the search field becomes an input. See 02menu.ui.
 
 screen "Pet-sit" {

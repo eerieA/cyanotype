@@ -1,6 +1,6 @@
 # cyanotype
 
-A text-based DSL for authoring static UI/UX wireframes. Write a concise description of a screen and compile it to a standalone HTML page — no motion, no runtime, no dependencies. The point is fast, readable, versionable wireframes regardless of visual appeals.
+A text-based DSL for authoring static UI/UX wireframes. Write a concise description of a screen and compile it to a standalone HTML page - no motion, no runtime, no dependencies. The point is fast, readable, versionable wireframes regardless of visual appeals.
 
 *Cyanotype* is the photographic process that gave us the blueprint: cheap to make, nicely provisional, and hard to be confused with the finished building.
 
@@ -24,7 +24,7 @@ compiles to a phone-width login card: an "xl" heading, two inputs stacked, and a
 
 ## Quick start
 
-Requires [Node](https://nodejs.org) (tested on v24). No `npm install` — zero dependencies.
+Requires [Node](https://nodejs.org) (tested on v24). No `npm install` - zero dependencies.
 
 ```bash
 # compile a .ui file to HTML (writes build/login.html)
@@ -56,14 +56,14 @@ Brace-delimited, CSS-like. Each node is a header line plus an optional `{ }` blo
 | Type | Role | Notes |
 |---|---|---|
 | `screen` | frame | labeled card; holds one layout child |
-| `row` / `column` | layout | flexbox; props `gap`, `padded`/`pad`, `align`, `justify`. `row` also takes `fill` — children divide the row evenly instead of shrink-wrapping, for nav/tab bars |
+| `row` / `column` | layout | flexbox; props `gap`, `padded`/`pad`, `align`, `justify`. `row` also takes `fill` - children divide the row evenly instead of shrink-wrapping, for nav/tab bars |
 | `box` | layout | dashed-border container |
 | `text` | content | prop `size:` (`sm`/`md`/`lg`/`xl`) |
 | `button` | control | prop `variant:primary` |
 | `input` | control | prop `placeholder:"…"` |
 | `image` | content | props `w`, `h` |
 
-This is the v1 vocabulary; more components (checkbox, select, card, heading, …) are planned — see [docs/engineering/architecture.md](docs/engineering/architecture.md).
+This is the v1 vocabulary; more components (checkbox, select, card, heading, …) are planned - see [docs/engineering/architecture.md](docs/engineering/architecture.md).
 
 ## How it works
 
@@ -71,13 +71,13 @@ This is the v1 vocabulary; more components (checkbox, select, card, heading, …
 .ui source  →  parser  →  AST  →  renderer  →  HTML/CSS
 ```
 
-- **`src/parser.js`** — tokenizes and parses the brace grammar into an AST (`{ type, label, props, children }`). Syntax only; it knows nothing about which element types or props are valid.
-- **`src/renderer.js`** — walks the AST and emits a standalone HTML document. Layout is delegated to the browser: `row`/`column` become flexbox, so there is no layout math in the code.
-- **`src/cli.js`** — the entry point wiring the two together.
+- **`src/parser.js`** - tokenizes and parses the brace grammar into an AST (`{ type, label, props, children }`). Syntax only; it knows nothing about which element types or props are valid.
+- **`src/renderer.js`** - walks the AST and emits a standalone HTML document. Layout is delegated to the browser: `row`/`column` become flexbox, so there is no layout math in the code.
+- **`src/cli.js`** - the entry point wiring the two together.
 
-The AST shape is the stable contract between the halves — it's what let the surface syntax change from indentation-based to brace-based without touching the renderer.
+The AST shape is the stable contract between the halves - it's what let the surface syntax change from indentation-based to brace-based without touching the renderer.
 
-For the full design — the planned validation stage, the component registry as single source of truth, and the decision records behind it — read [docs/engineering/architecture.md](docs/engineering/architecture.md). Note that the validator, registry, and doc generator described there are **planned, not yet implemented**; the code is authoritative for what exists today.
+For the full design - the planned validation stage, the component registry as single source of truth, and the decision records behind it - read [docs/engineering/architecture.md](docs/engineering/architecture.md). Note that the validator, registry, and doc generator described there are **planned, not yet implemented**; the code is authoritative for what exists today.
 
 ## Layout
 
@@ -85,7 +85,7 @@ For the full design — the planned validation stage, the component registry as 
 src/                 parser.js · renderer.js · cli.js
 examples/            *.ui sample sources
 docs/engineering/    architecture.md · component-scope.md · build-plan.md
-docs/references/     source-links.md — links to the reference corpus (the third-party
+docs/references/     source-links.md - links to the reference corpus (the third-party
                      images themselves are not redistributed; see that file)
 build/               compiler output (git-ignored)
 ```

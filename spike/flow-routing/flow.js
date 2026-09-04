@@ -1,4 +1,4 @@
-// SPIKE — throwaway. See docs/engineering/build-plan.md §3.2.
+// SPIKE - throwaway. See docs/engineering/build-plan.md §3.2.
 //
 // Layer 2: place two screens on an author-declared grid and route one orthogonal
 // edge from a control inside the first to the second.

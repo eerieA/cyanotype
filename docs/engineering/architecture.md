@@ -3,7 +3,7 @@
 The design of the wireframe DSL, its component vocabulary, and the pipeline that
 turns source text into rendered HTML. This is the DSL's source of truth for
 *intent*; the code is the source of truth for *what exists today*. Where the two
-disagree, the code wins and this doc is stale — fix it.
+disagree, the code wins and this doc is stale - fix it.
 
 ## 1. The problem this architecture solves
 
@@ -11,11 +11,11 @@ The toolchain works, but the DSL's **vocabulary has no single home**:
 
 - Valid element *types* are implied by the `emitters` table in `renderer.js`.
 - Valid *props* are implied by `containerStyle` and each emitter's body.
-- The parser knows *neither* — it accepts any word as a type and any `k:v` as a
+- The parser knows *neither* - it accepts any word as a type and any `k:v` as a
   prop. `screan "X"` or `button color:hotpink` parse happily and only surface
   (as a thrown "Unknown node type") at render time, with no line number.
 
-So the same fact — "a `button` has a `variant` prop and takes no children" — is
+So the same fact - "a `button` has a `variant` prop and takes no children" - is
 nowhere stated once. Adding a component means editing the renderer and hoping the
 parser/docs keep up. There is no validation layer and no author documentation.
 
@@ -28,11 +28,11 @@ becomes one registry entry.
 
 These five roles are the **Layer-1 (screen)** vocabulary. Layer 2 adds a small
 orthogonal set of flow constructs (`flow`, `stage`, `step`, `decision`, `terminal`,
-`note`, edges) that do not participate in these roles — see ADR-004 and
+`note`, edges) that do not participate in these roles - see ADR-004 and
 `component-scope.md` §4.
 
 A wireframe is a tree of **components**. Every component shares one shape
-(`{ type, label, props, children }` — the AST node) but plays one of a few
+(`{ type, label, props, children }` - the AST node) but plays one of a few
 **roles**, borrowed from how UX practice groups UI elements. The role determines
 the nesting rules the validator enforces.
 
@@ -105,15 +105,15 @@ tags.
 scoped to one type (`field`), on the theory that pre-grouped patterns are a
 convenience. The corpus says otherwise: bars, list rows, tables, and tiles repeat
 across nearly every reference, and hand-assembling them from rows and columns is
-precisely where authoring a wireframe in text becomes verbose enough to lose to a
-drawing tool. `component-scope.md` §3.4 promotes a composite whenever two
+where authoring a wireframe in text becomes verbose enough to lose to a drawing
+tool. `component-scope.md` §3.4 promotes a composite whenever two
 independent references show it.
 
 ## 3. Pipeline architecture
 
 Four stages, one stable data contract (the AST) between the front and back halves.
 The registry is a shared dependency of validate + render + docs, but *not* of the
-parser — that separation is what keeps the syntax layer swappable (it already
+parser - that separation is what keeps the syntax layer swappable (it already
 survived the indentation→brace change untouched).
 
 ```mermaid
@@ -152,16 +152,16 @@ the surface syntax without touching the vocabulary. Each half has exactly one
 reason to change.
 
 **The `x:` repeat count is the one grammar-level addition** (`component-scope.md`
-§3.5 — `card x:8 { … }`, "render this subtree N times"). It belongs to the parser
+§3.5 - `card x:8 { … }`, "render this subtree N times"). It belongs to the parser
 without breaking that ignorance, because it is syntax that applies to *any* node
 and names no component. It is not a loop over data; there is no data. Whether it
 expands during parse or survives into the AST as a node field is a live question:
 expanding early keeps every later stage unaware of it, but costs the validator its
 ability to report "8 identical cards" as one diagnostic rather than eight, and
 inflates the tree the renderer walks. Expanding at render, after validation, gets
-both — at the price of one field on the node, which ADR-003 constrains.
+both - at the price of one field on the node, which ADR-003 constrains.
 
-**Fidelity is an argument to the render stage, never an AST field** — a stop
+**Fidelity is an argument to the render stage, never an AST field** - a stop
 (`wire`/`lofi`/`mid`) selects a stylesheet, so one source renders at any fidelity.
 See §6 and `component-scope.md` §5.
 
@@ -170,7 +170,7 @@ See §6 and `component-scope.md` §5.
 Every component is one entry. This is the shape the whole architecture pivots on:
 
 ```js
-// components/registry.js  (illustrative — not yet implemented)
+// components/registry.js  (illustrative - not yet implemented)
 button: {
   role: 'control',
   label: 'optional',              // 'required' | 'optional' | 'none'
@@ -190,13 +190,12 @@ button: {
 - `render` → what the renderer calls (replaces today's `emitters` table entry).
 - `doc` → the prose that docs-gen emits.
 
-One entry feeds validation, rendering, *and* documentation. That is the single
-source of truth made concrete.
+One entry feeds validation, rendering, and documentation.
 
 **Two demands the corpus places on this shape, unresolved:**
 
 *Props that exclude each other.* `screen` takes `frame:` (a device preset) or
-`size:` (explicit dimensions), never both — `component-scope.md` §3.0. A `props`
+`size:` (explicit dimensions), never both - `component-scope.md` §3.0. A `props`
 map of independent schemas cannot say that. Either an entry grows a
 `conflicts: [['frame','size']]` field, or such rules live as hand-written checks in
 the validator. Prefer the declarative field only if a second component needs it;
@@ -227,19 +226,16 @@ docs/
     component-scope.md   # what the DSL must express, traced to the corpus
     build-plan.md        # what gets built in what order, and why that order
   references/            # the reference corpus
-  dsl-reference.md       # GENERATED — do not hand-edit
+  dsl-reference.md       # GENERATED - do not hand-edit
 examples/*.ui
 ```
 
 Layer 2 is absent from this layout on purpose. Its flow graph, grid placement, and
 arrow routing are a distinct back half that consumes rendered screens as opaque
-boxes, and its module boundaries should be drawn when Layer 1 is done — that
-sequencing is the whole reason ADR-004's dependency runs one way. Guessing at file
-names now would be the speculative structure the rest of this section avoids.
+boxes, and its module boundaries should be drawn when Layer 1 is done.
 
-Nothing above is speculative structure-for-its-own-sake: each new file exists
-because a stage needs it, and `style.js`/`theme.css.js` just relocate code that
-already lives (tangled) inside `renderer.js`.
+Each new file above exists because a stage needs it; `style.js`/`theme.css.js`
+just relocate code that already lives (tangled) inside `renderer.js`.
 
 ## 5. Architecture Decision Records
 
@@ -256,10 +252,10 @@ validator and renderer read it; author docs are generated from it. The parser
 remains vocabulary-agnostic.
 
 **Alternatives considered:**
-- *Rules stay in the renderer (status quo)* — least work, but the drift and
+- *Rules stay in the renderer (status quo)* - least work, but the drift and
   missing-validation problems remain unsolved. Rejected: doesn't address the
   stated goal.
-- *OOP class hierarchy (Component→Container→Button…)* — conventional, but a
+- *OOP class hierarchy (Component→Container→Button…)* - conventional, but a
   component here is essentially a data record (props schema + a render function).
   Classes add ceremony (a file + subclass + registration per component) without
   buying polymorphism we need. See ADR-002.
@@ -303,68 +299,82 @@ on the node.
 
 **Consequences:** (+) Any stage can be rewritten in isolation as long as it honors
 the shape. (−) Cross-cutting data (source line numbers for errors) must be carried
-alongside, not stuffed into the node — the parser will need to attach a `line` to
+alongside, not stuffed into the node - the parser will need to attach a `line` to
 nodes for diagnostics, the one sanctioned addition.
 
 ### ADR-004: Screen-flow diagrams as a second layer over the screen layer
 
 **Status:** Accepted
 
-**Context:** The reference corpus contains two genres — screen wireframes and
-screen-flow diagrams — and in the flow diagrams *every graph node is a wireframe*
+**Context:** The reference corpus contains two genres - screen wireframes and
+screen-flow diagrams - and in the flow diagrams *every graph node is a wireframe*
 (see `component-scope.md` §1). General diagram languages (Mermaid, PlantUML, D2) are
 awkward at both genres for one reason: they offer a graph whose node content is a
 string, not a component tree.
 
 **Decision:** Two layers with a strict one-way dependency. **Layer 1 (screen)** is a
-tree of components — the vocabulary in §2. **Layer 2 (flow)** is a graph whose nodes
+tree of components - the vocabulary in §2. **Layer 2 (flow)** is a graph whose nodes
 *reference* Layer-1 screens by name, plus decision/terminal nodes, labeled edges,
 stages, and notes. Flow references screens; **a screen never knows it is in a flow.**
 
-Layer 2 consumes Layer-1 output as opaque boxes — it needs each screen's rendered
-size, never its internals. The one exception is edge addressing: an edge may target
-`screen.element` (the corpus draws arrows from specific controls), which is
-read-only — it addresses an element, never modifies it.
+Layer 2 consumes Layer-1 output as opaque boxes. What it receives is each screen's
+rendered **geometry** - its size, plus a table of named anchors with their rects -
+and never the component tree. Edge addressing is why the table is needed: an edge
+may target `screen.element` (the corpus draws arrows from specific controls), and a
+bounding box alone cannot locate a bar inside a screen. The relationship stays
+read-only in both directions - Layer 2 addresses an anchor, never modifies it, and
+a screen is rendered without knowing whether anything addresses it.
+
+This wording is narrower than it first was ("needs each screen's rendered size,
+never its internals"), which the routing spike showed to be unimplementable: no
+edge can leave a specific control if a size is all that crosses the boundary. The
+anchor table makes addressing possible while keeping the tree on Layer 1's side.
+What may be addressed is a separate question, settled in `component-scope.md` §4:
+containers, not arbitrary leaves.
 
 **Alternatives considered:**
-- *Screens only; flows drawn elsewhere* — halves the value. The corpus's flow
+- *Screens only; flows drawn elsewhere* - halves the value. The corpus's flow
   diagrams are wireframe-valued graphs, which is the gap no existing tool fills.
-- *One flat language mixing layout and graph constructs* — rejected: without the
+- *One flat language mixing layout and graph constructs* - rejected: without the
   one-way dependency, flow concerns leak into the screen tree and a screen stops
   being renderable alone.
-- *General-purpose flowchart support (swimlanes, system boundaries, data stores)* —
+- *General-purpose flowchart support (swimlanes, system boundaries, data stores)* -
   rejected as a non-goal. A node that is not a screen dissolves this DSL's only
   advantage over Mermaid.
 
 **Consequences:**
-- (+) Layer 2 adds no component vocabulary — six node/edge kinds and a reference.
+- (+) Layer 2 adds no component vocabulary - six node/edge kinds and a reference.
 - (+) A screen renders alone; a one-screen flow renders as that screen.
 - (+) One screen may be referenced by many steps, for free.
 - (+) No scaling policy is needed: a flow is single-device, so every node shares one
   frame. Layer 2 holds screens as opaque rendered boxes and could not relayout a
-  watch screen to desktop width even if asked — see `component-scope.md` §2.
+  watch screen to desktop width even if asked - see `component-scope.md` §2.
 - (−) Layer 2 needs a positioning model, which the box model does not supply (see §7).
 - (−) Layer 1 must be finished first; the layer's cheapness depends on screens being
   self-contained.
+- (−) The render stage must emit the anchor table, so it acquires a second output
+  besides HTML. Computing an anchor's position is layout arithmetic the renderer
+  otherwise delegates entirely to the browser, and that arithmetic is exact only for
+  the constrained anchors `component-scope.md` §4 admits.
 
 ## 6. Non-goals (explicit scope boundaries)
 
 Recording these so they aren't silently designed-in later:
 
-- **No motion / interaction / animation** — static wireframes only. Layer-2 edges denote navigation, not animation.
-- **No per-element visual control** — no `color`/`font`/`padding`/`margin` props on
+- **No motion / interaction / animation** - static wireframes only. Layer-2 edges denote navigation, not animation.
+- **No per-element visual control** - no `color`/`font`/`padding`/`margin` props on
   individual elements. An element says what it *is*; the renderer decides how it
   looks. Admitting these makes the DSL a worse CSS.
-- **Styling is a fidelity knob, not vocabulary** — a fixed set of fidelity stops
+- **Styling is a fidelity knob, not vocabulary** - a fixed set of fidelity stops
   (`wire`/`lofi`/`mid`) selects a stylesheet at the render stage; fidelity never
   reaches the AST. The registry's `render` returning class names is what makes this
-  work. There is no high-fidelity stop — see `component-scope.md` §5.
-- **Not a general-purpose flowchart language** — screen-flows only; no swimlanes,
+  work. There is no high-fidelity stop - see `component-scope.md` §5.
+- **Not a general-purpose flowchart language** - screen-flows only; no swimlanes,
   system boundaries, or data stores (ADR-004).
-- **No responsive breakpoints** in v1 — a screen is one fixed width. Because
+- **No responsive breakpoints** in v1 - a screen is one fixed width. Because
   rendering targets flexbox, adding breakpoints later is a stylesheet concern, not
   an AST concern; deferred deliberately, not blocked.
-- **No live editor / watch mode** — out of scope for the language architecture.
+- **No live editor / watch mode** - out of scope for the language architecture.
 
 ## 7. Risks
 
@@ -374,7 +384,7 @@ Recording these so they aren't silently designed-in later:
 | Validator and renderer read the registry differently and diverge | Single import, single shape; a smoke test compiles every example *through validate* so the two agree on every shipped component. |
 | Generated docs drift from code | docs-gen runs in the smoke test; a stale `dsl-reference.md` fails CI. Header says GENERATED. |
 | Scope creep into theming/responsive/motion | §6 is the contract; new scope needs a new ADR. |
-| Vocabulary grows by anecdote — every new reference adds types until the registry is a UI-kit catalogue | `component-scope.md`'s two-sighting rule: a construct enters only when two *independent* references show it. It is what keeps the inventory falsifiable rather than a matter of taste, and it has already been applied retrospectively. |
-| **Layer-2 positioning has no box-model answer.** Arrows between arbitrary boxes need absolute positions and routed paths — the one genuinely new engineering problem in ADR-004. | v1 uses an **author-placed grid**: the author declares stages and rows, the renderer places screens and routes orthogonal arrows. Deterministic, no layout engine, and it matches the corpus — all three flow references are built on a visible column grid. Auto-layout is deferred, not assumed. |
-| The registry and Layer-2 routing are independent unknowns, and building them together entangles them — a `flow` entry in the registry, a `render` closure on a `step` — which is ADR-004's leak arriving through the build order rather than through the language. | Keep them in separate files with no import between them: routing work consumes *rendered* screen output only. That separation doubles as the test of ADR-004's opacity claim — see `build-plan.md` §3.1. |
+| Vocabulary grows by anecdote - every new reference adds types until the registry is a UI-kit catalogue | `component-scope.md`'s two-sighting rule: a construct enters only when two *independent* references show it. It is what keeps the inventory falsifiable rather than a matter of taste, and it has already been applied retrospectively. |
+| **Layer-2 positioning has no box-model answer.** Arrows between arbitrary boxes need absolute positions and routed paths - the one genuinely new engineering problem in ADR-004. | v1 uses an **author-placed grid**: the author declares stages and rows, the renderer places screens and routes orthogonal arrows. Deterministic, no layout engine, and it matches the corpus - all three flow references are built on a visible column grid. Auto-layout is deferred, not assumed. |
+| The registry and Layer-2 routing are independent unknowns, and building them together entangles them - a `flow` entry in the registry, a `render` closure on a `step` - which is ADR-004's leak arriving through the build order rather than through the language. | Keep them in separate files with no import between them: routing work consumes *rendered* screen output only. That separation doubles as the test of ADR-004's opacity claim - see `build-plan.md` §3.1. |
 ```

@@ -1,4 +1,4 @@
-# Spike fixture — hostile case for the row-anchor model.
+# Spike fixture - hostile case for the row-anchor model.
 #
 # 04wrap.ui predicted every line count correctly, but its text was comfortably
 # mid-line. The failure mode to hunt is text whose natural width lands within a

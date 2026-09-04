@@ -1,4 +1,4 @@
-# Spike fixture — stresses the one unknown in the row-anchor model.
+# Spike fixture - stresses the one unknown in the row-anchor model.
 #
 # 02menu.ui has no wrapping text, so its clean y-offsets proved nothing about
 # the wrapping case. Here two long paragraphs sit ABOVE the tabbar, so any

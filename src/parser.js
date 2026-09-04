@@ -7,7 +7,7 @@
 //
 // A prop is either a bare flag (`padded`) or a `key:value` pair (`gap:16`,
 // `size:xl`, `placeholder:"Email"`). Props live ONLY on the header line; braces
-// hold ONLY children — so `{}` always means "contains", never "is configured
+// hold ONLY children - so `{}` always means "contains", never "is configured
 // by", and leaf elements (text/input/button) need no braces. Whitespace and
 // indentation are insignificant.
 
@@ -101,7 +101,7 @@ function parse(source) {
 
     const node = { type: head.value, label: null, props: {}, children: [] };
 
-    // Header words up to a `{`, `}`, or the next node — but header words and
+    // Header words up to a `{`, `}`, or the next node - but header words and
     // sibling nodes both look like bare words, so we stop the header at the
     // first token that begins a new line's node. We approximate that with:
     // header words continue while they are props/labels/flags on the SAME line.
