@@ -1,0 +1,61 @@
+#!/bin/sh
+# Reject em dashes and en dashes in staged text. Added lines only.
+#
+# Ranges are the exception: a dash BETWEEN two word characters ("4-8 rows",
+# "`02`-`08`", "1-2k") means "through" and is allowed. Only a dash used as
+# punctuation, with a space or nothing on at least one side, is rejected.
+#
+# Perl does the matching, not `grep -P`: Git Bash ships a grep whose PCRE support
+# is disabled outside UTF-8 locales ("supports only unibyte and UTF-8 locales"),
+# which made an earlier version of this hook skip itself silently on this machine.
+
+if ! command -v perl >/dev/null 2>&1; then
+	echo "pre-commit: perl not found, cannot run the dash check." >&2
+	echo "pre-commit: install perl or bypass with --no-verify." >&2
+	exit 1
+fi
+
+# Emits "<line>: <text>" for each added line holding a punctuation dash.
+# A backtick counts as a word character because the docs write ranges as `02`-`08`.
+scan() {
+	perl -CSD -ne '
+		next unless s/^\+//;
+		next if /^\+\+/;
+		print "$.: $_" if /(?<![\w`])[\x{2014}\x{2013}]|[\x{2014}\x{2013}](?![\w`])/;
+	'
+}
+
+failed=""
+
+# --diff-filter=d skips deletions; a deleted file has no added lines to check.
+files=$(git diff --cached --name-only --diff-filter=d)
+
+# IFS=newline so paths with spaces survive.
+OLDIFS=$IFS
+IFS='
+'
+for file in $files; do
+	# Skip binaries: git reports "-" for their numstat line counts.
+	case "$(git diff --cached --numstat -- "$file" | cut -f1)" in
+		-) continue ;;
+	esac
+
+	hits=$(git diff --cached -U0 -- "$file" | scan)
+
+	if [ -n "$hits" ]; then
+		echo "$file"
+		echo "$hits" | sed 's/^/    /'
+		echo ""
+		failed=1
+	fi
+done
+IFS=$OLDIFS
+
+if [ -n "$failed" ]; then
+	echo "Em/en dash found in the staged lines above."
+	echo "Use a comma, colon, parentheses, or a period. Ranges (4-8, \`02\`-\`08\`) are allowed."
+	echo "To commit anyway: git commit --no-verify"
+	exit 1
+fi
+
+exit 0

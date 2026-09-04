@@ -443,7 +443,7 @@ the same prop from the one ruled out above. A tab bar's four labels share one ty
 size, and stating it four times is both verbose and a thing that drifts when one is
 edited; `row size:lg { … }` would set the scale for the row's leaves and say nothing
 about the row's own dimensions. The two readings need distinguishing before either is
-built: one sizes-the box, the other sizes the text inside it, and the current single
+built: one sizes the box, the other sizes the text inside it, and the current single
 prop name cannot carry both.
 
 This has practical weight beyond concision. A leaf whose label exceeds its share of a
@@ -465,9 +465,9 @@ spatial UI, and six references were gathered to settle it: `samsung-centerstage-
 `Dishonored-radial-menu`, `Fortnite-radial-menu`, `honeycomb-layout`,
 `built-by-buffalo-hexagonal-layout`, `the-sequence-game-ui-1`. They resolve in opposite
 directions: the two candidates look alike only until the references are compared.
--
+
 **Radial: admitted.** Three independent references converging across an appliance and two
-unrelated games — see `radialmenu` in §3.4.
+unrelated games - see `radialmenu` in §3.4.
 
 **Hexagonal: one-construct short.** The three hexagonal references have almost nothing
 structurally in common, and under a rule that counts *independent sightings of the same
@@ -476,42 +476,42 @@ construct*, they are not three sightings of one thing:
 | Reference | What it actually is | Expressible today as |
 |---|---|---|
 | `honeycomb-layout` | four labeled steps in a staggered strip over a decorative honeycomb *background*; the hexes behind them hold no content | a `row` of four `card`s (or `stattile`s); the honeycomb is §2 appearance |
-| `built-by-buffalo` | ~14 hexagonal tiles of images and labels, staggered across three rows — a portfolio gallery of interchangeable items | nothing; this is the real hex-container case |
+| `built-by-buffalo` | ~14 hexagonal tiles of images and labels, staggered across three rows - a portfolio gallery of interchangeable items | nothing; this is the real hex-container case |
 | `the-sequence-game-ui-1` | a puzzle **board**: hexes at fixed coordinates, some empty, some holding oriented pieces, two labeled `C1`/`C2` cells, a numbered path (1–7) through the cells, plus a piece tray and transport bar | the tray, transport, and counter, yes; the board as a `placeholder` |
--
+
 So hexagonal *tiling of content* has one sighting, and it is deferred on the ordinary
 rule. Hexagonal *boards* are a different matter; `the-sequence` is kept as the anchor
 that shows where the line falls rather than as a candidate.
 
 | Candidate | Sighting | Promotion trigger |
 |---|---|---|
-| hex tiling | `built-by-buffalo` only | a second reference tiling interchangeable content items in hexagons. Settle then whether it is a type or `grid tiling:hex` — §3.1's grid-versus-`columns` argument points at the prop, since hex tiles are interchangeable and wrap, which is already `grid`'s job, and only the packing differs |
-| hex **board** | `the-sequence-game-ui-1` | likely never. A board's cells carry content and adjacency, not layout: describing that screen needs per-cell occupancy, piece orientation, and path order — a game-state format, not a wireframe. §3.2's `chart` drew this boundary first, and the honest wireframe of a board is a `placeholder`, exactly as a wireframe says a chart lives here without plotting |
--
+| hex tiling | `built-by-buffalo` only | a second reference tiling interchangeable content items in hexagons. Settle then whether it is a type or `grid tiling:hex` - §3.1's grid-versus-`columns` argument points at the prop, since hex tiles are interchangeable and wrap, which is already `grid`'s job, and only the packing differs |
+| hex **board** | `the-sequence-game-ui-1` | likely never. A board's cells carry content and adjacency, not layout: describing that screen needs per-cell occupancy, piece orientation, and path order - a game-state format, not a wireframe. §3.2's `chart` drew this boundary first, and the honest wireframe of a board is a `placeholder`, exactly as a wireframe says a chart lives here without plotting |
+
 The board case also fails §8 in a way `x:` cannot rescue, and the contrast with §3.5 is-
 exact: `ecommerce/03` was nine cards under one label, where the author was never
 expressing nine products, whereas a board author *is* expressing each distinct cell.
 
 **Spatial UI remains a §2-level scope question, not a component.** Neither radial
-reference is an AR/MR artifact — one is an appliance, one is a flat-screen game — so
+reference is an AR/MR artifact - one is an appliance, one is a flat-screen game - so
 `radialmenu` enters on its own evidence and grants nothing to spatial UI. The original
-motivation there was ergonomic,-reachable without precise pointing, which is a c-aim
+motivation there was ergonomic, reachable without precise pointing, which is a claim
 about physical reach that §2 and §8 jointly discard the information to evaluate (§8:
 "the absolute half stays out of reach by design"). The load-bearing parts of spatial UI
 are depth, world- versus head- versus hand-anchoring, occlusion, and gaze targets; per
 §2's single-device reasoning, a 2D projection of a volumetric layout is no more that
 layout than a watch screen at desktop width is a watch screen. If AR/MR becomes a target
-it arrives as a `frame:` class and a scope decision, driven by references — not as a
+it arrives as a `frame:` class and a scope decision, driven by references - not as a
 component admitted ahead of them.
--
-## 4. Layer 2 inventory — flow constructs
 
-Six node/edge kinds and - screen reference. That is the whole layer.
+## 4. Layer 2 inventory - flow constructs
+
+Six node/edge kinds and a screen reference. That is the whole layer.
 
 | Construct | Evidence | Notes |
 |---|---|---|
 | `flow` | all three Genre B refs | the root of a flow document; `HealthMes` has two in one file, so a file holds ≥1 |
-| `stage` | `mobile-app-ux-journey`'s 6 numbered columns ("Onboarding Page", "Primary Stage", … "Post-Planning"); `sitemap`'s "PRIMARY NAVIGATION" / "SECONDARY NAVIGATION" bands | a named, ordered group of steps — also the v1 layout primitive (§6) |
+| `stage` | `mobile-app-ux-journey`'s 6 numbered columns ("Onboarding Page", "Primary Stage", … "Post-Planning"); `sitemap`'s "PRIMARY NAVIGATION" / "SECONDARY NAVIGATION" bands | a named, ordered group of steps - also the v1 layout primitive (§6) |
 | `step` | every phone/watch/page node in all three refs | references a Layer-1 screen by name; carries an id (`1A`, `2B`, `5.6`) and an optional note |
 | `decision` | `mobile-app-ux-journey` diamonds ("SELECT RAIL STATION"); the pills ("TOGGLE BY LINES OR STATIONS") | a branch point; edges out are the labeled options |-
 | `terminal` | `sitemap` "External Site" dashed boxes; `mobile-app-ux-journey` "PASS / PAYMENT PORTAL" | flow leaves the system |
@@ -525,7 +525,7 @@ Two further facts the corpus forces:
 ("Reply with voice" → the Voice Message screen) with a visible dot on that control.
 "This control leads there" is what a screen-flow diagram is *for*, so the reference
 syntax needs `screen.element` addressing. This is the one place Layer 2 reaches into
-Layer 1, and it must stay read-only: it addr-sses an element, it never mo-ifies it.
+Layer 1, and it must stay read-only: it addresses an element, it never modifies it.
 
 **What may be addressed: containers, not arbitrary leaves.** An edge originates at
 the bar containing a control, and the edge's label carries which control
@@ -536,26 +536,26 @@ offset inside a flex row, and finding that offset means predicting where each
 preceding sibling's text ends: a per-glyph measurement the renderer does not do,
 because it delegates layout to the browser. Prototyped, the estimate drifted far
 enough along a row to point an arrow at the wrong control. A container has no such
-problem: its width and x are i-s parent's, known exactly, and only its y is
+problem: its width and x are its parent's, known exactly, and only its y is
 accumulated.
 
 The cost is a fidelity loss against the corpus, which draws a dot on the control
 itself. The edge label recovers the specificity in text. This is the §2 derivability
 test applied to positions rather than appearance: what the renderer cannot derive, the
-author states — here, in the label.
+author states - here, in the label.
 
 The residual limit is vertical. An anchor's y is the sum of its preceding siblings'
 heights, and a text block's height depends on how many lines it wraps to, which needs
-the font. Where a wrap is ambiguous the re-der stage should report the anchor as
+the font. Where a wrap is ambiguous the render stage should report the anchor as
 uncertain rather than emit a confident number. See §7 for what remains open.
 
 **Reuse of one screen at many points.** `sitemap` shows `2.0 Content` twice (once as a
 node, once as a return target drawn as a circle) with an explicit "ACCESS VIA 1.0
 Dashboard, 4.0 Calendar" annotation. So a step is a *reference* to a screen, and one
-screen may be referenced by many steps — which the one-way dependency already gives
+screen may be referenced by many steps - which the one-way dependency already gives
 us for free.
 
-## 5. Fidelity — one knob, three stops
+## 5. Fidelity - one knob, three stops
 
 The corpus spans a wide fidelity range,-and this is the scope risk that worries me
 more than the two-genre question. `Restaurant-ui-ux` contains the same screens at two
@@ -567,17 +567,17 @@ stylesheet at the render stage. It never appears in the AST and never adds vocab
 
 | Stop | Corpus anchor | Rendering |
 |---|---|---|
-| `wire` | `low-fidelity-wireframe-flow` | grey boxes, no real text — labels become bars |
+| `wire` | `low-fidelity-wireframe-flow` | grey boxes, no real text - labels become bars |
 | `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu` | real text, grey fills, X-crossed image boxes, single neutral accent |
 | `mid` | `modern-wireframe-design` | type scale, spacing scale, restrained palette, schematic charts |
 
-There is no `hi` stop. High-fidelity visual design — real photography, brand color,
-custom type — is a design-tool job. The `mid` ceiling is the meaning-of "moderately
+There is no `hi` stop. High-fidelity visual design - real photography, brand color,
+custom type - is a design-tool job. The `mid` ceiling is the meaning of "moderately
 high fidelity" in scope: it looks *designed*, not *branded*.
 
 Canvas size is the one thing fidelity does *not* control. `frame:`/`size:` (§3.0) are
-authored props that reach the AST, because a 375pt -creen and a 1440pt screen are
-different wi-eframes rather than the same wireframe drawn two ways; the bezel those
+authored props that reach the AST, because a 375pt screen and a 1440pt screen are
+different wireframes rather than the same wireframe drawn two ways; the bezel those
 props select is drawn by the render stage, and each stop draws it at its own weight.
 
 The `wire`/`lofi` distinction also does real work for Layer 2: flow diagrams at
@@ -587,16 +587,16 @@ where full text would be illegible anyway.
 ## 6. What this costs to build
 
 Layer 1 additions are cheap because they are registry entries in the design
-`architecture.md` already specifies — one entry each, feeding validation, rendering,
+`architecture.md` already specifies - one entry each, feeding validation, rendering,
 and docs. The `x:` repeat count is a parser addition, small and local.
 
 Layer 2 has one new engineering problem: **Layer 1 leans on the browser's box model,
 and that gives us nothing for arrows between arbitrary boxes.** Edges need absolute
 positions and routed paths. Two ways:
--
+
 - **Author-placed grid (recommended for v1).** The author declares stages and rows;
   the renderer places screens on that grid and routes orthogonal arrows. Deterministic,
-  no layout engine, and it matches the corpus — all three Genre B references are built
+  no layout engine, and it matches the corpus - all three Genre B references are built
   on a visible column grid, and `mobile-app-ux-journey`'s columns are literally named
   stages. `stage` therefore does double duty: a semantic grouping *and* the layout
   primitive.
@@ -635,13 +635,13 @@ first, then `mobile-app-ux-journey`.
   writes to reach one. Positional names (`col.4`) need no vocabulary but are brittle:
   inserting a block above renumbers every anchor below, silently redirecting edges.
   Labels are stable, but containers carry no label today (`architecture.md` §2 gives
-  the Container role none), so this would add one — a source-token cost (§8) paid only
+  the Container role none), so this would add one - a source-token cost (§8) paid only
   on addressed containers. Unresolved, and it blocks writing any real Layer-2 document.
 - **`x:` repetition and anchor uniqueness.** §3.5's repeat count produces N subtrees
   from one source node, so a name inside a repeated subtree denotes N elements. Either
   addressing says *which* (an index, which is vocabulary) or repeated subtrees are
   unaddressable (simpler, and no corpus edge originates inside a repeated card). Leaning
-  to the latter, but it should be stated rather th-n left to fall out of an
+  to the latter, but it should be stated rather than left to fall out of an
   implementation.
 - **How is an uncertain anchor surfaced?** §4 requires the render stage to report an
   anchor whose position depends on an ambiguous text wrap, rather than emit a confident
@@ -656,26 +656,26 @@ first, then `mobile-app-ux-journey`.
 - **Where `rating` stops.** `pet-sitting/03` shows a star, "4,9/5", and
   "(1,204 reviews)"; `ecommerce/04` shows five stars and "483 Reviews". One type with
   props, or a `row` of `icon` + `text`? Leaning to one type, but the prop shape is
-  unresolved — same tension as `table`/`chart`.
+  unresolved - same tension as `table`/`chart`.
 - **Are temporal sequences in scope?** §3.7's two `qs-grill-draft` sequences are one
   screen at successive points in a turn. The frames themselves need no new vocabulary
   (§3.6 state flags cover them); what has no home is their *order*. Three ways out:
-  leave it — a sequence is N screens an author names `-01`…`-05`, and the DSL says
+  leave it - a sequence is N screens an author names `-01`…`-05`, and the DSL says
   nothing; extend Layer 2 with a sequence edge kind distinct from navigation, which
   reopens the §2 "No motion" non-goal; or rule it out as animation and close the
-  question. U-resolved, and it wants a second Genre C reference before committing.
+  question. Unresolved, and it wants a second Genre C reference before committing.
 - **The `mid` fidelity stop has one anchor.** `modern-wireframe-design` is the only
   reference at that level. Two would be better before committing to the stop's
   rendering rules.
 - **What `l-` means at each fidelity stop.** §3.8 adopts the scale but leaves the
-  renderer's interpretation of it open, and the stops may legitimately disagree — `wire`
+  renderer's interpretation of it open, and the stops may legitimately disagree - `wire`
   has no type scale to vary. Resolved when §5's stops are built, not before.
 - **Naming and reusing a subtree.** The next lever after `x:` if a screen ever blows the
   §8 budget: define a subtree once, reference it by name. Deferred because it adds a
   binding construct to a language that currently has none, which is a real cost against
   §8's readability half. Not needed until a corpus screen fails the budget.
 
-## 8. The machine-workflow objective, and its budget-
+## 8. The machine-workflow objective, and its budget
 
 The preceding sections derive vocabulary from the corpus. This one states the goal that
 vocabulary is *also* accountable to, because a design can satisfy every section above
@@ -683,7 +683,7 @@ and still fail it.
 
 **The objective.** A screen in this DSL should be more structured than an ASCII-art
 wireframe and cheaper than a screenshot, so that token-based machine-assisted workflows
-— an LLM agent reading, writing, and revising designs — can work in the source rather
+- an LLM agent reading, writing, and revising designs - can work in the source rather
 than in images.
 
 The structural half is won by construction: ASCII art has no parse target, so it cannot
@@ -696,7 +696,7 @@ source**, against roughly 1–2k tokens for a screenshot legible enough for an a
 read its labels. Measure the three §6 acceptance screens once Layer 1 ships, and treat
 an overrun as a scope signal rather than a rounding error.
 
-**What earns the margin.** Not terse syntax — abbreviating keywords or adding
+**What earns the margin.** Not terse syntax - abbreviating keywords or adding
 punctuation-dense forms trades away the readability that lets an agent write the
 language, and tokenizers do not reward it proportionally. The savings come from what is
 *not said*:
@@ -704,7 +704,7 @@ language, and tokenizers do not reward it proportionally. The savings come from 
 - **§2's no-per-element-styling rule is the largest single win.** Every refused
   `color:`/`padding:` is a token never spent, and it is why a screen stays in the
   hundreds rather than approaching the image it replaces.
-- **§3.5's `x:` serves this objective as wel- as authoring convenience.**
+- **§3.5's `x:` serves this objective as well as authoring convenience.**
   `ecommerce/02`'s 16 product cards spelled out individually would land in the same
   order of magnitude as the screenshot. The repeat count is what keeps repetitive
   screens inside the budget.
@@ -715,11 +715,11 @@ language, and tokenizers do not reward it proportionally. The savings come from 
   about one screen never has to load the flow that references it.
 
 **What the budget does not cover.** A screen whose content is irreducibly visual cannot
-be described more cheaply than shown, and the DSL should not pretend otherwise — §3.2's
+be described more cheaply than shown, and the DSL should not pretend otherwise - §3.2's
 `chart` already concedes this boundary by rendering schematically and never plotting
 data. The honest scope of the claim is *cheaper than an image for structural questions*,
-not *as informative as an image*. Layout questions that need real measurements —
-does this fit, is the CTA above the fold — are ones §2 deliberately discards the
+not *as informative as an image*. Layout questions that need real measurements -
+does this fit, is the CTA above the fold - are ones §2 deliberately discards the
 information to answer. §3.8's size classes win back the relative-magnitude half of that
 at one token per element; the absolute half stays out of reach by design.
 ---
