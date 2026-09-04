@@ -1,0 +1,24 @@
+# Spike fixture — hostile case for the row-anchor model.
+#
+# 04wrap.ui predicted every line count correctly, but its text was comfortably
+# mid-line. The failure mode to hunt is text whose natural width lands within a
+# few px of the wrap boundary: there, the ~2% error in CHAR_W flips the line
+# count, and one mispredicted line shifts the tabbar's y by a whole line-height.
+#
+# Each string below is tuned to sit near a multiple of the 311px content width.
+
+screen "Pet-sit" {
+    column padded gap:16 {
+        text "Finding the right person to look after" size:md
+        text "Finding the right person to look after your" size:md
+        text "Finding the right person to look after your pet" size:md
+        text "Every sitter completes a background check first" size:md
+        text "Every sitter completes a full background check" size:md
+        row gap:8 fill {
+            button "HOME"
+            button "PETS"
+            button "SITTERS"
+            button "SETTINGS"
+        }
+    }
+}

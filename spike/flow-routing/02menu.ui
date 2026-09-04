@@ -1,0 +1,18 @@
+# Spike fixture — pet-sitting/02menu at reduced fidelity.
+# Eight shipped types only; the real screen is step 3's job (build-plan.md §3.2).
+# What matters here is that the SITTERS button is nested three levels deep.
+
+screen "Pet-sit" {
+    column padded gap:16 {
+        text "Pet-sit" size:xl
+        text "I want to:" size:sm
+        box { text "find someone to take care of my pet" }
+        box { text "take care of someone's pet" }
+        row gap:8 fill {
+            button "HOME"
+            button "PETS"
+            button "SITTERS"
+            button "SETTINGS"
+        }
+    }
+}

@@ -1,0 +1,27 @@
+# Spike fixture — pet-sitting/03pet-sitters-list at reduced fidelity.
+# Sitter cards become boxes; the search field becomes an input. See 02menu.ui.
+
+screen "Pet-sit" {
+    column padded gap:16 {
+        text "Pet-sit" size:xl
+        input placeholder:"Enter your location"
+        text "Top rated" size:lg
+        row gap:8 {
+            box { text "Nela" }
+            box { text "Anu" }
+            box { text "Brett" }
+        }
+        text "In your area" size:lg
+        row gap:8 {
+            box { text "Cindy" }
+            box { text "Paul" }
+            box { text "Alice" }
+        }
+        row gap:8 fill {
+            button "HOME"
+            button "PETS"
+            button "SITTERS"
+            button "SETTINGS"
+        }
+    }
+}

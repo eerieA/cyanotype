@@ -82,11 +82,28 @@ be available to find.
 
 ### 3.2 The routing spike (first)
 
-Throwaway code, in a directory named so. Two screens, one edge between them, and
-one edge anchored to an element inside a screen. The existing `examples/login.ui`
-is adequate for both screens — the content is irrelevant, only the geometry is
-under test. `HealthMes`'s "Notification" flow reduced to its first two nodes is
-the corpus anchor.
+Throwaway code, in a directory named so. Two screens and one edge between them,
+anchored to an element inside the source screen.
+
+The corpus anchor is `pet-sitting/02menu` → `03pet-sitters-list`: tapping SITTERS
+in the tabbar navigates to the sitters list. It is preferred over `HealthMes`'s
+"Notification" flow for one reason that decides the spike's value — **the edge
+originates at a tabbar item, a control nested several levels inside the screen.**
+That is the sharpest available form of the addressing question below, because a
+bounding box says nothing about where the third of four tabbar items sits. If
+addressing works there it works generally.
+
+Both screens are written at **reduced fidelity, using only the eight shipped
+types**, and are throwaway alongside the spike code. `02menu`'s tabbar becomes a
+`row` of `button`s and its choice cards become `box`es; the SITTERS button is
+still a control nested three levels deep, so the geometry under test is intact
+while the vocabulary of §3 stays unbuilt. Building these two screens properly is
+step 3's job, and doing it here would pull most of §3 into throwaway code — and
+would settle open prop shapes (`rating`, §7) as a side effect of a spike aimed at
+something else.
+
+`examples/login.ui` is left alone: it is the regression fixture the §3.3 registry
+slice is measured against, and changing it during the port removes the baseline.
 
 What it must answer:
 
