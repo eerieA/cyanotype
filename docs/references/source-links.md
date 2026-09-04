@@ -1,10 +1,6 @@
 # Reference corpus — sources
 
-The wireframes and flow diagrams that `../engineering/component-scope.md` derives the
-DSL's vocabulary from. They are the work of the designers credited below and remain
-their copyright, so the image and PDF files are not redistributed here — this file
-points at every original instead. To follow the scope document's citations, fetch the
-sources from these links into this folder under the filenames on the left.
+The wireframes and flow diagrams that `../engineering/component-scope.md` derives the DSL's vocabulary from. They are the work of the designers credited below and remain their copyright, so the image and PDF files are not redistributed here — this file points at every original instead. To follow the scope document's citations, fetch the sources from these links into this folder under the filenames on the left.
 
 Accountability-buddy-by-pronab-biswas.jpg
 https://www.behance.net/gallery/113094173/Accountability-buddy-Productivity-App
@@ -34,3 +30,27 @@ https://dribbble.com/shots/26353699-Modern-Wireframe-Design-Website-Dashboard-UI
 
 low-fidelity-wireframe-flow-by-michael-pons.jpg
 https://dribbble.com/shots/8141163-Low-Fidelity-Wireframe-Flow
+
+qs-grill-draft/
+https://www.figma.com/design/7O1z83EslrY50XBIOGfO2O/QS-Grill?t=dQ4EDzPNePEQw1AU-1
+
+Radial and hexagonal layout evidence for `component-scope.md` §3.9. Unlike the sets
+above, these are product and game screenshots rather than designers' wireframes.
+
+samsung-centerstage-menu.jpg
+https://vimeo.com/108612799
+
+Dishonored-radial-menu.jpg
+https://www.gameuidatabase.com/gameData.php?id=191
+
+Fortnite-radial-menu.jpg
+https://www.gameuidatabase.com/gameData.php?id=836
+
+honeycomb-layout.jpg
+https://jp.pinterest.com/pin/814025701385692465/
+
+built-by-buffalo-hexagonal-layout.jpg
+https://builtbybuffalo.com/
+
+the-sequence-game-ui-1.jpg
+https://jp.pinterest.com/pin/427701295856948279/

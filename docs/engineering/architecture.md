@@ -225,6 +225,7 @@ docs/
   engineering/
     architecture.md      # this file
     component-scope.md   # what the DSL must express, traced to the corpus
+    build-plan.md        # what gets built in what order, and why that order
   references/            # the reference corpus
   dsl-reference.md       # GENERATED — do not hand-edit
 examples/*.ui
@@ -375,4 +376,5 @@ Recording these so they aren't silently designed-in later:
 | Scope creep into theming/responsive/motion | §6 is the contract; new scope needs a new ADR. |
 | Vocabulary grows by anecdote — every new reference adds types until the registry is a UI-kit catalogue | `component-scope.md`'s two-sighting rule: a construct enters only when two *independent* references show it. It is what keeps the inventory falsifiable rather than a matter of taste, and it has already been applied retrospectively. |
 | **Layer-2 positioning has no box-model answer.** Arrows between arbitrary boxes need absolute positions and routed paths — the one genuinely new engineering problem in ADR-004. | v1 uses an **author-placed grid**: the author declares stages and rows, the renderer places screens and routes orthogonal arrows. Deterministic, no layout engine, and it matches the corpus — all three flow references are built on a visible column grid. Auto-layout is deferred, not assumed. |
+| The registry and Layer-2 routing are independent unknowns, and building them together entangles them — a `flow` entry in the registry, a `render` closure on a `step` — which is ADR-004's leak arriving through the build order rather than through the language. | Keep them in separate files with no import between them: routing work consumes *rendered* screen output only. That separation doubles as the test of ADR-004's opacity claim — see `build-plan.md` §3.1. |
 ```

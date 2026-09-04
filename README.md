@@ -2,7 +2,7 @@
 
 A text-based DSL for authoring static UI/UX wireframes. Write a concise description of a screen and compile it to a standalone HTML page — no motion, no runtime, no dependencies. The point is fast, readable, versionable wireframes regardless of visual appeals.
 
-*Cyanotype* is the photographic process that gave us the blueprint: cheap to make, unmistakably provisional, and never confused with the finished building.
+*Cyanotype* is the photographic process that gave us the blueprint: cheap to make, nicely provisional, and hard to be confused with the finished building.
 
 ```
 screen "Login" {
@@ -84,7 +84,7 @@ For the full design — the planned validation stage, the component registry as 
 ```
 src/                 parser.js · renderer.js · cli.js
 examples/            *.ui sample sources
-docs/engineering/    architecture.md · component-scope.md
+docs/engineering/    architecture.md · component-scope.md · build-plan.md
 docs/references/     source-links.md — links to the reference corpus (the third-party
                      images themselves are not redistributed; see that file)
 build/               compiler output (git-ignored)
