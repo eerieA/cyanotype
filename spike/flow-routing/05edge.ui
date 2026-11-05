@@ -5,7 +5,7 @@
 # few px of the wrap boundary: there, the ~2% error in CHAR_W flips the line
 # count, and one mispredicted line shifts the tabbar's y by a whole line-height.
 #
-# Each string below is tuned to sit near a multiple of the 311px content width.
+# Each string below is tuned to sit near a multiple of the 309px content width.
 
 screen "Pet-sit" {
     column padded gap:16 {

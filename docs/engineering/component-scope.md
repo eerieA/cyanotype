@@ -169,7 +169,7 @@ responsive breakpoints** - one screen, one width; a page needed at two widths is
 
 | Prop | Meaning | Evidence |
 |---|---|---|
-| `anchor:` | pin a *direct child of `screen`* to one of nine viewport positions - `top-left` … `bottom-right`, `center` | `qs-grill-draft/card-phase-01` HUD top-left, customer panel right edge, deck bottom-right; `pet-sitting/02`–`08` tabbar pinned bottom; `ecommerce/*` promo strip pinned top |
+| `anchor:` | pin a *direct child of `screen`* to one of nine viewport positions - `top-left` … `bottom-right`, `center` | `qs-grill-draft/card-phase-01` HUD top-left, customer panel right edge, deck bottom-right; `ecommerce/*` promo strip pinned top |
 
 Every other reference in the corpus is a document-flow layout, and `qs-grill-draft` is
 the first that is not: its four regions are pinned to viewport corners with a play-area
@@ -201,7 +201,8 @@ answer, and no reference needs it.
 
 `grid` earns a place over nesting rows-in-columns because the corpus's most repeated
 layout is an N-across wrapping card grid, and expressing that as manual rows forces
-the author to hand-assign items to rows.
+the author to hand-assign items to rows. The column count is `cols:` (`grid cols:3`);
+children fill it left to right and wrap.
 
 `columns` is the opposite case, which is why it is a separate type rather than a prop
 on `grid`. A grid's children are interchangeable and wrap; a page skeleton's columns
@@ -248,6 +249,27 @@ the component says. Both of its sightings carry that value visibly
 makes `value:` an authored prop here and a plotted series there. It takes a
 `kind:bar`/`ring` prop for the shape, on the same reasoning that gives `chart` one.
 
+`rating` is one type, and it stops at **stars, value, and caption**, because both
+sightings draw exactly those three and nothing else:
+
+```
+rating "483 Reviews" value:2.5             # five stars, two and a half filled
+rating "(1,204 reviews)" value:4.9 compact # one star and "4.9/5"
+rating "0 reviews" compact                 # no value: drawn as unrated
+```
+
+The scale is out of 5. `compact` is `pet-sitting/03`'s single star with a numeric
+readout, the only difference between the two sightings; the label is the optional
+review-count caption; an omitted `value:` is `pet-sitting/03`'s "no rating" sitter.
+Writing it as a `row` of five shape glyphs was rejected: it is the hand-placement the
+evidence row above names, it would need a per-glyph fill colour that §2 refuses, and
+the stars follow from the identity under §2's derivability test.
+
+What `rating` and `progressbar` do share - a single value drawn as a partial fill - is
+shared in the renderer, as one drawing routine both call, not in the vocabulary. No
+reference draws a bare geometric shape as content, so a basic-shape type has no
+sighting to stand on.
+
 ### 3.3 Controls (interactive leaves)
 
 | Type | Evidence |
@@ -274,7 +296,7 @@ where a wireframe DSL becomes verbose enough to lose to a drawing tool.
 | `navbar` | `iPad mini 8.3` top nav; `modern-wireframe-design` header; `ecommerce/*` (logo + nav links + search, with the active link underlined - needs an `active` marker) |
 | `appbar` | `pet-sitting/02`–`08` - back arrow + centred title, on every mobile screen. Distinct from `navbar`: mobile back-navigation, not site-wide links. `ecommerce/05`,`06` show the same idea as a standalone "‹ Back" |
 | `sidebar` | `modern-wireframe-design` "Main Menus / Others" nav; `low-fidelity-wireframe-flow` left rail |
-| `tabbar` | `Accountability-buddy` bottom tabs; `low-fidelity-wireframe-flow` "Overview / Chats / Events / Tasks"; `pet-sitting/02`–`08` HOME/PETS/SITTERS/SETTINGS with one active - confirms an `active` marker |
+| `bottomnav` | `Accountability-buddy` bottom tabs; `pet-sitting/02`–`08` HOME/PETS/SITTERS/SETTINGS with one active - confirms an `active` marker. Its items are `tab`s; see below |
 | `listitem` | `HealthMes` message rows; `modern-wireframe-design` job posts; `Accountability-buddy` challenge rows; `pet-sitting/07` review rows (avatar + name + title + body) |
 | `table` | `low-fidelity-wireframe-flow` sales table; `modern-wireframe-design` applications/funnels tables. Needs column headers + repeated rows - the single most awkward thing to express with `row`/`column` by hand |
 | `stattile` | `modern-wireframe-design` "Active Jobs 24" and the funnel KPI row - icon + label + number |
@@ -291,6 +313,25 @@ stacks three of them and the sequence repeats one across five frames, so hand-as
 speaker-plus-body every time is the verbosity that sends an author to a drawing tool. It
 is not game-specific (a chat bubble is the same composite), and the speaker label is
 what distinguishes it from a `card` holding two `text`s.
+
+`bottomnav` is named for its position because the position is part of what it is.
+A bar of tabs is three different components depending on where it sits: across the
+top of an app it is `navbar`, down the side it is `sidebar`, and pinned to the bottom
+it is this. The neutral name `tabbar` invited exactly that confusion, and the first
+draft of this table cited `low-fidelity-wireframe-flow`'s tab strip as a sighting
+of it. By §2's derivability test the pinning follows from the identity, so a
+`bottomnav` takes no `anchor:`: it sits at the bottom of the screen because it is a
+`bottomnav`, as `statusbar` sits at the top.
+
+Its items are a `tab` type rather than `button`s, on the reasoning §3.6 gives for
+`chip`: `active` belongs to a tab, and as a `button` prop it would be accepted on
+every button in the screen. A tab is a label with an icon above it.
+
+Deferred at one sighting: **in-content tabs.** `low-fidelity-wireframe-flow`'s
+"Overview / Chats / Events / Tasks" switches views within one page, sits in document
+flow under a header, and marks the active tab with an underline. A second sighting
+admits it as a `tabs` container in flow, reusing `tab` and `active`, since a tab means
+the same thing in either place.
 
 `toast` and `dialogue` stay separate because a dialogue is *attributed*. A toast has no
 speaker and belongs to no character; it reports that something happened. Merging them
@@ -344,9 +385,38 @@ components, never separate types:
 |---|---|---|
 | `selected` | `chip` | `ecommerce/02`,`03`,`04`; `pet-sitting/04`,`05` |
 | `checked` | `checkbox`, `radio` | `ecommerce/05`,`06` |
-| `active` | `navbar`, `tabbar`, `sidebar` items | `ecommerce/*` underlined "Shop"; `pet-sitting/*` active tab; `modern-wireframe-design` sidebar |
+| `active` | `navbar`, `bottomnav`, `sidebar` items | `ecommerce/*` underlined "Shop"; `pet-sitting/*` active tab; `modern-wireframe-design` sidebar |
 | `open` | `accordion` group | `ecommerce/03` "Caffeine" expanded, siblings collapsed |
 | `disabled` | controls | `Accountability-buddy` greyed CTAs; `pet-sitting/06` dimmed tags |
+
+**Flags, not a `state:` prop, and on their own types, not on `button`.** A chip and
+an accordion group are tempting to write as `button` with a state value
+(`button "Green tea" state:selected`). Three things rule it out:
+
+- **An absent flag is the default state, at zero tokens.** A row of four chips with
+  one selected spends one token on state; a `state:` prop spends one on every chip
+  whose state is `normal`.
+- **A flag is legal only where it means something.** If `selected` were a `button`
+  prop it would be accepted on "Sign in", where it says nothing. Restricting it to
+  `button variant:chip` makes one prop's validity depend on another's value, a second
+  kind of registry rule for the validator to carry. As its own type, `chip` owns
+  `selected` and the registry rejects `button selected` with no extra machinery.
+- **An accordion group is a container, not a control.** `ecommerce/03`'s open
+  "Caffeine" group holds checkboxes, and a button has no children. Each `accordion` is
+  one group; its children are its expanded content and are drawn only when the group
+  is `open`, so toggling a group between two screens changes one flag rather than
+  adding and deleting its contents.
+
+```
+accordion "Caffeine" open {
+  checkbox "Caffeine free"
+  checkbox "Low caffeine" checked
+}
+row gap:8 {
+  chip "Black tea"
+  chip "Green tea" selected
+}
+```
 
 This also settles `carousel`: `ecommerce/01home` and `pet-sitting/04` both draw a
 carousel as *the current frame plus a dots indicator plus a next-arrow* - all three
@@ -653,10 +723,6 @@ first, then `mobile-app-ux-journey`.
   because their content differs structurally (back-arrow + centred title vs. logo +
   link row + search) and the corpus never mixes them. If the registry entries end up
   near-identical, merge them behind a prop.
-- **Where `rating` stops.** `pet-sitting/03` shows a star, "4,9/5", and
-  "(1,204 reviews)"; `ecommerce/04` shows five stars and "483 Reviews". One type with
-  props, or a `row` of `icon` + `text`? Leaning to one type, but the prop shape is
-  unresolved - same tension as `table`/`chart`.
 - **Are temporal sequences in scope?** §3.7's two `qs-grill-draft` sequences are one
   screen at successive points in a turn. The frames themselves need no new vocabulary
   (§3.6 state flags cover them); what has no home is their *order*. Three ways out:

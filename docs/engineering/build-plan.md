@@ -42,9 +42,8 @@ ask whether the registry can carry it, whether the pipeline can render it, or
 whether a real screen stays inside the §8 token budget. Those questions have one
 answer apiece and building is how each is obtained.
 
-Two constructs in particular are unanswerable on paper, and both are named as open
-in `component-scope.md` §7: the prop shape for `table` and `chart`, and where
-`rating` stops. Writing the source for a screen that contains one settles them in
+Two constructs in particular are unanswerable on paper: the prop shape for `table`
+and `chart`, and where `rating` stops. Writing the source for a screen that contains one settles them in
 an afternoon.
 
 ## 3. Step 1 - the spike, then the registry slice
@@ -234,8 +233,9 @@ It tests the vocabulary as designed, and produces three things at once:
 - Which types a real screen actually reaches for, as opposed to which the corpus
   justifies. A type with corpus evidence but no demand in any acceptance screen
   can wait in the document without being built.
-- The unresolved prop shapes, forced into the open. The `accordion`, the `chip`
-  row, and the `rating` in `ecommerce/03` cannot be written without deciding them.
+- The unresolved prop shapes, forced into the open. The `accordion` and the `chip`
+  row in `ecommerce/03`, and the `rating` in `pet-sitting/03`, cannot be written
+  without deciding them.
 - A target file the compiler must eventually accept, which is a stricter
   specification than prose and a ready-made test.
 
