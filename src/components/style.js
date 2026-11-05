@@ -16,11 +16,12 @@ const TITLE_FONT = 13;   // .screen-title
 const CONTROL_FONT = 14; // .btn, .input
 
 // Measured line height (px) by font size (px). Covers every font size above.
-const LINE_H = { 12: 16, 13: 18, 14: 19, 18: 24, 24: 32 };
+const LINE_H = { 12: 16, 13: 17, 14: 19, 18: 24, 24: 32 };
 
 // --- Box metrics -------------------------------------------------------------
 
-const SCREEN_W = 375;
+const SCREEN_W = 375;    // includes the border: box-sizing is border-box
+const SCREEN_BORDER = 1;
 const SCREEN_PAD = 16;    // .screen-body
 const TITLE_PAD_Y = 8;    // .screen-title, vertical
 const TITLE_RULE = 1;     // .screen-title bottom border
@@ -55,7 +56,7 @@ function esc(s) {
 
 module.exports = {
   SIZE_TO_FONT, TITLE_FONT, CONTROL_FONT, LINE_H,
-  SCREEN_W, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
+  SCREEN_W, SCREEN_BORDER, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
   CONTROL_PAD_Y, CONTROL_BORDER, PADDED,
   TITLE_H, CONTROL_H,
   containerStyle, esc,

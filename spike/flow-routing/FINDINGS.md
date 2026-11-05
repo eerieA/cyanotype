@@ -63,15 +63,18 @@ Measured (`verify.js`, container anchors):
 | `04wrap.ui` | **0px** | three wrapped blocks above the anchor |
 | `05edge.ui` | 57px | text tuned to wrap boundaries; **flagged uncertain** |
 
-The horizontal error is gone by construction. `dx` reads −1px throughout, which
-is a `.screen` border not modelled in the metrics constants - uniform, and
-irrelevant to routing.
+The horizontal error is gone by construction. `dx` read −1px throughout, which
+was a `.screen` border not modelled in the metrics constants - uniform, and
+irrelevant to routing. Since modelled: `SCREEN_BORDER` in
+`src/components/style.js`. It had been hidden on the y axis by a 1px over-count
+in the 13px line height, so the two were fixed together, and every anchor now
+reads 0 on all four axes outside the wrap error below.
 
 ## The residual problem, and how it is handled
 
 One unknown survives: **a text node's height depends on its wrapped line count,
 and predicting that needs the font.** `05edge.ui` isolates it - five strings
-whose natural width lands within a few px of the 311px content width. Three were
+whose natural width lands within a few px of the 309px content width. Three were
 predicted to wrap to two lines when the browser fit them on one, and each
 mispredicted line cost a full 19px line-height that propagated down the screen:
 

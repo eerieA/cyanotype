@@ -9,7 +9,7 @@ const style = require("./components/style");
 const { registry } = require("./components/registry");
 const {
   TITLE_FONT, CONTROL_FONT,
-  SCREEN_W, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
+  SCREEN_W, SCREEN_BORDER, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
   CONTROL_PAD_Y, CONTROL_BORDER,
 } = style;
 
@@ -33,7 +33,7 @@ const STYLESHEET = `
   * { box-sizing: border-box; font-family: system-ui, sans-serif; }
   body { margin: 0; padding: 32px; background: #f0f0f0; }
   .screen { width: ${SCREEN_W}px; margin: 0 auto; background: #fff;
-            border: 1px solid #ccc; border-radius: 8px; overflow: hidden; }
+            border: ${SCREEN_BORDER}px solid #ccc; border-radius: 8px; overflow: hidden; }
   .screen-title { padding: ${TITLE_PAD_Y}px 16px; font-weight: 600; font-size: ${TITLE_FONT}px;
                   color: #666; background: #fafafa; border-bottom: ${TITLE_RULE}px solid #eee; }
   .screen-body { padding: ${SCREEN_PAD}px; }

@@ -28,7 +28,7 @@ const { parse } = require("../../src/parser");
 // truth"). Only the wrap heuristic below is this file's own.
 
 const {
-  SIZE_TO_FONT, LINE_H, SCREEN_W, SCREEN_PAD, TITLE_H, BOX_PAD, BOX_BORDER,
+  SIZE_TO_FONT, LINE_H, SCREEN_W, SCREEN_BORDER, SCREEN_PAD, TITLE_H, BOX_PAD, BOX_BORDER,
   CONTROL_H, PADDED,
 } = require("../../src/components/style");
 
@@ -186,13 +186,14 @@ function manifest(source, anchorNames = {}) {
   const ast = parse(source);
   if (ast.type !== "screen") throw new Error("spike expects a single screen");
 
-  const bodyW = SCREEN_W - SCREEN_PAD * 2;
+  const inset = SCREEN_BORDER + SCREEN_PAD;
+  const bodyW = SCREEN_W - inset * 2;
   const anchors = {};
-  let y = TITLE_H + SCREEN_PAD;
+  let y = SCREEN_BORDER + TITLE_H + SCREEN_PAD;
   let ok = true;
 
   ast.children.forEach((child, i) => {
-    place(child, SCREEN_PAD, y, bodyW, anchors, `root.${i}`, ok);
+    place(child, inset, y, bodyW, anchors, `root.${i}`, ok);
     const h = heightAt(child, bodyW);
     y += h.h;
     ok = ok && h.certain;
@@ -200,7 +201,7 @@ function manifest(source, anchorNames = {}) {
 
   return {
     label: ast.label,
-    size: { w: SCREEN_W, h: y + SCREEN_PAD },
+    size: { w: SCREEN_W, h: y + SCREEN_PAD + SCREEN_BORDER },
     anchors,
     // A screen whose total height is uncertain is still routable: edges attach
     // to anchors, and an anchor above the first wrapping text is exact.
