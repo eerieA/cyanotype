@@ -7,6 +7,7 @@
 
 const fs = require("fs");
 const { parse } = require("./parser");
+const { validate } = require("./validate");
 const { render } = require("./renderer");
 
 function main() {
@@ -17,7 +18,13 @@ function main() {
   }
 
   const source = fs.readFileSync(inPath, "utf8");
-  const html = render(parse(source));
+  const ast = parse(source);
+  const diagnostics = validate(ast);
+  if (diagnostics.length > 0) {
+    for (const d of diagnostics) console.error(`${inPath}: Line ${d.line}: ${d.message}`);
+    process.exit(1);
+  }
+  const html = render(ast);
 
   if (outPath) {
     fs.writeFileSync(outPath, html);

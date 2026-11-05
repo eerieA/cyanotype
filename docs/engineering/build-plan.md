@@ -142,7 +142,7 @@ The point is to prove that shape carries validation and rendering without becomi
 the template engine `architecture.md` §7 lists as its first risk. Eight known types
 are enough to establish that and few enough that the port stays reversible.
 
-**`row` has nine props to port, not eight types' worth of settled ones.** `fill`
+**`row` has six props to port, not eight types' worth of settled ones.** `fill`
 shipped during the spike (§3.2, and the findings' closing section) and is part of
 the vocabulary being ported, as a flag entry on `row`. It carries one instruction
 for the port:

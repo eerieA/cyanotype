@@ -217,7 +217,7 @@ src/
   cli.js               # wires parse -> validate -> render; prints diagnostics
   components/
     registry.js        # NEW: the vocabulary. one entry per component.
-    style.js           # NEW: shared style helpers (containerStyle, SIZE_TO_FONT, esc)
+    style.js           # NEW: shared style helpers (containerStyle, SIZE_TO_FONT, esc) and the stylesheet geometry other code reads
     theme.css.js       # NEW: the wireframe stylesheet (moved out of renderer)
   docs-gen.js          # NEW: registry -> docs/dsl-reference.md
 docs/

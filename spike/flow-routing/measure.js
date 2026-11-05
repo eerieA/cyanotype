@@ -23,17 +23,14 @@
 const { parse } = require("../../src/parser");
 
 // --- Metrics -----------------------------------------------------------------
-// Mirrors of src/renderer.js STYLESHEET. The duplication is a finding, not a
-// design: see FINDINGS.md "the stylesheet is the real source of truth".
+// Stylesheet geometry comes from the module the stylesheet itself is built
+// from, so it cannot drift (FINDINGS.md, "the stylesheet is the real source of
+// truth"). Only the wrap heuristic below is this file's own.
 
-const SCREEN_W = 375;
-const SCREEN_PAD = 16;        // .screen-body padding
-const TITLE_H = 35;           // .screen-title: 8px*2 pad + 18px line + 1px rule
-const BOX_PAD = 12;           // .box padding
-const BOX_BORDER = 1;
-const BTN_H = 37;             // .btn: 8px*2 pad + 1px*2 border + 19px line
-const INPUT_H = 37;
-const TEXT_LINE = { sm: 16, md: 19, lg: 24, xl: 32 };
+const {
+  SIZE_TO_FONT, LINE_H, SCREEN_W, SCREEN_PAD, TITLE_H, BOX_PAD, BOX_BORDER,
+  CONTROL_H, PADDED,
+} = require("../../src/components/style");
 
 // Average advance width per character, by size class. Only used to decide
 // whether a string MIGHT wrap -- never to place anything horizontally. The
@@ -55,7 +52,7 @@ function propNum(node, key, fallback) {
 }
 
 function padOf(node) {
-  return node.props.padded ? 16 : propNum(node, "pad", 0);
+  return node.props.padded ? PADDED : propNum(node, "pad", 0);
 }
 
 // --- Height ------------------------------------------------------------------
@@ -90,15 +87,14 @@ function heightAt(node, width) {
     case "text": {
       const size = node.props.size || "md";
       const w = wrapLines(node.label, size, width);
-      const h = w.h * TEXT_LINE[size];
+      const h = w.h * LINE_H[SIZE_TO_FONT[size]];
       return w.certain ? certain(h) : uncertain(h);
     }
 
     // Fixed-height leaves: no text flow, so no font question.
     case "button":
-      return certain(BTN_H);
     case "input":
-      return certain(INPUT_H);
+      return certain(CONTROL_H);
     case "image":
       return certain(propNum(node, "h", 80));
 

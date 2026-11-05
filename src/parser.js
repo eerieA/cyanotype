@@ -99,7 +99,7 @@ function parse(source) {
     if (head.kind !== "word")
       throw new Error(`Line ${head.line}: expected a node type, got '${head.kind}'`);
 
-    const node = { type: head.value, label: null, props: {}, children: [] };
+    const node = { type: head.value, label: null, props: {}, children: [], line: head.line };
 
     // Header words up to a `{`, `}`, or the next node - but header words and
     // sibling nodes both look like bare words, so we stop the header at the
