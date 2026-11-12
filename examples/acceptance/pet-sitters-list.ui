@@ -5,7 +5,7 @@
 screen "Pet-sit" frame:phone statusbar {
     appbar "Pet-sit"
     column padded gap:16 {
-        search placeholder:"Enter your location"
+        search placeholder:"Enter your location" icon:pin
 
         row justify:space-between {
             heading "Top rated"
@@ -78,9 +78,9 @@ screen "Pet-sit" frame:phone statusbar {
         }
     }
     bottomnav {
-        tab "HOME" active
-        tab "PETS"
-        tab "SITTERS"
-        tab "SETTINGS"
+        tab "HOME" icon:home active
+        tab "PETS" icon:paw
+        tab "SITTERS" icon:walk
+        tab "SETTINGS" icon:settings
     }
 }

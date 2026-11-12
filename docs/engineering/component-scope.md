@@ -169,7 +169,7 @@ responsive breakpoints** - one screen, one width; a page needed at two widths is
 
 | Prop | Meaning | Evidence |
 |---|---|---|
-| `anchor:` | pin a *direct child of `screen`* to one of nine viewport positions - `top-left` … `bottom-right`, `center` | `qs-grill-draft/card-phase-01` HUD top-left, customer panel right edge, deck bottom-right; `ecommerce/*` promo strip pinned top |
+| `anchor:` | pin a *direct child of `screen`* to one of nine viewport positions - `top-left` … `bottom-right`, `center` | `qs-grill-draft/card-phase-01` HUD top-left, customer panel right edge, deck bottom-right |
 
 Every other reference in the corpus is a document-flow layout, and `qs-grill-draft` is
 the first that is not: its four regions are pinned to viewport corners with a play-area
@@ -187,6 +187,11 @@ Restricted to direct children of `screen` deliberately. Anchoring inside an arbi
 container reintroduces a containing-block question the browser box model would have to
 answer, and no reference needs it.
 
+A full-width bar at the top or bottom of a screen does not need `anchor:` either, and
+the two that once stood as its evidence were withdrawn for that reason. `ecommerce/*`'s
+promo strip is the screen's first child, so document flow already puts it at the top;
+`pet-sitting/*`'s tab bar is a `bottomnav`, placed by its identity (§3.4).
+
 ### 3.1 Containers
 
 | Type | Evidence |
@@ -197,6 +202,7 @@ answer, and no reference needs it.
 | `grid` | `Restaurant/Menu` 4-across item grid; `iPad mini 8.3` category row; `modern-wireframe-design` 4-across KPI row; `ecommerce/02` 4×4 product grid; `pet-sitting/03` 3-across sitter grid |
 | `scroll` | `Accountability-buddy` long lists; `low-fidelity-wireframe-flow` tables |
 | `section` | `iPad mini 8.3` and `Restaurant/Menu` alternate full-width bands ("View Our Menu", "Chef Recommended"); `ecommerce/01home` alternating bands ("Just in!", "Love our tea?", "Try our bestsellers") |
+| `footer` | `ecommerce/*` - newsletter sign-up, logo, and "Help" / "Other" link columns, on all six screens; `iPad mini 8.3` footer nav |
 | `columns` | `modern-wireframe-design` sidebar + main; `low-fidelity-wireframe-flow` left rail + content; `ecommerce/03` filter rail + product area; `qs-grill-draft/card-phase-01` HUD / play area / customer panel |
 
 `grid` earns a place over nesting rows-in-columns because the corpus's most repeated
@@ -209,6 +215,13 @@ on `grid`. A grid's children are interchangeable and wrap; a page skeleton's col
 hold *different* content and the author assigns it deliberately, so the hand-assignment
 `grid` exists to avoid is the point here. Column count and relative widths are the
 props; per-column styling is not (§2).
+
+`footer` is a container rather than a §3.4 composite, because its contents vary: the
+`ecommerce/*` footer holds a sign-up field, a logo and two link columns, and `iPad
+mini 8.3`'s holds a row of links. What the type contributes is identity. Written as a
+`section`, the closing band of a page is indistinguishable from the bands above it,
+and by §2's derivability test the renderer can draw it as the page's end only if the
+source says that is what it is.
 
 `row` takes a **`fill`** flag: its children divide the row evenly instead of
 shrink-wrapping their content. Every bar in the corpus is built this way -
@@ -270,6 +283,22 @@ shared in the renderer, as one drawing routine both call, not in the vocabulary.
 reference draws a bare geometric shape as content, so a basic-shape type has no
 sighting to stand on.
 
+**An icon is named, from an open set.** The name is the label of an `icon` leaf, and
+an `icon:` prop on the types that carry one:
+
+```
+icon "arrow-right"
+tab "HOME" icon:home active
+search placeholder:"Enter your location" icon:pin
+```
+
+The renderer draws a glyph for the names it knows and a neutral placeholder glyph for
+any other, as `image` draws a grey box, so the validator does not check names. A
+closed list would need an entry for every `paw` a screen reached for, and a wireframe
+has no reason to reject an icon the renderer cannot draw: the name still tells a
+reader, or an agent working in the source, what goes there. The set of known glyphs
+grows with the screens written, and is render-stage data, not vocabulary.
+
 ### 3.3 Controls (interactive leaves)
 
 | Type | Evidence |
@@ -325,7 +354,12 @@ of it. By §2's derivability test the pinning follows from the identity, so a
 
 Its items are a `tab` type rather than `button`s, on the reasoning §3.6 gives for
 `chip`: `active` belongs to a tab, and as a `button` prop it would be accepted on
-every button in the screen. A tab is a label with an icon above it.
+every button in the screen. In a `bottomnav` a tab is a label with an icon above it.
+
+`navbar` reuses `tab` for its links. `ecommerce/*`'s underlined "Shop" marks the
+current section, the same fact a bottomnav's active tab records, so it is the same
+item with the same flag; in a navbar a tab is a bare label. Writing them as `link`s
+would put `active` on every link in the screen.
 
 Deferred at one sighting: **in-content tabs.** `low-fidelity-wireframe-flow`'s
 "Overview / Chats / Events / Tasks" switches views within one page, sits in document
@@ -439,6 +473,39 @@ Needed: a repeat count on any node - e.g. `card x:8 { … }` - meaning "render t
 subtree N times". It is not a loop over data; there is no data. It is the wireframe
 idiom "and more of these" made explicit, and it applies to Layer 1 broadly rather than
 to one component.
+
+**`x:` and written-out copies are not two spellings of one thing.** `card x:9 { … }`
+says the copies are interchangeable; nine written-out cards say they are nine different
+things. An agent editing the first edits all nine, and editing one of the second edits
+one. So there is one correct form for each case: identical sibling subtrees are written
+with `x:`, and copies are written out only when what differs between them is content.
+
+**`varies` covers the case between the two.** `ecommerce/03`'s nine cards share a
+name, but their prices differ ($15, $31, $12…), and that they differ is part of what
+the wireframe conveys: different products at different prices, even though no single
+price matters. Without a way to say so, the author must either drop the fact or write
+nine cards to keep it. A `varies` flag on a leaf inside an `x:` subtree says "this
+value is an example, and each copy shows a different one":
+
+```
+card x:9 {
+    image
+    text "Green Tea"
+    badge "$15" varies
+}
+```
+
+Copies that differ only in a `varies` leaf are still written with `x:`. The flag is
+valid only beneath an `x:`, since outside one nothing repeats. How the variation is
+drawn is a render-stage decision: numerals can be varied deterministically from the
+example, as the designer did by hand, but varying a word would mean inventing content,
+so words are drawn as written and the variation is recorded in the source alone. It
+does not reach `pet-sitting/03`'s sitter cards, whose names are their content, so
+they stay written out.
+
+Rejected: a list of example values cycled across the copies
+(`badge values:"$15 $31 $12"`). It is more precise, and it is the loop over data this
+section rules out, arriving one field at a time.
 
 ### 3.7 Genre C - game UI, first sighting
 
@@ -698,6 +765,10 @@ first, then `mobile-app-ux-journey`.
   unresolved.
 - **`x:` and validation.** Does a repeat count interact with nesting rules, and is
   `x:` on a `screen` meaningful? Probably an error.
+- **Checking the `x:` canonical form.** §3.5 says identical sibling subtrees are
+  written with `x:`. Nothing enforces it: the validator checks one node at a time, and
+  comparing siblings for identity is a formatter's or linter's job, neither of which
+  exists yet. Three or more identical siblings is a likely threshold for a suggestion.
 - **Edge routing quality.** Author-placed still has to route around nodes.
   `mobile-app-ux-journey` has long edges crossing several stages; how ugly that gets is
   unknown until built.

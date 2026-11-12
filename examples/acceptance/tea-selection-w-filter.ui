@@ -1,0 +1,103 @@
+# Acceptance screen - ecommerce/03tea-selection-w-filter (docs/references/ecommerce-website-wireframe).
+# Written against the designed vocabulary in docs/engineering/component-scope.md §3,
+# not the shipped one: the compiler is not expected to accept this file yet.
+
+screen "Tea selection" frame:desktop {
+    banner "For free shipping on orders over $100 and more use code FREESHIPPINGYAY"
+    navbar {
+        placeholder "Logo"
+        tab "Shop" active
+        tab "Subscribe"
+        tab "About"
+        search placeholder:"Search product"
+    }
+
+    columns {
+        heading "Green Tea Selection" size:xl span:2
+        image span:3
+    }
+
+    columns padded gap:24 {
+        column span:1 gap:16 {
+            heading "Filter"
+            column {
+                accordion "Tea type"
+                accordion "Size"
+                accordion "Strength"
+                accordion "Caffeine" open {
+                    checkbox "Caffeinated"
+                    checkbox "Decaffeinated"
+                }
+                accordion "Source"
+            }
+        }
+        column span:4 gap:16 {
+            row gap:16 {
+                chip "Black Tea"
+                chip "Green tea" selected
+                chip "Rooibos tea"
+                chip "White tea"
+            }
+            grid cols:4 {
+                card x:9 {
+                    image
+                    text "Green Tea" varies
+                    badge "$15" varies
+                }
+            }
+        }
+    }
+
+    section {
+        columns padded gap:24 {
+            column span:2 gap:16 {
+                heading "Try our bestsellers" size:xl
+                text "At our shop, we believe in the power of herbs to heal and nourish the body. That's why we've carefully curated a selection of the finest herbal teas from around the world. From refreshing mint to soothing chamomile, we have a tea for every mood and occasion."
+            }
+            row span:2 gap:16 align:center {
+                card {
+                    image
+                    badge "$9"
+                    text "Earl Gray"
+                    text "Bold and Fruit Taste" size:sm
+                }
+                card {
+                    image
+                    badge "$9"
+                    text "Jasmine Tea"
+                    text "Light and Refreshing Taste" size:sm
+                }
+                icon "arrow-right"
+            }
+        }
+    }
+
+    footer {
+        columns padded gap:24 {
+            column span:1 gap:32 {
+                text "Let's stay in touch! Sign up to our newsletter and get the best deals!" size:sm
+                placeholder "Logo"
+            }
+            column span:1 gap:32 {
+                row gap:16 {
+                    input placeholder:"Insert your email address here" variant:underline
+                    button "Subscribe now"
+                }
+                row gap:48 {
+                    column gap:8 {
+                        heading "Help" size:sm
+                        link "Customer service"
+                        link "How to guides"
+                        link "Contact us"
+                    }
+                    column gap:8 {
+                        heading "Other" size:sm
+                        link "Privacy Policy"
+                        link "Sitemapp"
+                        link "Subscriptions"
+                    }
+                }
+            }
+        }
+    }
+}
