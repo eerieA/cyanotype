@@ -828,10 +828,33 @@ be validated, diffed by component, or queried for what a screen contains. A type
 over a registry vocabulary can be all three, and `chip selected` encodes a fact no
 character grid can.
 --
-**The budget.** A corpus Genre A screen should render from **under 600 tokens of
-source**, against roughly 1–2k tokens for a screenshot legible enough for an agent to
-read its labels. Measure the three §6 acceptance screens once Layer 1 ships, and treat
-an overrun as a scope signal rather than a rounding error.
+**The budget.** A corpus Genre A screen's source should cost **fewer tokens than a
+screenshot of the same screen** legible enough for an agent to read its labels. A
+screen at or above its screenshot's cost is a scope signal, not a rounding error.
+
+The budget is a ratio rather than a fixed count because a fixed count depends on which
+tokenizer measures it. An earlier draft set it at 600 tokens, estimated with OpenAI's
+`tiktoken`; Claude's tokenizer counts this syntax about 1.6 times higher, and both
+acceptance screens measured so far land above 600 while staying below their
+screenshots:
+
+| Screen | Source | Screenshot | Ratio |
+|---|---|---|---|
+| `pet-sitting/03` (500x1314) | 703 | ~880 | 0.8 |
+| `ecommerce/03` (1645x2932) | 969 | ~1,600 | 0.6 |
+
+How these were measured, so later screens are measured the same way. **Source:** the
+`.ui` file with comment lines removed, counted with Claude's own tokenizer as the
+difference in reported input tokens between one fixed prompt sent alone and with the
+file appended (`claude -p --output-format json` reports them). **Screenshot:**
+estimated from the reference image's dimensions with Anthropic's published image
+sizing, roughly width x height / 750 after a large image is scaled down, which caps the
+desktop page near 1,600.
+
+Two things the numbers say. **Small screens have the thinnest margin**: a phone
+screenshot is cheap, and the pet-sitting source saves a fifth of it. **Indentation is
+about an eighth of a screen's cost** (969 against 849 unindented for `ecommerce/03`),
+and it stays, for the readability reason the next paragraph gives.
 
 **What earns the margin.** Not terse syntax - abbreviating keywords or adding
 punctuation-dense forms trades away the readability that lets an agent write the
