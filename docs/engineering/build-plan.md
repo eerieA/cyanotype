@@ -224,7 +224,7 @@ Recorded here so the question is not re-opened from scratch. If a later type giv
 
 ## 4. Step 2 - write the acceptance screens as source
 
-Before adding vocabulary, hand-write the `.ui` source for the three acceptance
+Before adding vocabulary, hand-write the `.ui` source for the acceptance
 screens named in `component-scope.md` §6, as though the whole vocabulary already
 existed. Nothing is built in this step.
 
@@ -239,7 +239,7 @@ It tests the vocabulary as designed, and produces three things at once:
 - A target file the compiler must eventually accept, which is a stricter
   specification than prose and a ready-made test.
 
-The three screens are also measured against the `component-scope.md` §8 token
+The screens are also measured against the `component-scope.md` §8 token
 budget here, while the vocabulary is still cheap to change. §8 asks for that
 measurement after Layer 1 ships; an overrun found now is a scope signal that can
 still act on the inventory.

@@ -17,7 +17,7 @@ evidence in the others (§3.9):
 
 **Genre A - screen wireframes.** A single screen's layout and elements.
 `Restaurant-ui-ux/*` (lo-fi and hi-fi of the same screens), `modern-wireframe-design`
-(dashboard), `Accountability-buddy` (~40 mobile screens),
+(dashboard), `blogger-finance-dashboard` (dashboard), `Accountability-buddy` (~40 mobile screens),
 `ecommerce-website-wireframe/*` (6 desktop screens), `pet-sitting-app-wireframe/*`
 (8 mobile screens).
 
@@ -256,18 +256,33 @@ share is truncated by the renderer, which is why §3.8's container type scale ma
 | `image` | shipped - corpus renders these as X-crossed grey boxes (`iPad mini 8.3`, `Restaurant/Menu`) or plain grey fills (`ecommerce/*`, `pet-sitting/*`) |
 | `icon` | `modern-wireframe-design` sidebar/KPI icons; `HealthMes` social icons; `pet-sitting/02` tabbar + card glyphs; `ecommerce/01home` subscription-benefit icons |
 | `divider` | `modern-wireframe-design` sidebar "Main Menus"/"Others" separator |
-| `badge` | `modern-wireframe-design` status pills ("Under Review", "Active", "Pending"); `low-fidelity-wireframe-flow` counts; `ecommerce/02` price pills ("$15"); `ecommerce/01home` "NEW PRODUCT" circle |
-| `avatar` | `modern-wireframe-design` header; `Accountability-buddy` member lists; `low-fidelity-wireframe-flow` user rows; `pet-sitting/03` sitter circles; `pet-sitting/07` reviewer circles |
-| `chart` | `modern-wireframe-design` bar/line/donut; `low-fidelity-wireframe-flow` sparkline/pie; `Accountability-buddy` progress rings |
+| `badge` | `modern-wireframe-design` status pills ("Under Review", "Active", "Pending"); `low-fidelity-wireframe-flow` counts; `ecommerce/02` price pills ("$15"); `ecommerce/01home` "NEW PRODUCT" circle; `blogger-finance-dashboard` trend pills ("↗ 20%", "↙ 8%") |
+| `avatar` | `modern-wireframe-design` header; `Accountability-buddy` member lists; `low-fidelity-wireframe-flow` user rows; `pet-sitting/03` sitter circles; `pet-sitting/07` reviewer circles; `blogger-finance-dashboard` header |
+| `chart` | `modern-wireframe-design` bar/line, and a donut splitting "Registered User" into Job Seeker / Employer; `low-fidelity-wireframe-flow` sparkline/pie; `Accountability-buddy` progress rings; `blogger-finance-dashboard` all four kinds in one screen - "Expenditure" donut with a "Total Value 83%" readout, "Income Cources" bars with a "2,313" callout, "Monthly income" area line with a "$574" point callout and month axis, a sparkline in the Visitors tile - each with a legend |
 | `placeholder` | `Accountability-buddy` onboarding illustrations - a deliberate "art goes here" block, distinct from `image`. Also `pet-sitting/01` logo circle, `ecommerce/*` "Logo" box |
 | `rating` | `ecommerce/04product-details` 5 stars + "483 Reviews"; `pet-sitting/03` star + "4,9/5" + "(1,204 reviews)". Two independent references, and neither is expressible as icons-in-a-row without the author hand-placing five glyphs |
 | `dots` | `ecommerce/01home` bestseller carousel indicator; `pet-sitting/04`,`05`,`06` in-card image dots; `Accountability-buddy` onboarding. A position indicator, *not* a carousel - see §3.6 |
-| `progressbar` | `Accountability-buddy` progress rings; `built-by-buffalo`'s "A FEW STATS" row - five arcs reading 40%/80%/57%/83%/90%, each a numeral in a partial ring over a caption. Promoted by the second sighting; see the `kind:` note below |
+| `progressbar` | `Accountability-buddy` progress rings; `modern-wireframe-design` "Profile Completed 78%" ring; `built-by-buffalo`'s "A FEW STATS" row - five arcs reading 40%/80%/57%/83%/90%, each a numeral in a partial ring over a caption. Promoted by the second sighting; see the `kind:` note below |
 
 `chart` is a **single type with a `kind:` prop** (`bar`/`line`/`donut`/`spark`), not
 four types, and it renders as a schematic shape - never real data. A wireframe states
 "a bar chart lives here"; it does not plot. This is the one place where refusing to
 model data keeps a whole category cheap.
+
+What a chart's author does write is its **text**. Both dashboards in the corpus label
+their charts the same three ways, a legend naming the series, labels along the axis, and
+a callout on one point or bar, and each is a fact about the design rather than a value
+to plot:
+
+```
+chart kind:bar legend:"Total Engagements, Total View" axis:"Jan, Feb, Mar, Apr, May" callout:"350 Views"
+chart "Total Value 83%" kind:donut legend:"Hosting, Tool, Promotion"
+```
+
+All three props are optional, and a donut's centre readout is the chart's label. The
+renderer invents the bar heights and the curve. A list is comma-separated inside one
+string: its entries are labels the renderer places in order and computes nothing from,
+which keeps it on the near side of §3.5's line against data.
 
 `progressbar` is a type rather than a fifth `chart kind:`. A donut chart shows a
 *composition*: several series summing to a whole, schematic because §3.2 refuses to
@@ -321,8 +336,8 @@ grows with the screens written, and is render-stage data, not vocabulary.
 |---|---|
 | `input` | shipped. Needs an `underline` variant - `ecommerce/06purchase` renders its whole payment form as label-over-underline fields, versus boxed fields elsewhere |
 | `button` | shipped (`variant:primary` for the filled dark/orange CTAs throughout) |
-| `search` | `iPad mini 8.3`; `modern-wireframe-design`; `low-fidelity-wireframe-flow`; `mobile-app-ux-journey`; `ecommerce/*` header ("Search product"); `pet-sitting/*` ("Enter your location", with a trailing pin icon) - frequent enough to beat `input placeholder:"Search…"` |
-| `select` | `modern-wireframe-design` "Yearly ⌄"/"Monthly ⌄"; `Accountability-buddy` sign-up dropdowns; `ecommerce/03` filter dropdowns ("Tea type ⌄") |
+| `search` | `iPad mini 8.3`; `modern-wireframe-design`; `low-fidelity-wireframe-flow`; `mobile-app-ux-journey`; `ecommerce/*` header ("Search product"); `pet-sitting/*` ("Enter your location", with a trailing pin icon); `blogger-finance-dashboard` header - frequent enough to beat `input placeholder:"Search…"` |
+| `select` | `modern-wireframe-design` "Yearly ⌄"/"Monthly ⌄"; `Accountability-buddy` sign-up dropdowns; `ecommerce/03` filter dropdowns ("Tea type ⌄"); `blogger-finance-dashboard` "Month View ⌄" |
 | `checkbox` | `low-fidelity-wireframe-flow` task lists; `Accountability-buddy` feedback form; `ecommerce/03` "Caffeinated"/"Decaffeinated"; `ecommerce/05` gift/newsletter opt-ins - the latter shows one checked and one unchecked, so a `checked` flag is required |
 | `radio` | `Accountability-buddy` feedback ("Very Satisfied" …); `ecommerce/06purchase` shipping method + payment option, each a filled dot in a bordered full-width row |
 | `toggle` | `mobile-app-ux-journey` transition pills read as toggles; `Accountability-buddy` settings |
@@ -340,11 +355,11 @@ where a wireframe DSL becomes verbose enough to lose to a drawing tool.
 | `field` | label + control - the single most repeated wireframe pattern, and the first composite `architecture.md` §2 scoped. `ecommerce/06purchase` is five stacked fields |
 | `navbar` | `iPad mini 8.3` top nav; `modern-wireframe-design` header; `ecommerce/*` (logo + nav links + search, with the active link underlined - needs an `active` marker) |
 | `appbar` | `pet-sitting/02`–`08` - back arrow + centred title, on every mobile screen. Distinct from `navbar`: mobile back-navigation, not site-wide links. `ecommerce/05`,`06` show the same idea as a standalone "‹ Back" |
-| `sidebar` | `modern-wireframe-design` "Main Menus / Others" nav; `low-fidelity-wireframe-flow` left rail |
+| `sidebar` | `modern-wireframe-design` "Main Menus / Others" nav; `low-fidelity-wireframe-flow` left rail; `blogger-finance-dashboard` "Menu / Other" nav |
 | `bottomnav` | `Accountability-buddy` bottom tabs; `pet-sitting/02`–`08` HOME/PETS/SITTERS/SETTINGS with one active - confirms an `active` marker. Its items are `tab`s; see below |
 | `listitem` | `HealthMes` message rows; `modern-wireframe-design` job posts; `Accountability-buddy` challenge rows; `pet-sitting/07` review rows (avatar + name + title + body) |
 | `table` | `low-fidelity-wireframe-flow` sales table; `modern-wireframe-design` applications/funnels tables. Needs column headers + repeated rows - the single most awkward thing to express with `row`/`column` by hand |
-| `stattile` | `modern-wireframe-design` "Active Jobs 24" and the funnel KPI row - icon + label + number |
+| `stattile` | `modern-wireframe-design` "Active Jobs 24" and the funnel KPI row - icon + label + number; `blogger-finance-dashboard` follower tiles ("Instagram 56.830 Follower" with a trend `badge`) and the "This Month's Target 20.985K" tiles |
 | `accordion` | `ecommerce/02`,`03` filter panel - stacked collapsible groups, and `03` shows "Caffeine" expanded with checkbox children while its siblings stay collapsed. Needs an `open` flag; the collapsed/expanded pair across two screens is exactly the state a wireframe exists to communicate |
 | `banner` | `ecommerce/*` top promo strip ("For free shipping…", on all 6 screens); `modern-wireframe-design` trial notice; `pet-sitting/03`–`05` "Want to become pet sitter? / Join!" |
 | `breadcrumb` | `ecommerce/04product-details` "Home › All products › Green Tea"; `low-fidelity-wireframe-flow` "🏠 › Sales". Second sighting promotes it out of the excluded list |
@@ -371,6 +386,25 @@ fields.
 `modern-wireframe-design`'s "24" and `qs-grill-draft`'s "232/800" are both shown, not
 plotted. `size:` gives it its magnitude (§3.8), which is how the HUD's target score
 outranks its hand count.
+
+`table` adds no types for its parts. Its children are `row`s, each row's children are
+its cells, and the table aligns the cells into columns. **The first row is the
+header**, by §2's derivability test: every table in the corpus has one
+(`modern-wireframe-design`'s three, `low-fidelity-wireframe-flow`'s sales table), so
+the first row is drawn as a header because of where it is. A headerless table has no
+sighting; if one arrives, a `headless` flag covers it at no cost to the tables that
+have headers. Rows whose cells differ are written out, and identical rows take `x:`
+(§3.5).
+
+`listitem`'s label is the item's title, an optional `icon:` leads it, and its children
+are everything else the row holds:
+
+```
+listitem "Client Relations & Support" icon:building {
+    text "Location: Remote" size:sm
+    button "View Analytics"
+}
+```
 
 `dialogue` earns its place on the §3.4 test rather than on genre: `narrative-phase-05`
 stacks three of them and the sequence repeats one across five frames, so hand-assembling
@@ -461,7 +495,7 @@ components, never separate types:
 |---|---|---|
 | `selected` | `chip`, `playingcard` | `ecommerce/02`,`03`,`04`; `pet-sitting/04`,`05`; `qs-grill-draft/card-phase-03` played 10 and K |
 | `checked` | `checkbox`, `radio` | `ecommerce/05`,`06` |
-| `active` | `navbar`, `bottomnav`, `sidebar` items | `ecommerce/*` underlined "Shop"; `pet-sitting/*` active tab; `modern-wireframe-design` sidebar |
+| `active` | `navbar`, `bottomnav`, `sidebar` items | `ecommerce/*` underlined "Shop"; `pet-sitting/*` active tab; `modern-wireframe-design` and `blogger-finance-dashboard` sidebars |
 | `open` | `accordion` group | `ecommerce/03` "Caffeine" expanded, siblings collapsed |
 | `disabled` | controls | `Accountability-buddy` greyed CTAs; `pet-sitting/06` dimmed tags |
 
@@ -493,6 +527,15 @@ row gap:8 {
   chip "Green tea" selected
 }
 ```
+
+**One screen, one state.** A menu, sheet or modal that an interaction opens is drawn in
+the screen for the state where it is open, over the content it opens from, and never in
+the resting screen. `modern-wireframe-design`'s row menu and `Accountability-buddy`'s
+share sheet are both drawn over their parent, and each is a second state of that screen:
+"Dashboard" and "Dashboard, row menu open" are two screens, as `ecommerce/02` and `03`
+are. A toast follows the same rule, since `card-phase-03` is the moment in the turn when
+its toasts show. This is a convention rather than a validator rule, because whether a
+screen shows its resting state is the author's intent.
 
 This also settles `carousel`: `ecommerce/01home` and `pet-sitting/04` both draw a
 carousel as *the current frame plus a dots indicator plus a next-arrow* - all three
@@ -804,21 +847,19 @@ concerns leak into the screen tree and that cheapness is lost.
 The build order itself lives in `build-plan.md`, which owns what gets built when and
 what counts as done for each step. Two things this section supplies to it:
 
-**The three acceptance screens.** `ecommerce/03tea-selection-w-filter` (accordion state
+**The four acceptance screens.** `ecommerce/03tea-selection-w-filter` (accordion state
 + chips + grid + repetition), `pet-sitting/03pet-sitters-list` (appbar + statusbar +
-bottomnav + ratings + banner), and `qs-grill-draft/card-phase-03` (`anchor:` +
-`playingcard` + `stattile` + `toast`). Between them they exercise most of §3, and the third verifies
-that the §3.7 additions hold up outside the reference they came from. Layer 1 is
-expressible when all three are.
+bottomnav + ratings + banner), `qs-grill-draft/card-phase-03` (`anchor:` +
+`playingcard` + `stattile` + `toast`), and the top screen of `modern-wireframe-design`
+(`table` + `chart` + `sidebar` + `listitem`). Between them they exercise most of §3;
+the third verifies that the §3.7 additions hold up outside the reference they came
+from. Layer 1 is expressible when all four are.
 
 **The Layer-2 verification targets.** The `HealthMes` "Notification" flow reproduces
 first, then `mobile-app-ux-journey`.
 
 ## 7. Open questions
 
-- **`table` and `chart` prop shape.** Both need *some* description of their content
-  (column headers; series count) without becoming data-binding. Where the line sits is
-  unresolved.
 - **`x:` and validation.** Does a repeat count interact with nesting rules, and is
   `x:` on a `screen` meaningful? Probably an error.
 - **Checking the `x:` canonical form.** §3.5 says identical sibling subtrees are
@@ -866,7 +907,15 @@ first, then `mobile-app-ux-journey`.
 - **Naming and reusing a subtree.** The next lever after `x:` if a screen ever blows the
   §8 budget: define a subtree once, reference it by name. Deferred because it adds a
   binding construct to a language that currently has none, which is a real cost against
-  §8's readability half. Not needed until a corpus screen fails the budget.
+  §8's readability half. `pet-sitting/03` is the first screen to fail the budget (§8),
+  and naming would not save it: its nine cards differ in content, so each reference
+  would still carry its own name and rating.
+- **Phone screens and the budget.** At its 1x canvas, `pet-sitting/03`'s source costs
+  1.4 times its screenshot (§8), while every desktop screen passes. Either phone
+  wireframes are where the source earns its place by being editable rather than
+  cheaper, and §8 should say so, or the phone vocabulary is too expensive. Measuring the
+  other phone references (`pet-sitting/*`, `Accountability-buddy`) comes before
+  deciding.
 
 ## 8. The machine-workflow objective, and its budget
 
@@ -890,25 +939,29 @@ screen at or above its screenshot's cost is a scope signal, not a rounding error
 
 The budget is a ratio rather than a fixed count because a fixed count depends on which
 tokenizer measures it. An earlier draft set it at 600 tokens, estimated with OpenAI's
-`tiktoken`; Claude's tokenizer counts this syntax about 1.5 times higher, and all three
-acceptance screens land above 600 while staying below their screenshots:
+`tiktoken`; Claude's tokenizer counts this syntax about 1.5 times higher. Measured, the
+desktop screens pass and the phone screen does not:
 
-| Screen | Source | Screenshot | Ratio |
-|---|---|---|---|
-| `pet-sitting/03` (500x1314) | 703 | ~880 | 0.8 |
-| `ecommerce/03` (1645x2932) | 969 | ~1,600 | 0.6 |
-| `qs-grill-draft/card-phase-03` (2133x1387) | 512 | ~1,600 | 0.3 |
+| Screen | Canvas | Source | Screenshot | Ratio |
+|---|---|---|---|---|
+| `pet-sitting/03` | 375x986 | 703 | ~490 | 1.4 |
+| `ecommerce/03` | 1440x2567 | 969 | ~1,600 | 0.6 |
+| `qs-grill-draft/card-phase-03` | 1440x937 | 512 | ~1,600 | 0.3 |
+| `modern-wireframe-design`, top screen | 1440x1022 | 1,088 | ~1,600 | 0.7 |
 
 How these were measured, so later screens are measured the same way. **Source:** the
 `.ui` file with comment lines removed, counted with Claude's own tokenizer as the
 difference in reported input tokens between one fixed prompt sent alone and with the
-file appended (`claude -p --output-format json` reports them). **Screenshot:**
-estimated from the reference image's dimensions with Anthropic's published image
-sizing, roughly width x height / 750 after a large image is scaled down, which caps the
-desktop page near 1,600.
+file appended (`claude -p --output-format json` reports them). **Screenshot:** the
+screen at its `frame:` width at 1x (§3.0), with the height scaled from the reference
+image, priced with Anthropic's published image sizing, roughly width x height / 750.
+The 1x canvas is the cheapest screenshot an agent can still read (`pet-sitting/03` at
+375 wide is legible down to its "(1,204 reviews)" captions), so it is the image the
+source competes with. A higher-resolution capture changes nothing: the API scales any
+image above about 1.15 megapixels down, which caps every desktop screen near 1,600.
 
-Two things the numbers say. **Small screens have the thinnest margin**: a phone
-screenshot is cheap, and the pet-sitting source saves a fifth of it. **Indentation is
+Two things the numbers say. **Phone screens fail**: a 1x phone screenshot is cheap,
+and `pet-sitting/03`'s source costs more than it; §7 carries what follows. **Indentation is
 about an eighth of a screen's cost** (969 against 849 unindented for `ecommerce/03`),
 and it stays, for the readability reason the next paragraph gives.
 

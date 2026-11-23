@@ -1,0 +1,105 @@
+# Acceptance screen - the top screen of docs/references/modern-wireframe-design-by-ssm-siam.jpg.
+# Written against the designed vocabulary in docs/engineering/component-scope.md §3,
+# not the shipped one: the compiler is not expected to accept this file yet.
+
+screen "Dashboard" frame:desktop {
+    navbar {
+        placeholder "Logo"
+        icon "search"
+        icon "bell"
+        avatar
+    }
+
+    columns {
+        sidebar span:1 {
+            text "Main Menus" size:sm
+            tab "Dashboard" icon:dashboard active
+            tab "Manage Jobs" icon:briefcase
+            tab "Applicants" icon:users
+            tab "Analysis" icon:chart
+            divider
+            text "Others" size:sm
+            tab "Settings" icon:settings
+            tab "Help Center" icon:help
+        }
+        column span:5 padded gap:16 {
+            grid cols:4 gap:16 {
+                stattile "Active Jobs" value:24 icon:briefcase
+                stattile "Applications Received" value:120 icon:user
+                stattile "Interview Schedule Active" value:5 icon:calendar
+                stattile "Total Posted Jobs" value:120 icon:alert
+            }
+
+            columns gap:16 {
+                card span:5 gap:16 {
+                    row justify:space-between {
+                        heading "Engagement Alanysis"
+                        select "Yearly"
+                    }
+                    row fill {
+                        stattile "Total Engagements" value:350
+                        stattile "Total View" value:350
+                    }
+                    chart kind:bar legend:"Total Engagements, Total View" axis:"Jan, Feb, Mar, Apr, May" callout:"350 Views"
+                }
+                card span:4 gap:8 {
+                    row justify:space-between {
+                        heading "Active Job Posts"
+                        link "Sell all"
+                    }
+                    listitem "Marketing & Communications" icon:building {
+                        text "Location: New York, NY (Hybrid)" size:sm
+                        button "View Analytics"
+                    }
+                    listitem "Business Intelligence & Analytics" icon:building {
+                        text "Location: Chicago, IL (Hybrid)" size:sm
+                        button "View Analytics"
+                    }
+                    listitem "Client Relations & Support" icon:building {
+                        text "Location: Remote" size:sm
+                        button "View Analytics"
+                    }
+                }
+            }
+
+            columns gap:16 {
+                card span:2 gap:16 {
+                    heading "Company Profile Overview"
+                    progressbar "Profile Completed" kind:ring value:78
+                }
+                card span:5 gap:8 {
+                    row justify:space-between {
+                        heading "Recent Applications"
+                        link "Sell all"
+                    }
+                    table {
+                        row {
+                            text "Candidate Name"
+                            text "Applied For"
+                            text "Status"
+                            text "Action"
+                        }
+                        row {
+                            text "Devon Lane"
+                            text "Marketing & Communications"
+                            badge "Under Review"
+                            icon "more"
+                        }
+                        row {
+                            text "Bessie Cooper"
+                            text "Marketing & Communications"
+                            badge "Under Review"
+                            icon "more"
+                        }
+                        row {
+                            text "Brooklyn Simmons"
+                            text "Marketing & Communications"
+                            badge "Interview Schedule"
+                            icon "more"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
