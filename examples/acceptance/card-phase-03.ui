@@ -1,0 +1,56 @@
+# Acceptance screen - qs-grill-draft/card-phase-03 (docs/references/qs-grill-draft).
+# Written against the designed vocabulary in docs/engineering/component-scope.md §3,
+# not the shipped one: the compiler is not expected to accept this file yet.
+
+screen "Card phase" frame:desktop {
+    # Scene art, in flow: the customer, then the table with the dish on it.
+    placeholder "Customer"
+    box padded gap:16 align:center {
+        placeholder x:3
+        box padded {
+            row gap:8 {
+                playingcard "9" icon:diamond
+                playingcard "10" icon:heart selected
+                playingcard "K" icon:heart selected
+            }
+        }
+    }
+
+    card anchor:top-left gap:8 {
+        row gap:16 {
+            placeholder "Name"
+            placeholder "Preferences"
+        }
+        stattile "Target FP" value:232/800 size:xl
+        row fill {
+            stattile "Hands" value:1/3
+            stattile "Discards" value:2/4
+        }
+        field "Extra Goal:" {
+            checkbox "Do something" checked
+        }
+        row fill {
+            field "Clues:"
+            field "Extra Clue:" {
+                placeholder
+            }
+        }
+    }
+    row anchor:bottom gap:16 {
+        playingcard "J" icon:club
+        playingcard "A" icon:spade
+        playingcard "3" icon:heart
+        playingcard "6" icon:heart
+    }
+    button "Deck" anchor:bottom-right
+
+    toast {
+        text "Tallying 232 FP !"
+        text "Opt cond [play one face card] for [clue2] met!"
+        text "Pref cond [metallic] is hit! Extra clue ++"
+    }
+    toast {
+        text "[Cookware 03] +10 FP"
+        text "[Cookware01] +5 FP"
+    }
+}

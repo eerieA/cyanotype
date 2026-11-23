@@ -96,7 +96,7 @@ varies *between two instances of the same component* is not derivable, which is 
 **No overlap, rotation, or fanning.** `qs-grill-draft/card-phase-01` draws a hand of
 seven playing cards on an arc with negative spacing, and `shop-01` tilts overlapping
 cards and rotates a panel to a diamond. The DSL expresses that hand as a `row` of
-cards; how tightly they overlap and at what angle is a render-stage decision, exactly
+`playingcard`s; how tightly they overlap and at what angle is a render-stage decision, exactly
 like the per-element styling above. A container whose job is z-order and rotation would
 be per-element visual control wearing a layout costume.
 
@@ -169,11 +169,11 @@ responsive breakpoints** - one screen, one width; a page needed at two widths is
 
 | Prop | Meaning | Evidence |
 |---|---|---|
-| `anchor:` | pin a *direct child of `screen`* to one of nine viewport positions - `top-left` … `bottom-right`, `center` | `qs-grill-draft/card-phase-01` HUD top-left, customer panel right edge, deck bottom-right |
+| `anchor:` | pin a *direct child of `screen`* to one of nine viewport positions - `top-left` … `bottom-right`, `center` | `qs-grill-draft/card-phase-*` HUD top-left, hand of cards bottom, deck bottom-right |
 
 Every other reference in the corpus is a document-flow layout, and `qs-grill-draft` is
-the first that is not: its four regions are pinned to viewport corners with a play-area
-slab beneath them, and no §3.1 container places a child anywhere.
+the first that is not: its HUD, hand and deck are pinned to the viewport over a scene of
+art (the customer, the table, the dish), and no §3.1 container places a child anywhere.
 
 This is the closest thing in this document to per-element positioning, and it is
 admitted where `padding:` is not because **anchoring is structural role, not
@@ -186,6 +186,15 @@ so the renderer never has to solve a layout problem.
 Restricted to direct children of `screen` deliberately. Anchoring inside an arbitrary
 container reintroduces a containing-block question the browser box model would have to
 answer, and no reference needs it.
+
+**Depth follows from role, so it is never authored.** An anchored child is drawn over
+the in-flow content, which is the overlap §2 otherwise rules out, so the order is
+stated here once. `card-phase-03` has three layers: scene art, the HUD, hand and deck
+over it, and transient feedback over everything. They are, in order, the in-flow
+children of `screen`, its `anchor:` children, and its `toast`s, and the renderer
+stacks them in that order. Within a layer, what lies on something is its child, since a
+container's children are drawn over it: the played cards sit on the dish, so they nest
+in it. Elements that do not overlap need no order, so a `z:` prop has nothing to say.
 
 A full-width bar at the top or bottom of a screen does not need `anchor:` either, and
 the two that once stood as its evidence were withdrawn for that reason. `ecommerce/*`'s
@@ -203,7 +212,7 @@ promo strip is the screen's first child, so document flow already puts it at the
 | `scroll` | `Accountability-buddy` long lists; `low-fidelity-wireframe-flow` tables |
 | `section` | `iPad mini 8.3` and `Restaurant/Menu` alternate full-width bands ("View Our Menu", "Chef Recommended"); `ecommerce/01home` alternating bands ("Just in!", "Love our tea?", "Try our bestsellers") |
 | `footer` | `ecommerce/*` - newsletter sign-up, logo, and "Help" / "Other" link columns, on all six screens; `iPad mini 8.3` footer nav |
-| `columns` | `modern-wireframe-design` sidebar + main; `low-fidelity-wireframe-flow` left rail + content; `ecommerce/03` filter rail + product area; `qs-grill-draft/card-phase-01` HUD / play area / customer panel |
+| `columns` | `modern-wireframe-design` sidebar + main; `low-fidelity-wireframe-flow` left rail + content; `ecommerce/03` filter rail + product area |
 
 `grid` earns a place over nesting rows-in-columns because the corpus's most repeated
 layout is an N-across wrapping card grid, and expressing that as manual rows forces
@@ -334,7 +343,7 @@ where a wireframe DSL becomes verbose enough to lose to a drawing tool.
 | `breadcrumb` | `ecommerce/04product-details` "Home › All products › Green Tea"; `low-fidelity-wireframe-flow` "🏠 › Sales". Second sighting promotes it out of the excluded list |
 | `modal` | `sitemap-by-ed-moss` legend names "MODAL WINDOW" as a first-class kind; `Accountability-buddy` share sheet; `modern-wireframe-design` row context menu |
 | `dialogue` | speaker + prose. `qs-grill-draft/shop-01` "You're buying that…?" beside the Vendor panel; `narrative-phase-02` "Is it…?", `-04` "I agree. That must be it.", `-05` three stacked lines; `HealthMes` message rows are the same shape without a game frame |
-| `toast` | transient unattached feedback, no speaker. `qs-grill-draft/card-phase-03` "[Cookware 03] +10 FP / [Cookware01] +5 FP" floating over the hand, and the same frame's blue tally bullets ("Tallying 232 FP !", "Pref cond *[metallic]* is hit!") |
+| `toast` | transient unattached feedback, no speaker; one event, one or more lines. `qs-grill-draft/card-phase-03` "[Cookware 03] +10 FP / [Cookware01] +5 FP" floating over the hand, raised by the game and gone after a few seconds, and the same frame's blue tally bullets ("Tallying 232 FP !", "Pref cond *[metallic]* is hit!") |
 | `radialmenu` | ring of items, one selected, with a readout naming the selection. `samsung-centerstage-menu` - eight icon+label sectors, a centre dismiss control, `Back`/`Home`/`Help` on an inner ring; `Dishonored-radial-menu` - twelve items, count `badge`s per item, the selection's name and count in the hub; `Fortnite-radial-menu` - six icon sectors under a "QUICK CHAT" title, selected sector highlighted, its label "NEED WEAPON" below the ring and the hub empty |
 
 `dialogue` earns its place on the §3.4 test rather than on genre: `narrative-phase-05`
@@ -371,6 +380,12 @@ the same thing in either place.
 speaker and belongs to no character; it reports that something happened. Merging them
 would put an empty speaker slot on every notification in the corpus.
 
+A toast is a container of `text` lines rather than a labelled leaf, because a toast is
+one event and an event can carry several lines: the Cookware box's two awards appear
+and disappear together, so they are one toast. That it is drawn as a box and the tally
+as bare bullets is appearance. How long a toast stays is behaviour, which §2's "No
+motion" keeps out of the source; the wireframe draws the frame in which it is visible.
+
 `radialmenu` is admitted on structural convergence across domains: an appliance UI and
 two unrelated games arrive at the same composite - a ring of items, one `selected`, and
 a readout naming the selection. Its children are ordinary vocabulary (`icon`, `text`,
@@ -401,7 +416,8 @@ blocks are `badge`s in a `row`, not a progress indicator; `progressbar` itself m
 references show it; one sighting is deferred. The Miro sets promoted `breadcrumb` and
 `stepper` (both listed as excluded in the first draft) and added `chip`, `rating`,
 `accordion`, `banner`, `appbar`, `statusbar`, `dots`. `qs-grill-draft` then added
-`dialogue`, `toast`, `columns`, and `anchor:`, and deferred two candidates - see §3.7.
+`dialogue`, `toast`, `anchor:` and, as an exception, `playingcard`, and deferred one
+candidate - see §3.7.
 The radial/hexagonal references then added `radialmenu` and promoted `progressbar`,
 which this rule had held out when applied retrospectively.
 
@@ -417,7 +433,7 @@ components, never separate types:
 
 | Flag | Applies to | Evidence |
 |---|---|---|
-| `selected` | `chip` | `ecommerce/02`,`03`,`04`; `pet-sitting/04`,`05` |
+| `selected` | `chip`, `playingcard` | `ecommerce/02`,`03`,`04`; `pet-sitting/04`,`05`; `qs-grill-draft/card-phase-03` played 10 and K |
 | `checked` | `checkbox`, `radio` | `ecommerce/05`,`06` |
 | `active` | `navbar`, `bottomnav`, `sidebar` items | `ecommerce/*` underlined "Shop"; `pet-sitting/*` active tab; `modern-wireframe-design` sidebar |
 | `open` | `accordion` group | `ecommerce/03` "Caffeine" expanded, siblings collapsed |
@@ -513,17 +529,31 @@ section rules out, arriving one field at a time.
 neither a screen wireframe nor a screen-flow diagram. Most of it is already expressible:
 the HUD is `card` + `stattile` + `field`, the customer and vendor panels and the pack
 boxes are `box`/`placeholder`, "Served!" is a `heading`, and the buttons are `button`s.
-Four constructs were not, and this section records how each was judged.
+The constructs that were not are recorded here with how each was judged.
 
 Admitted, because each clears the two-sighting rule on its own merits and generalises
-past games: `dialogue` and `toast` (§3.4), `columns` (§3.1), `anchor:` (§3.0). None of
-them is a game component; the game draft is simply where the gap became visible.
+past games: `dialogue` and `toast` (§3.4), `anchor:` (§3.0). None of them is a game
+component; the game draft is simply where the gap became visible.
+
+Admitted on one sighting, as an exception to the rule: **`playingcard`**, a game object
+with an authored face. `card-phase-03` is an acceptance screen (§6) and playing cards
+are most of its content. Written as `card { text; icon }` blocks, seven cards are the
+hand-assembly §3.4 exists to prevent, and the screen loses the selection the designer
+drew, since `selected` on `card` would be accepted on every product card in
+`ecommerce/*`, the leak §3.6 rejects for `button`. The distinct name settles the
+collision with §3.1's `card`, which stays a UI container. The rank is the label and
+the suit an `icon:`, by §3.2's convention:
+
+```
+playingcard "10" icon:heart selected
+```
+
+A played card is not a state: it sits on the dish, so it is the dish's child (§3.0).
 
 Deferred at one sighting:
 
 | Candidate | Sighting | Promotion trigger |
 |---|---|---|
-| `playingcard` | the rank+suit cards throughout `card-phase-*` | a second reference drawing game objects with authored face content. Note the name collision to settle first: §3.1 `card` is a UI container, and one registry cannot hold both meanings |
 | varied-size tile grid | `shop-01`'s unequal pack boxes | a second reference showing *deliberate* unequal tile sizes. Held back because spans (`span:2x1` per child) are per-element layout control returning through the back door |
 
 Rejected outright: fanned/rotated/overlapping layout - see §2, it renders as a `row`.
@@ -557,7 +587,7 @@ The corpus forces the distinction constantly: `modern-wireframe-design`'s KPI nu
 against its row labels, `qs-grill-draft`'s `232/800` against the `Hands 1/3` beneath it,
 `ecommerce/01home`'s "Just in!" band heading against its card titles - and for `span:`,
 `modern-wireframe-design`'s narrow sidebar against its wide main area, `ecommerce/03`'s
-filter rail against its product grid, `qs-grill-draft`'s three unequal regions.
+filter rail against its product grid.
 
 **Why this is not the per-element visual control §2 rules out.** A size class is a role
 in a scale the renderer owns; `font-size:22px` is an appearance the author owns. The
@@ -750,8 +780,8 @@ what counts as done for each step. Two things this section supplies to it:
 
 **The three acceptance screens.** `ecommerce/03tea-selection-w-filter` (accordion state
 + chips + grid + repetition), `pet-sitting/03pet-sitters-list` (appbar + statusbar +
-tabbar + ratings + banner), and `qs-grill-draft/card-phase-03` (`columns` + `anchor:` +
-`stattile` + `toast`). Between them they exercise most of §3, and the third verifies
+bottomnav + ratings + banner), and `qs-grill-draft/card-phase-03` (`anchor:` +
+`playingcard` + `stattile` + `toast`). Between them they exercise most of §3, and the third verifies
 that the §3.7 additions hold up outside the reference they came from. Layer 1 is
 expressible when all three are.
 
@@ -834,14 +864,14 @@ screen at or above its screenshot's cost is a scope signal, not a rounding error
 
 The budget is a ratio rather than a fixed count because a fixed count depends on which
 tokenizer measures it. An earlier draft set it at 600 tokens, estimated with OpenAI's
-`tiktoken`; Claude's tokenizer counts this syntax about 1.6 times higher, and both
-acceptance screens measured so far land above 600 while staying below their
-screenshots:
+`tiktoken`; Claude's tokenizer counts this syntax about 1.5 times higher, and all three
+acceptance screens land above 600 while staying below their screenshots:
 
 | Screen | Source | Screenshot | Ratio |
 |---|---|---|---|
 | `pet-sitting/03` (500x1314) | 703 | ~880 | 0.8 |
 | `ecommerce/03` (1645x2932) | 969 | ~1,600 | 0.6 |
+| `qs-grill-draft/card-phase-03` (2133x1387) | 512 | ~1,600 | 0.3 |
 
 How these were measured, so later screens are measured the same way. **Source:** the
 `.ui` file with comment lines removed, counted with Claude's own tokenizer as the
