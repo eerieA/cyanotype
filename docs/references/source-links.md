@@ -54,3 +54,6 @@ https://builtbybuffalo.com/
 
 the-sequence-game-ui-1.jpg
 https://jp.pinterest.com/pin/427701295856948279/
+
+blogger-finance-dashboard.jpg
+https://dribbble.com/shots/27078880-Blogger-Finance-Dashboard

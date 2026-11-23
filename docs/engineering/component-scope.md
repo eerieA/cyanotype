@@ -222,8 +222,11 @@ children fill it left to right and wrap.
 `columns` is the opposite case, which is why it is a separate type rather than a prop
 on `grid`. A grid's children are interchangeable and wrap; a page skeleton's columns
 hold *different* content and the author assigns it deliberately, so the hand-assignment
-`grid` exists to avoid is the point here. Column count and relative widths are the
-props; per-column styling is not (§2).
+`grid` exists to avoid is the point here. Its column count is the number of its
+children, so it takes no `cols:`; each child's width is its `span:` (§3.8) as a share
+of the spans' total, and a child without one spans 1. A `columns` holding
+`heading span:2` and `image span:3` is two columns, two fifths and three fifths wide.
+Per-column styling is not a prop (§2).
 
 `footer` is a container rather than a §3.4 composite, because its contents vary: the
 `ecommerce/*` footer holds a sign-up field, a logo and two link columns, and `iPad
@@ -231,6 +234,10 @@ mini 8.3`'s holds a row of links. What the type contributes is identity. Written
 `section`, the closing band of a page is indistinguishable from the bands above it,
 and by §2's derivability test the renderer can draw it as the page's end only if the
 source says that is what it is.
+
+The containers in this table take the stacking props `row`, `column` and `box` ship
+with (`gap:`, `padded`, `pad:`, `align:`, `justify:`), because they lay out their
+children the same way. `card-phase-03`'s HUD is a `card gap:8`.
 
 `row` takes a **`fill`** flag: its children divide the row evenly instead of
 shrink-wrapping their content. Every bar in the corpus is built this way -
@@ -345,6 +352,25 @@ where a wireframe DSL becomes verbose enough to lose to a drawing tool.
 | `dialogue` | speaker + prose. `qs-grill-draft/shop-01` "You're buying that…?" beside the Vendor panel; `narrative-phase-02` "Is it…?", `-04` "I agree. That must be it.", `-05` three stacked lines; `HealthMes` message rows are the same shape without a game frame |
 | `toast` | transient unattached feedback, no speaker; one event, one or more lines. `qs-grill-draft/card-phase-03` "[Cookware 03] +10 FP / [Cookware01] +5 FP" floating over the hand, raised by the game and gone after a few seconds, and the same frame's blue tally bullets ("Tallying 232 FP !", "Pref cond *[metallic]* is hit!") |
 | `radialmenu` | ring of items, one selected, with a readout naming the selection. `samsung-centerstage-menu` - eight icon+label sectors, a centre dismiss control, `Back`/`Home`/`Help` on an inner ring; `Dishonored-radial-menu` - twelve items, count `badge`s per item, the selection's name and count in the hub; `Fortnite-radial-menu` - six icon sectors under a "QUICK CHAT" title, selected sector highlighted, its label "NEED WEAPON" below the ring and the hub empty |
+
+`field` is a label and **at most one child**, the control or value the label names:
+
+```
+field "Card number" { input variant:underline }
+field "Extra Goal:" { checkbox "Do something" checked }
+field "Clues:"
+```
+
+With no child it is an empty labelled slot, as `card-phase-03`'s "Clues:" is before
+any clue is drawn. A second child is an error: two controls under one label are two
+fields.
+
+`stattile` is a label and a readout, with an optional `icon:`:
+`stattile "Target FP" value:232/800 size:xl`. Unlike `rating`'s and `progressbar`'s
+`value:`, the readout is text drawn as written, never a partial fill:
+`modern-wireframe-design`'s "24" and `qs-grill-draft`'s "232/800" are both shown, not
+plotted. `size:` gives it its magnitude (§3.8), which is how the HUD's target score
+outranks its hand count.
 
 `dialogue` earns its place on the §3.4 test rather than on genre: `narrative-phase-05`
 stacks three of them and the sequence repeats one across five frames, so hand-assembling
@@ -580,8 +606,8 @@ source (§8) cannot otherwise ask whether a region dominates its neighbours.
 
 | Prop | Applies to | Values |
 |---|---|---|
-| `size:` | any display or control leaf | `sm` / `md` (default) / `lg` / `xl` |
-| `span:` | direct children of `columns` | integer column count |
+| `size:` | any display or control leaf, and `stattile`, whose readout it sizes | `sm` / `md` (default) / `lg` / `xl` |
+| `span:` | direct children of `columns` | integer share of the parent's width; default 1 |
 
 The corpus forces the distinction constantly: `modern-wireframe-design`'s KPI numerals
 against its row labels, `qs-grill-draft`'s `232/800` against the `Hands 1/3` beneath it,
@@ -615,7 +641,7 @@ prop name cannot carry both.
 
 This has practical weight beyond concision. A leaf whose label exceeds its share of a
 `fill` row is truncated by the renderer, so the author's recourse is to set a smaller
-type scale for that row and re-render,-a loop that needs the container-level prop to
+type scale for that row and re-render, a loop that needs the container-level prop to
 exist. Whether it is `size:` inherited, a distinct prop, or per-leaf `size:` accepted
 as the cost, is unresolved.
 
