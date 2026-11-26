@@ -907,15 +907,9 @@ first, then `mobile-app-ux-journey`.
 - **Naming and reusing a subtree.** The next lever after `x:` if a screen ever blows the
   §8 budget: define a subtree once, reference it by name. Deferred because it adds a
   binding construct to a language that currently has none, which is a real cost against
-  §8's readability half. `pet-sitting/03` is the first screen to fail the budget (§8),
+  §8's readability half. `pet-sitting/03` is the only screen to fail the budget (§8),
   and naming would not save it: its nine cards differ in content, so each reference
   would still carry its own name and rating.
-- **Phone screens and the budget.** At its 1x canvas, `pet-sitting/03`'s source costs
-  1.4 times its screenshot (§8), while every desktop screen passes. Either phone
-  wireframes are where the source earns its place by being editable rather than
-  cheaper, and §8 should say so, or the phone vocabulary is too expensive. Measuring the
-  other phone references (`pet-sitting/*`, `Accountability-buddy`) comes before
-  deciding.
 
 ## 8. The machine-workflow objective, and its budget
 
@@ -939,12 +933,13 @@ screen at or above its screenshot's cost is a scope signal, not a rounding error
 
 The budget is a ratio rather than a fixed count because a fixed count depends on which
 tokenizer measures it. An earlier draft set it at 600 tokens, estimated with OpenAI's
-`tiktoken`; Claude's tokenizer counts this syntax about 1.5 times higher. Measured, the
-desktop screens pass and the phone screen does not:
+`tiktoken`; Claude's tokenizer counts this syntax about 1.5 times higher. Measured, every
+screen but one passes:
 
 | Screen | Canvas | Source | Screenshot | Ratio |
 |---|---|---|---|---|
 | `pet-sitting/03` | 375x986 | 703 | ~490 | 1.4 |
+| `pet-sitting/01`,`02`,`04`,`06`,`07`,`08` | 375 wide | 104 to 531 | ~410 to ~660 | 0.25 to 0.82 |
 | `ecommerce/03` | 1440x2567 | 969 | ~1,600 | 0.6 |
 | `qs-grill-draft/card-phase-03` | 1440x937 | 512 | ~1,600 | 0.3 |
 | `modern-wireframe-design`, top screen | 1440x1022 | 1,088 | ~1,600 | 0.7 |
@@ -960,8 +955,13 @@ The 1x canvas is the cheapest screenshot an agent can still read (`pet-sitting/0
 source competes with. A higher-resolution capture changes nothing: the API scales any
 image above about 1.15 megapixels down, which caps every desktop screen near 1,600.
 
-Two things the numbers say. **Phone screens fail**: a 1x phone screenshot is cheap,
-and `pet-sitting/03`'s source costs more than it; §7 carries what follows. **Indentation is
+Two things the numbers say. **Dense grids of distinct tiles are where the budget
+breaks.** Source grows with the number of elements and the screenshot with the area, so
+a screen packing many small tiles, each with its own content, pays the most source per
+pixel. `pet-sitting/03`'s nine sitter tiles, each about 110 pixels wide, are that case
+and the one screen over budget; `pet-sitting/04` and `07`, whose repeated cards are
+larger, sit near 0.8. It is not the phone vocabulary, since the other phone screens
+pass, and `x:` cannot help, because the tiles differ in content (§3.5). **Indentation is
 about an eighth of a screen's cost** (969 against 849 unindented for `ecommerce/03`),
 and it stays, for the readability reason the next paragraph gives.
 
