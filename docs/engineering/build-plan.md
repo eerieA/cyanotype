@@ -42,9 +42,9 @@ ask whether the registry can carry it, whether the pipeline can render it, or
 whether a real screen stays inside the §8 token budget. Those questions have one
 answer apiece and building is how each is obtained.
 
-Two constructs in particular are unanswerable on paper: the prop shape for `table`
-and `chart`, and where `rating` stops. Writing the source for a screen that contains one settles them in
-an afternoon.
+The prop shapes of `table` and `chart`, and where `rating` stops, were all
+unanswerable on paper; writing the source for a screen containing each settled them
+(§4).
 
 ## 3. Step 1 - the spike, then the registry slice
 
@@ -244,12 +244,133 @@ budget here, while the vocabulary is still cheap to change. §8 asks for that
 measurement after Layer 1 ships; an overrun found now is a scope signal that can
 still act on the inventory.
 
-## 5. Step 3 onward
+## 5. Step 3 - Layer 1, until the acceptance screens compile
 
-Add Layer-1 vocabulary until acceptance screen 1 compiles, then 2, then 3,
-ordered by what the screens demand rather than by walking
-`component-scope.md` §3 top to bottom. Then the fidelity stops of §5, then Layer 2
-proper, informed by whatever the §3.2 spike returned.
+Add Layer-1 vocabulary until the four acceptance screens of `component-scope.md` §6
+compile, ordered by what the screens demand rather than by walking
+`component-scope.md` §3 top to bottom.
 
-Left deliberately coarse: the spike and the acceptance screens will reorder what
-comes after them.
+### 5.1 The rules a single node cannot check (first)
+
+The registry slice checks one node at a time: an entry declares its label, props and
+children, and `render(node, kids, ctx)` sees neither its parent nor its children as
+nodes. The acceptance screens need rules that only hold in context:
+
+- `anchor:` is valid only on a direct child of `screen`.
+- `span:` is valid only on a direct child of `columns`.
+- `varies` is valid only beneath an `x:`, at any depth.
+- `x:` is not valid on a `screen`. `component-scope.md` §7 leaves this open as
+  "probably an error"; it is a context rule of the same kind, so it is settled here and
+  that entry closes with it.
+- `table` draws its first `row` as the header.
+- `x:` draws its subtree N times.
+
+`table` ships in §5.3, so its header rule is listed for the design it forces and is
+not built here. The stylesheet assumption below stays untested for it until then.
+
+**Where `x:` lives on the node is settled first.** The parser has no notion of `x:`
+yet: it reads `x:3` as an ordinary prop, `props.x = 3`, which the validator would
+reject on every type. `architecture.md` §3 prefers keeping the count until render,
+which needs it somewhere on the node, and ADR-003 freezes the node shape with `line` as
+its one sanctioned addition. So either the count gets a field of its own and ADR-003 is
+amended to sanction a second, or it stays in `props` and the validator treats `x` as a
+prop every type takes, which carries a grammar-level construct in the vocabulary's
+channel. Three of the rules above read the answer, so it is recorded in ADR-003 before
+any of them is built.
+
+**`columns` is pulled forward from §5.2.** With no `columns` entry the `span:` rule
+rejects every `span:`, and a check that can only fail proves nothing. Only what the
+rule needs comes forward: the entry, and `span:` rendered as the child's share of the
+width.
+
+**`anchor:` and `varies` validate here and render later** (§5.3, the card-phase and
+ecommerce screens). Until then the renderer ignores both, which briefly reopens the gap
+§3.3 closed: a prop accepted and dropped. It is accepted because each has a named step
+that closes it.
+
+`architecture.md` §3 places two unresolved demands on the entry shape. Where `x:`
+expands is forced here (above). The shared-flag sets are not: four of the five state
+flags appear across the four screens (all but `disabled`), but on `tab`, `chip`,
+`accordion`, `checkbox` and `playingcard`, none of which exists yet. A mechanism
+designed with no type to carry it is invented rather than ported, so the sets land
+with their first hosts in §5.2. `conflicts` stays deferred: no acceptance screen
+writes `size:`.
+
+These are the one unknown left in otherwise specified work, which is §1's principle
+again: whether the entry shape carries them or has to widen. So they go first, before
+any vocabulary leans on an answer. The working assumption, kept only if the first rule
+built does not break it:
+
+- **The validator takes context and `render` does not.** The validator is already a
+  tree walk, so passing it the ancestors costs a parameter. Where each rule is declared
+  (on the prop, on the parent's entry, or in the validator) is what this sub-step
+  decides.
+- **Positional rendering stays in the stylesheet,** as the filled-button rule did
+  (§3.3): a `table`'s header is a first-child rule, and a `span:` child can emit its
+  own share of the width without its parent reading it (`flex: N 1 0` divides the
+  row by ratio, with no sibling to sum). A rule that cannot be put there is the
+  finding that widens `ctx`, recorded in `architecture.md` §3 rather than worked
+  around.
+
+The likeliest break is already known and is not built here: a `varies` leaf drawn
+differently in each copy needs its copy index, which `render(node, kids, ctx)` does
+not see. It is deferred to §5.3, where the first real `varies` renders, so the
+assumption is tested by the rules here and broken, if at all, by a named consumer
+there.
+
+**Done when:**
+
+- `anchor:` on a nested node, `span:` on a child of anything but `columns`, `varies`
+  outside an `x:`, and `x:` on a `screen` are each rejected with a line number, and
+  each passes in its valid position.
+- `box x:3 { text "A" }` renders three boxes.
+- `columns { box span:1  box span:2 }` renders its children at a 1:2 width ratio.
+- `examples/login.ui`'s markup stays byte-identical.
+
+### 5.2 The types two or more screens share (second)
+
+Then the vocabulary at least two acceptance screens reach for: `card`, `grid`,
+the rest of `columns` (§5.1 brought only `span:`), `heading`, `link`, `icon` and the
+`icon:` prop, `tab` with `active`, `placeholder`, `badge`, `avatar`, `search`,
+`checkbox`, `stattile`, `navbar`, `banner`, and the `size:` scale. Each is tested
+against more than one screen as it lands, and every later screen adds only what is
+its own.
+
+The shared-flag sets land here with their first hosts, `tab active` and
+`checkbox checked` (§5.1 says why not earlier).
+
+### 5.3 One screen at a time (third)
+
+What remains belongs to one screen each. Ordered from the fewest new rendering
+problems to the most:
+
+1. `pet-sitting/03pet-sitters-list`: `frame:` and `statusbar`, `appbar`,
+   `bottomnav`, `rating`. It is also the destination of the routing spike's edge,
+   so it becomes the first real screen Layer 2 can consume.
+2. `ecommerce/03tea-selection-w-filter`: `accordion` with `open`, `chip` with
+   `selected`, `section`, `footer`, `input variant:underline`, and the first real
+   `x:` with `varies`. Rendering `varies` is where a leaf needs its copy index
+   (§5.1), and where the rule for varying a numeral, which `component-scope.md` §3.5
+   leaves to the render stage, gets written.
+3. `qs-grill-draft/card-phase-03`: rendering `anchor:`, `toast`, `playingcard`,
+   `field`. The depth order of `component-scope.md` §3.0 is first drawn here.
+4. The `modern-wireframe-design` top screen: `sidebar`, `select`, `divider`,
+   `listitem`, `table`, `progressbar kind:ring`, `chart`. Last, because `chart` is
+   the one type whose rendering invents content.
+
+**Done when, for each screen:**
+
+- The acceptance file validates with no diagnostics and renders, without a line of it
+  edited. The file is the specification: if it has to change, the change goes into
+  `component-scope.md` first and the file follows.
+- Its header comment saying the compiler does not yet accept it is removed.
+- Its render is checked against the reference image at the `frame:` width.
+
+Across all four, `examples/login.ui`'s markup stays byte-identical. Its stylesheet
+grows with the vocabulary, so the criterion §3.3 set on the whole output narrows to the
+markup here.
+
+### 5.4 After Layer 1
+
+The fidelity stops of `component-scope.md` §5, then Layer 2 proper, informed by the
+§3.2 spike. Left deliberately coarse: Step 3 will reorder what comes after it.
