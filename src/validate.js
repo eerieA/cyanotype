@@ -11,6 +11,9 @@
 
 const { registry } = require("./components/registry");
 
+// What a state flag an entry opts into (`flags`) is checked as.
+const STATE_FLAG = { type: "flag" };
+
 function validate(ast) {
   const diagnostics = [];
   const report = (node, message) => diagnostics.push({ line: node.line, message });
@@ -48,7 +51,10 @@ function checkLabel(node, entry, report) {
 
 function checkProps(node, entry, parentEntry, report) {
   for (const [key, value] of Object.entries(node.props)) {
-    const schema = entry.props[key] ?? parentEntry?.childProps?.[key];
+    const schema =
+      entry.props[key] ??
+      (entry.flags?.includes(key) ? STATE_FLAG : undefined) ??
+      parentEntry?.childProps?.[key];
     if (!schema) {
       report(node, missingPropMessage(node, key));
       continue;

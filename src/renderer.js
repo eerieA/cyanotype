@@ -17,6 +17,8 @@ const {
 const ctx = {
   esc: style.esc,
   containerStyle: style.containerStyle,
+  gridStyle: style.gridStyle,
+  icon: style.icon,
   SIZE_TO_FONT: style.SIZE_TO_FONT,
 };
 
@@ -51,7 +53,8 @@ const STYLESHEET = `
                   color: #666; background: #fafafa; border-bottom: ${TITLE_RULE}px solid #eee; }
   .screen-body { padding: ${SCREEN_PAD}px; }
   .stack { min-width: 0; }
-  .columns { display: flex; }
+  .card { border: ${BOX_BORDER}px solid #bbb; padding: ${BOX_PAD}px; border-radius: 8px;
+          background: #fff; min-width: 0; }
   .box { border: ${BOX_BORDER}px dashed #bbb; padding: ${BOX_PAD}px; border-radius: 4px; }
   .text { color: #333; }
   /* A too-long label is truncated by the browser rather than overflowing its
@@ -75,6 +78,40 @@ const STYLESHEET = `
            color: #999; background: #fff; font-size: ${CONTROL_FONT}px; }
   .image { display: flex; align-items: center; justify-content: center;
            background: #ddd; color: #888; font-size: 12px; border-radius: 4px; }
+  .heading { font-weight: 600; color: #222; }
+  /* The neutral glyph every icon name draws as (components/style.js icon()). */
+  .icon { display: inline-block; flex: none; width: 16px; height: 16px;
+          border: 1.5px solid #888; border-radius: 4px; }
+  .placeholder { display: flex; align-items: center; justify-content: center;
+                 min-height: 48px; min-width: 64px; padding: 8px; border: 1px dashed #aaa;
+                 border-radius: 4px; color: #888; font-size: 12px;
+                 background: repeating-linear-gradient(45deg, #f4f4f4 0 6px, #e9e9e9 6px 12px); }
+  /* fit-content: a pill keeps its own width in a column that would stretch it. */
+  .badge { width: fit-content; padding: 2px 8px; border-radius: 999px; background: #e4e4e4;
+           color: #444; font-size: 12px; white-space: nowrap; }
+  .avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #ccc; }
+  .link { width: fit-content; color: #3355dd; text-decoration: underline;
+          font-size: ${CONTROL_FONT}px; white-space: nowrap; }
+  .tab { display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+         font-size: ${CONTROL_FONT}px; color: #666; white-space: nowrap; }
+  .tab-active { color: #111; font-weight: 600; text-decoration: underline; }
+  .search { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            border-radius: 999px; }
+  .checkbox { display: inline-flex; align-items: center; gap: 8px;
+              font-size: ${CONTROL_FONT}px; color: #333; }
+  .check { flex: none; width: 14px; height: 14px; border: 1px solid #888; border-radius: 3px; }
+  .check-on { background: #555; border-color: #555; }
+  .stattile { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: ${BOX_PAD}px;
+              border: 1px solid #ddd; border-radius: 6px; }
+  .stattile-label { font-size: 12px; color: #777; }
+  .stattile-value { font-weight: 600; color: #222; }
+  /* The first child (the logo, in both navbars) holds the left; the rest
+     gather on the right. */
+  .navbar { display: flex; align-items: center; gap: 16px; padding: 8px 16px;
+            border-bottom: 1px solid #ddd; }
+  .navbar > :first-child { margin-right: auto; }
+  .banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+            gap: 12px; padding: 8px 16px; background: #e8e8e8; color: #444; font-size: 12px; }
 `;
 
 function render(ast) {

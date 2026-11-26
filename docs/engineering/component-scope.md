@@ -654,7 +654,7 @@ source (§8) cannot otherwise ask whether a region dominates its neighbours.
 
 | Prop | Applies to | Values |
 |---|---|---|
-| `size:` | any display or control leaf, and `stattile`, whose readout it sizes | `sm` / `md` (default) / `lg` / `xl` |
+| `size:` | any display or control leaf, and `stattile`, whose readout it sizes | `sm` / `md` / `lg` / `xl`; unwritten is `md`, or `lg` for a `heading` and a `stattile` readout, whose content is the magnitude |
 | `span:` | direct children of `columns` | integer share of the parent's width; default 1 |
 
 The corpus forces the distinction constantly: `modern-wireframe-design`'s KPI numerals

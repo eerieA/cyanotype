@@ -199,20 +199,21 @@ button: {
 
 One entry feeds validation, rendering, and documentation.
 
-**Two demands the corpus places on this shape, unresolved:**
+**Two demands the corpus places on this shape:**
 
 *Props that exclude each other.* `screen` takes `frame:` (a device preset) or
 `size:` (explicit dimensions), never both - `component-scope.md` §3.0. A `props`
 map of independent schemas cannot say that. Either an entry grows a
 `conflicts: [['frame','size']]` field, or such rules live as hand-written checks in
 the validator. Prefer the declarative field only if a second component needs it;
-one instance does not justify a mini-language.
+one instance does not justify a mini-language. Unresolved.
 
 *Flags shared across types.* `selected`, `checked`, `active`, `open`, and
 `disabled` (`component-scope.md` §3.6) apply to whole groups of components rather
 than to one each. Declaring them per entry repeats them; hoisting them to the role
-grants them where they make no sense (`open` on a `button`). A named set a component
-opts into (`flags: ['checked']`) keeps both the declaration and the grant explicit.
+grants them where they make no sense (`open` on a `button`). Settled as a named set a
+component opts into (`flags: ['checked']`), which keeps both the declaration and the
+grant explicit.
 
 ## 4. Target module layout
 

@@ -250,7 +250,10 @@ Add Layer-1 vocabulary until the four acceptance screens of `component-scope.md`
 compile, ordered by what the screens demand rather than by walking
 `component-scope.md` §3 top to bottom.
 
-### 5.1 The rules a single node cannot check (first)
+### 5.1 The rules a single node cannot check (first) - done
+
+The working assumption held. Where each rule is declared, and where `x:` lives on the
+node, are recorded in `architecture.md` §3 (`childProps`) and ADR-003 (`repeat`).
 
 The registry slice checks one node at a time: an entry declares its label, props and
 children, and `render(node, kids, ctx)` sees neither its parent nor its children as

@@ -37,15 +37,36 @@ const CONTROL_H = CONTROL_PAD_Y * 2 + CONTROL_BORDER * 2 + LINE_H[CONTROL_FONT];
 
 // --- Helpers -----------------------------------------------------------------
 
-// Collect the inline styles shared by layout containers (row/column).
+// The inline styles of a stacking container: a flex line in `direction`.
 function containerStyle(props, direction) {
-  const styles = [`display:flex`, `flex-direction:${direction}`];
+  return [`display:flex`, `flex-direction:${direction}`, ...stackDeclarations(props)].join(";");
+}
+
+// The same stacking props laid out on a grid of `cols` equal columns.
+// minmax(0, 1fr) rather than 1fr, so a long label cannot widen its column.
+function gridStyle(props, cols) {
+  return [
+    `display:grid`, `grid-template-columns:repeat(${cols},minmax(0,1fr))`,
+    ...stackDeclarations(props),
+  ].join(";");
+}
+
+// The stacking props (gap:, padded, pad:, align:, justify:) as declarations.
+function stackDeclarations(props) {
+  const styles = [];
   if (props.gap != null) styles.push(`gap:${Number(props.gap)}px`);
   if (props.padded) styles.push(`padding:${PADDED}px`);
   if (props.pad != null) styles.push(`padding:${Number(props.pad)}px`);
   if (props.align) styles.push(`align-items:${props.align}`);
   if (props.justify) styles.push(`justify-content:${props.justify}`);
-  return styles.join(";");
+  return styles;
+}
+
+// An icon by name. Every name draws as one neutral glyph for now, the name kept
+// in `title`; glyphs for known names are added as the acceptance screens are
+// checked against their references.
+function icon(name) {
+  return `<span class="icon" title="${esc(name)}"></span>`;
 }
 
 function esc(s) {
@@ -59,5 +80,5 @@ module.exports = {
   SCREEN_W, SCREEN_BORDER, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
   CONTROL_PAD_Y, CONTROL_BORDER, PADDED,
   TITLE_H, CONTROL_H,
-  containerStyle, esc,
+  containerStyle, gridStyle, icon, esc,
 };
