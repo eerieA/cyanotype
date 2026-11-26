@@ -68,10 +68,18 @@ function parseValue(raw) {
   return raw;
 }
 
-// Apply one header word to a node: a quoted string is the label, `k:v` is a
-// prop, a bare identifier is a flag.
+// Apply one header word to a node: a quoted string is the label, `x:N` is the
+// repeat count, any other `k:v` is a prop, a bare identifier is a flag.
+//
+// `x:` is read here rather than left to the props because it is grammar: it
+// applies to any node and names no component, so the vocabulary never sees it.
 function applyWord(node, word, line) {
-  if (word.startsWith('"')) {
+  if (word.startsWith("x:")) {
+    const count = word.slice(2);
+    if (!/^[1-9]\d*$/.test(count))
+      throw new Error(`Line ${line}: x: takes a whole number of copies, got '${count}'`);
+    node.repeat = Number(count);
+  } else if (word.startsWith('"')) {
     if (node.label !== null)
       throw new Error(`Line ${line}: multiple labels on one node`);
     node.label = parseValue(word);
@@ -99,7 +107,7 @@ function parse(source) {
     if (head.kind !== "word")
       throw new Error(`Line ${head.line}: expected a node type, got '${head.kind}'`);
 
-    const node = { type: head.value, label: null, props: {}, children: [], line: head.line };
+    const node = { type: head.value, label: null, props: {}, children: [], line: head.line, repeat: 1 };
 
     // Header words up to a `{`, `}`, or the next node - but header words and
     // sibling nodes both look like bare words, so we stop the header at the
@@ -132,7 +140,7 @@ function parse(source) {
   if (roots.length === 0) throw new Error("Empty document");
   return roots.length === 1
     ? roots[0]
-    : { type: "__root__", label: null, props: {}, children: roots };
+    : { type: "__root__", label: null, props: {}, children: roots, repeat: 1 };
 }
 
 module.exports = { parse };

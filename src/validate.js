@@ -4,6 +4,10 @@
 // no line (an unknown type) or pass through silently (an unknown prop, a bad
 // value, a label or children the type does not take). Every problem in the
 // document is reported, not just the first. The AST is read, never changed.
+//
+// Most checks need only the node and its entry. The rest need context, which
+// the walk carries down: the parent's entry, for the props a parent grants its
+// children (`childProps`), and whether any ancestor repeats, for `varies`.
 
 const { registry } = require("./components/registry");
 
@@ -11,8 +15,9 @@ function validate(ast) {
   const diagnostics = [];
   const report = (node, message) => diagnostics.push({ line: node.line, message });
 
-  function visit(node) {
-    if (node.type === "__root__") return node.children.forEach(visit);
+  function visit(node, parentEntry, inRepeat) {
+    if (node.type === "__root__")
+      return node.children.forEach((c) => visit(c, null, false));
 
     const entry = registry[node.type];
     if (!entry) {
@@ -20,13 +25,17 @@ function validate(ast) {
       return; // without an entry there is nothing to check its props or children against
     }
 
+    // A node's own x: counts: its copies are the subtree that repeats.
+    const repeated = inRepeat || node.repeat > 1;
+
     checkLabel(node, entry, report);
-    checkProps(node, entry, report);
+    checkProps(node, entry, parentEntry, report);
     checkChildren(node, entry, report);
-    node.children.forEach(visit);
+    checkRepeat(node, entry, repeated, report);
+    node.children.forEach((c) => visit(c, entry, repeated));
   }
 
-  visit(ast);
+  visit(ast, null, false);
   return diagnostics;
 }
 
@@ -37,16 +46,35 @@ function checkLabel(node, entry, report) {
     report(node, `'${node.type}' needs a label`);
 }
 
-function checkProps(node, entry, report) {
+function checkProps(node, entry, parentEntry, report) {
   for (const [key, value] of Object.entries(node.props)) {
-    const schema = entry.props[key];
+    const schema = entry.props[key] ?? parentEntry?.childProps?.[key];
     if (!schema) {
-      report(node, `'${node.type}' has no prop '${key}'`);
+      report(node, missingPropMessage(node, key));
       continue;
     }
     const problem = valueProblem(schema, value);
     if (problem) report(node, `'${node.type}' prop '${key}' ${problem}`);
   }
+}
+
+// A prop some parent grants is misplaced rather than unknown, and saying which
+// parent grants it is the useful half of the message.
+function missingPropMessage(node, key) {
+  const grantors = Object.keys(registry).filter((t) => registry[t].childProps?.[key]);
+  if (grantors.length === 0) return `'${node.type}' has no prop '${key}'`;
+  const parents = grantors.map((t) => `'${t}'`).join(" or ");
+  return `'${key}' is valid only on a direct child of ${parents}`;
+}
+
+function checkRepeat(node, entry, repeated, report) {
+  // x: stands for "and more of these" within a screen; N identical copies of a
+  // whole screen say nothing that one copy does not.
+  if (entry.role === "screen" && node.repeat > 1)
+    report(node, `'${node.type}' cannot take x:`);
+  // Outside a repeated subtree there is only one copy, so nothing can vary.
+  if (node.props.varies === true && !repeated)
+    report(node, `'varies' is valid only beneath an x:`);
 }
 
 // The parser turns a bare word into `true`, a numeric value into a number, and

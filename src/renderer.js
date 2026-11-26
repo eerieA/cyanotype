@@ -20,13 +20,26 @@ const ctx = {
   SIZE_TO_FONT: style.SIZE_TO_FONT,
 };
 
-function renderNode(node) {
+function renderNode(node, parentEntry) {
   if (node.type === "__root__")
-    return node.children.map(renderNode).join("");
+    return node.children.map((c) => renderNode(c, null)).join("");
   const entry = registry[node.type];
   if (!entry) throw new Error(`Unknown node type: ${node.type}`);
-  const kids = node.children.map(renderNode).join("");
-  return entry.render(node, kids, ctx);
+  const kids = node.children.map((c) => renderNode(c, entry)).join("");
+  const html = wrapForParent(entry.render(node, kids, ctx), node, parentEntry);
+  // x: copies are identical, so one rendering serves them all.
+  return html.repeat(node.repeat);
+}
+
+// Apply the styles of the props this node's parent grants it (`childProps` in
+// components/registry.js). A wrapper, because the node's own render cannot see
+// its parent; no wrapper when the parent grants no styled prop, so a tree
+// without such parents renders exactly as before.
+function wrapForParent(html, node, parentEntry) {
+  const styles = Object.entries(parentEntry?.childProps ?? {})
+    .filter(([, schema]) => schema.style)
+    .map(([key, schema]) => schema.style(node.props[key]));
+  return styles.length ? `<div style="${styles.join(";")}">${html}</div>` : html;
 }
 
 const STYLESHEET = `
@@ -38,6 +51,7 @@ const STYLESHEET = `
                   color: #666; background: #fafafa; border-bottom: ${TITLE_RULE}px solid #eee; }
   .screen-body { padding: ${SCREEN_PAD}px; }
   .stack { min-width: 0; }
+  .columns { display: flex; }
   .box { border: ${BOX_BORDER}px dashed #bbb; padding: ${BOX_PAD}px; border-radius: 4px; }
   .text { color: #333; }
   /* A too-long label is truncated by the browser rather than overflowing its

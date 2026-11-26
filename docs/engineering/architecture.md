@@ -154,12 +154,12 @@ reason to change.
 **The `x:` repeat count is the one grammar-level addition** (`component-scope.md`
 §3.5 - `card x:8 { … }`, "render this subtree N times"). It belongs to the parser
 without breaking that ignorance, because it is syntax that applies to *any* node
-and names no component. It is not a loop over data; there is no data. Whether it
-expands during parse or survives into the AST as a node field is a live question:
-expanding early keeps every later stage unaware of it, but costs the validator its
-ability to report "8 identical cards" as one diagnostic rather than eight, and
-inflates the tree the renderer walks. Expanding at render, after validation, gets
-both - at the price of one field on the node, which ADR-003 constrains.
+and names no component. It is not a loop over data; there is no data. It survives
+into the AST as the node's `repeat` field and expands at render. Expanding during
+parse would keep every later stage unaware of it, but would cost the validator its
+ability to report "8 identical cards" as one diagnostic rather than eight, and would
+inflate the tree the renderer walks. The field is ADR-003's second sanctioned
+addition.
 
 **Fidelity is an argument to the render stage, never an AST field** - a stop
 (`wire`/`lofi`/`mid`) selects a stylesheet, so one source renders at any fidelity.
@@ -189,6 +189,13 @@ button: {
 - `props` → per-prop validation (unknown prop caught; enum checked; defaults filled).
 - `render` → what the renderer calls (replaces today's `emitters` table entry).
 - `doc` → the prose that docs-gen emits.
+- `childProps` (optional) → props the entry grants its *direct children*, whatever
+  their type: `columns` grants `span:`, `screen` grants `anchor:`. The validator
+  checks a node's props against its own entry and its parent's grant. A granted
+  prop's optional `style(value)` is applied by the renderer to a wrapper around the
+  child, because `render(node, kids, ctx)` cannot see a parent. This keeps both
+  `render` and `ctx` parent-blind: positional rules live either in the stylesheet
+  or in the parent's grant.
 
 One entry feeds validation, rendering, and documentation.
 
@@ -299,8 +306,9 @@ on the node.
 
 **Consequences:** (+) Any stage can be rewritten in isolation as long as it honors
 the shape. (−) Cross-cutting data (source line numbers for errors) must be carried
-alongside, not stuffed into the node - the parser will need to attach a `line` to
-nodes for diagnostics, the one sanctioned addition.
+alongside, not stuffed into the node. Two additions are sanctioned: `line`, the
+source line the parser attaches for diagnostics, and `repeat`, the `x:` count (1 when
+unwritten), which is syntax the parser reads and the renderer expands (§3).
 
 ### ADR-004: Screen-flow diagrams as a second layer over the screen layer
 

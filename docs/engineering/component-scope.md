@@ -592,6 +592,11 @@ Rejected: a list of example values cycled across the copies
 (`badge values:"$15 $31 $12"`). It is more precise, and it is the loop over data this
 section rules out, arriving one field at a time.
 
+**`x:` is not valid on a `screen`.** The idiom is "and more of these" within a screen,
+and N identical copies of a whole screen say nothing that one copy does not. Elsewhere
+the copies are siblings in the written node's parent, so a rule about the parent holds
+for each of them: `card x:3 span:2` inside `columns` is three children of span 2.
+
 ### 3.7 Genre C - game UI, first sighting
 
 `qs-grill-draft/` is a card-game UI draft, and it is the corpus's first artifact that is
@@ -860,8 +865,6 @@ first, then `mobile-app-ux-journey`.
 
 ## 7. Open questions
 
-- **`x:` and validation.** Does a repeat count interact with nesting rules, and is
-  `x:` on a `screen` meaningful? Probably an error.
 - **Checking the `x:` canonical form.** §3.5 says identical sibling subtrees are
   written with `x:`. Nothing enforces it: the validator checks one node at a time, and
   comparing siblings for identity is a formatter's or linter's job, neither of which
