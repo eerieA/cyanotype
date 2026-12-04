@@ -330,7 +330,7 @@ there.
 - `columns { box span:1  box span:2 }` renders its children at a 1:2 width ratio.
 - `examples/login.ui`'s markup stays byte-identical.
 
-### 5.2 The types two or more screens share (second)
+### 5.2 The types two or more screens share (second) - done
 
 Then the vocabulary at least two acceptance screens reach for: `card`, `grid`,
 the rest of `columns` (§5.1 brought only `span:`), `heading`, `link`, `icon` and the
@@ -368,6 +368,9 @@ problems to the most:
   `component-scope.md` first and the file follows.
 - Its header comment saying the compiler does not yet accept it is removed.
 - Its render is checked against the reference image at the `frame:` width.
+
+Once all four screens are done, the `component-scope.md` §8 budget is re-measured for
+any acceptance file edited during its reference check.
 
 Across all four, `examples/login.ui`'s markup stays byte-identical. Its stylesheet
 grows with the vocabulary, so the criterion §3.3 set on the whole output narrows to the
