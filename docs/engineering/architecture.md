@@ -197,6 +197,20 @@ button: {
   `render` and `ctx` parent-blind: positional rules live either in the stylesheet
   or in the parent's grant.
 
+- `layer` (optional) → `'overlay'` marks a type drawn over its siblings rather than
+  among them (`toast`). The renderer gathers a screen's overlay children into one
+  layer after the rest, so the type places itself without the screen knowing it.
+  Written deeper, an overlay type is drawn in place.
+
+`children` is also allowed a number, the most children the type takes (`field`
+takes one).
+
+`ctx` carries one value that differs between nodes: `copy`, which copy of its `x:`
+subtrees a node is drawn in (0 outside any). A `varies` leaf draws a different
+example value in each copy, and neither the stylesheet nor a parent's grant can tell
+it which copy it is, so this is the one place `ctx` widened. It still carries nothing
+about the parent.
+
 One entry feeds validation, rendering, and documentation.
 
 **Two demands the corpus places on this shape:**

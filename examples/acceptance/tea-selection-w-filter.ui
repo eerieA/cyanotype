@@ -1,6 +1,4 @@
 # Acceptance screen - ecommerce/03tea-selection-w-filter (docs/references/ecommerce-website-wireframe).
-# Written against the designed vocabulary in docs/engineering/component-scope.md §3,
-# not the shipped one: the compiler is not expected to accept this file yet.
 
 screen "Tea selection" frame:desktop {
     banner "For free shipping on orders over $100 and more use code FREESHIPPINGYAY"
@@ -14,7 +12,7 @@ screen "Tea selection" frame:desktop {
 
     columns {
         heading "Green Tea Selection" size:xl span:2
-        image span:3
+        image span:3 h:470
     }
 
     columns padded gap:24 {
@@ -55,13 +53,13 @@ screen "Tea selection" frame:desktop {
                 text "At our shop, we believe in the power of herbs to heal and nourish the body. That's why we've carefully curated a selection of the finest herbal teas from around the world. From refreshing mint to soothing chamomile, we have a tea for every mood and occasion."
             }
             row span:2 gap:16 align:center {
-                card {
+                card align:center {
                     image
                     badge "$9"
                     text "Earl Gray"
                     text "Bold and Fruit Taste" size:sm
                 }
-                card {
+                card align:center {
                     image
                     badge "$9"
                     text "Jasmine Tea"
@@ -74,7 +72,7 @@ screen "Tea selection" frame:desktop {
 
     footer {
         columns padded gap:24 {
-            column span:1 gap:32 {
+            column span:1 gap:32 align:flex-start {
                 text "Let's stay in touch! Sign up to our newsletter and get the best deals!" size:sm
                 placeholder "Logo"
             }

@@ -1,6 +1,4 @@
 # Acceptance screen - the top screen of docs/references/modern-wireframe-design-by-ssm-siam.jpg.
-# Written against the designed vocabulary in docs/engineering/component-scope.md §3,
-# not the shipped one: the compiler is not expected to accept this file yet.
 
 screen "Dashboard" frame:desktop {
     navbar {
@@ -65,7 +63,7 @@ screen "Dashboard" frame:desktop {
             columns gap:16 {
                 card span:2 gap:16 {
                     heading "Company Profile Overview"
-                    progressbar "Profile Completed" kind:ring value:78
+                    progressbar "Profile Completed" kind:ring value:78 legend:"In Progress, Completed"
                 }
                 card span:5 gap:8 {
                     row justify:space-between {

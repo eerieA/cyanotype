@@ -18,9 +18,25 @@ const CONTROL_FONT = 14; // .btn, .input
 // Measured line height (px) by font size (px). Covers every font size above.
 const LINE_H = { 12: 16, 13: 17, 14: 19, 18: 24, 24: 32 };
 
+// --- Colour ------------------------------------------------------------------
+
+// One grey per series of a chart, the first the lightest, as the corpus's
+// dashboards draw "this year" against "last year". A progressbar's track and
+// fill are the first two, so a legend's keys match either shape.
+const SERIES_SHADES = ["#c5cad3", "#7a8599", "#a9b0bd", "#4b5263"];
+
 // --- Box metrics -------------------------------------------------------------
 
-const SCREEN_W = 375;    // includes the border: box-sizing is border-box
+// Canvas per `frame:` device class (component-scope.md §3.0). The height is a
+// starting canvas, not a clip: a framed screen grows with its content.
+const FRAMES = {
+  desktop: { w: 1440, h: 900 },
+  tablet: { w: 1024, h: 768 },
+  phone: { w: 375, h: 812 },
+  watch: { w: 184, h: 224 },
+};
+
+const SCREEN_W = 375;    // unframed; includes the border: box-sizing is border-box
 const SCREEN_BORDER = 1;
 const SCREEN_PAD = 16;    // .screen-body
 const TITLE_PAD_Y = 8;    // .screen-title, vertical
@@ -62,11 +78,43 @@ function stackDeclarations(props) {
   return styles;
 }
 
-// An icon by name. Every name draws as one neutral glyph for now, the name kept
-// in `title`; glyphs for known names are added as the acceptance screens are
-// checked against their references.
+// An icon by name, the name kept in `title`. A known name draws its glyph; any
+// other draws one neutral glyph. Known names are added as the acceptance
+// screens are checked against their references.
+const GLYPHS = {
+  heart: "&#9829;", diamond: "&#9830;", club: "&#9827;", spade: "&#9824;",
+  more: "&#8942;",
+};
+
 function icon(name) {
-  return `<span class="icon" title="${esc(name)}"></span>`;
+  const glyph = GLYPHS[name];
+  return glyph
+    ? `<span class="icon icon-glyph" title="${esc(name)}">${glyph}</span>`
+    : `<span class="icon" title="${esc(name)}"></span>`;
+}
+
+// A `varies` label as copy `copy` of an x: draws it (component-scope.md §3.5).
+// Each numeral is scaled by the copy's factor and keeps its decimal places, so
+// "$15" reads $15, $21, $12, $18... across nine copies, as a designer varies
+// prices by hand. Words are drawn as written: varying one would invent
+// content. Copy 0 is the example itself.
+const VARY_FACTORS = [1, 1.4, 0.8, 1.2, 0.7, 1.1, 0.9, 1.3, 0.6];
+
+function vary(label, copy) {
+  if (label == null) return label;
+  const factor = VARY_FACTORS[copy % VARY_FACTORS.length];
+  return label.replace(/\d+(\.\d+)?/g, (num, frac) => {
+    const places = frac ? frac.length - 1 : 0;
+    return (Number(num) * factor).toFixed(places);
+  });
+}
+
+// A single value drawn as a partial fill, as the percentage of `max` that is
+// filled, held to 0..100. The one routine `rating` and `progressbar` share
+// (component-scope.md §3.2): a star row and a ring differ in shape, not in
+// what part of them is filled.
+function fillPercent(value, max) {
+  return Math.min(100, Math.max(0, (Number(value) / max) * 100));
 }
 
 function esc(s) {
@@ -76,9 +124,9 @@ function esc(s) {
 }
 
 module.exports = {
-  SIZE_TO_FONT, TITLE_FONT, CONTROL_FONT, LINE_H,
-  SCREEN_W, SCREEN_BORDER, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
+  SIZE_TO_FONT, TITLE_FONT, CONTROL_FONT, LINE_H, SERIES_SHADES,
+  FRAMES, SCREEN_W, SCREEN_BORDER, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
   CONTROL_PAD_Y, CONTROL_BORDER, PADDED,
   TITLE_H, CONTROL_H,
-  containerStyle, gridStyle, icon, esc,
+  containerStyle, gridStyle, icon, vary, fillPercent, esc,
 };

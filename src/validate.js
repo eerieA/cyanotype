@@ -101,6 +101,12 @@ function valueProblem(schema, value) {
 function checkChildren(node, entry, report) {
   if (entry.children === false && node.children.length > 0)
     report(node, `'${node.type}' takes no children`);
+  if (typeof entry.children === "number" && node.children.length > entry.children)
+    report(node, `'${node.type}' takes at most ${entry.children} child${entry.children === 1 ? "" : "ren"}`);
+  if (Array.isArray(entry.children))
+    for (const child of node.children)
+      if (!entry.children.includes(child.type))
+        report(child, `'${node.type}' takes only ${entry.children.map((t) => `'${t}'`).join(", ")} children`);
 }
 
 module.exports = { validate };

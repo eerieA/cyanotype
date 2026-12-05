@@ -13,24 +13,55 @@ const {
   CONTROL_PAD_Y, CONTROL_BORDER,
 } = style;
 
-// What every registry entry's render() receives as `ctx`.
-const ctx = {
+// What every registry entry's render() receives as `ctx`, less `copy`, which
+// renderNode adds per node.
+const helpers = {
   esc: style.esc,
   containerStyle: style.containerStyle,
   gridStyle: style.gridStyle,
   icon: style.icon,
+  vary: style.vary,
+  fillPercent: style.fillPercent,
   SIZE_TO_FONT: style.SIZE_TO_FONT,
+  FRAMES: style.FRAMES,
+  SERIES_SHADES: style.SERIES_SHADES,
 };
 
-function renderNode(node, parentEntry) {
+// `copy` is which copy of its x: subtrees a node is drawn in, 0 outside any.
+// It is the one value in ctx that differs between nodes, and only a `varies`
+// leaf reads it. Nested x: copies are numbered through, so no two copies of
+// an inner subtree share an index.
+function renderNode(node, parentEntry, copy = 0) {
   if (node.type === "__root__")
     return node.children.map((c) => renderNode(c, null)).join("");
+  let html = "";
+  for (let i = 0; i < node.repeat; i++)
+    html += renderCopy(node, parentEntry, copy * node.repeat + i);
+  return html;
+}
+
+function renderCopy(node, parentEntry, copy) {
   const entry = registry[node.type];
   if (!entry) throw new Error(`Unknown node type: ${node.type}`);
-  const kids = node.children.map((c) => renderNode(c, entry)).join("");
-  const html = wrapForParent(entry.render(node, kids, ctx), node, parentEntry);
-  // x: copies are identical, so one rendering serves them all.
-  return html.repeat(node.repeat);
+  const kids = renderChildren(node, entry, copy);
+  return wrapForParent(entry.render(node, kids, { ...helpers, copy }), node, parentEntry);
+}
+
+// Children in source order, except a screen's children whose entry is
+// `layer: "overlay"` (toasts), which are gathered after the rest into one layer
+// drawn over them. An overlay type written deeper is drawn in place: its
+// author grouped it with what raised it. No overlay children, no layer, so
+// other trees render exactly as before.
+function renderChildren(node, entry, copy) {
+  const flow = [];
+  const overlay = [];
+  for (const c of node.children) {
+    const html = renderNode(c, entry, copy);
+    const gathered = entry.role === "screen" && registry[c.type]?.layer === "overlay";
+    (gathered ? overlay : flow).push(html);
+  }
+  const layer = overlay.length ? `<div class="overlay">${overlay.join("")}</div>` : "";
+  return flow.join("") + layer;
 }
 
 // Apply the styles of the props this node's parent grants it (`childProps` in
@@ -40,7 +71,8 @@ function renderNode(node, parentEntry) {
 function wrapForParent(html, node, parentEntry) {
   const styles = Object.entries(parentEntry?.childProps ?? {})
     .filter(([, schema]) => schema.style)
-    .map(([key, schema]) => schema.style(node.props[key]));
+    .map(([key, schema]) => schema.style(node.props[key]))
+    .filter(Boolean); // a granted prop with no default and none written
   return styles.length ? `<div style="${styles.join(";")}">${html}</div>` : html;
 }
 
@@ -82,6 +114,8 @@ const STYLESHEET = `
   /* The neutral glyph every icon name draws as (components/style.js icon()). */
   .icon { display: inline-block; flex: none; width: 16px; height: 16px;
           border: 1.5px solid #888; border-radius: 4px; }
+  .icon-glyph { width: auto; height: auto; border: none; font-size: 20px; line-height: 1; color: #222; }
+  .icon-glyph[title="heart"], .icon-glyph[title="diamond"] { color: #c62828; }
   .placeholder { display: flex; align-items: center; justify-content: center;
                  min-height: 48px; min-width: 64px; padding: 8px; border: 1px dashed #aaa;
                  border-radius: 4px; color: #888; font-size: 12px;
@@ -96,7 +130,7 @@ const STYLESHEET = `
          font-size: ${CONTROL_FONT}px; color: #666; white-space: nowrap; }
   .tab-active { color: #111; font-weight: 600; text-decoration: underline; }
   .search { display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            border-radius: 999px; }
+            border-color: #333; }
   .checkbox { display: inline-flex; align-items: center; gap: 8px;
               font-size: ${CONTROL_FONT}px; color: #333; }
   .check { flex: none; width: 14px; height: 14px; border: 1px solid #888; border-radius: 3px; }
@@ -105,13 +139,151 @@ const STYLESHEET = `
               border: 1px solid #ddd; border-radius: 6px; }
   .stattile-label { font-size: 12px; color: #777; }
   .stattile-value { font-weight: 600; color: #222; }
-  /* The first child (the logo, in both navbars) holds the left; the rest
-     gather on the right. */
+  /* The logo and the tabs after it hold the left; whatever follows the tabs
+     sits at the right. With no tabs, everything after the logo does. */
   .navbar { display: flex; align-items: center; gap: 16px; padding: 8px 16px;
             border-bottom: 1px solid #ddd; }
-  .navbar > :first-child { margin-right: auto; }
+  .navbar > .tab + :not(.tab) { margin-left: auto; }
+  .navbar:not(:has(> .tab)) > :first-child { margin-right: auto; }
   .banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
             gap: 12px; padding: 8px 16px; background: #e8e8e8; color: #444; font-size: 12px; }
+
+  /* A framed screen: a device canvas named by a caption above its bezel. The
+     bezel is a box-shadow so it adds nothing to the canvas width. The canvas
+     has no padding of its own, since its bars run edge to edge and its content
+     pads itself; it is a flex column so a bottomnav can sink to its foot. */
+  .frame { margin: 0 auto; width: fit-content; }
+  .frame-name { margin: 0 0 20px; font-size: ${TITLE_FONT}px; font-weight: 600; color: #666; }
+  .frame > .screen { margin: 0; display: flex; flex-direction: column; }
+  .frame .screen-body { flex: 1; display: flex; flex-direction: column; padding: 0;
+                        position: relative; }
+  .frame-phone, .frame-watch, .frame-tablet { border: none; box-shadow: 0 0 0 8px #333; }
+  .frame-phone { border-radius: 32px; }
+  .frame-watch { border-radius: 40px; }
+  .frame-tablet { border-radius: 20px; box-shadow: 0 0 0 12px #333; }
+  .frame-desktop { border-top: 24px solid #ddd; border-radius: 6px; }
+  .statusbar { display: flex; justify-content: space-between; align-items: center;
+               padding: 8px 24px 4px; font-size: 12px; font-weight: 600; color: #333; }
+  .statusbar-icons { display: flex; gap: 4px; }
+  .statusbar .icon { width: 12px; height: 10px; border-width: 1px; border-radius: 2px; }
+  .appbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+            padding: 12px 16px; }
+  .appbar-title { font-size: ${style.SIZE_TO_FONT.xl}px; font-weight: 700; color: #222; }
+  .bottomnav { display: flex; margin-top: auto; padding: 8px 0; border-top: 1px solid #eee; }
+  .bottomnav > .tab { flex: 1; flex-direction: column; gap: 4px; font-size: 12px; }
+  .bottomnav > .tab-active { text-decoration: none; }
+  .input-underline { border: none; border-bottom: ${CONTROL_BORDER}px solid #888; border-radius: 0;
+                     background: transparent; padding-left: 0; padding-right: 0; }
+  .section { background: #f0f0f2; }
+  /* The footer is the page's dark closing band; what sits in it turns light. */
+  .footer { background: #555; color: #eee; }
+  .footer .text, .footer .heading, .footer .link { color: #eee; }
+  .footer .link { text-decoration: none; }
+  .footer .input-underline { color: #ddd; border-bottom-color: #ddd; }
+  .footer .btn { background: transparent; border-color: #eee; color: #eee; }
+  .chip { width: fit-content; padding: 6px 20px; border: 1px solid #333; border-radius: 6px;
+          font-size: ${CONTROL_FONT}px; color: #333; white-space: nowrap; }
+  .chip-selected { background: #ddd; }
+  /* Stacked groups share their borders. The chevron points down when closed
+     and up when open. */
+  .accordion { border: 1px solid #333; font-size: ${CONTROL_FONT}px; color: #333; }
+  .accordion + .accordion { border-top: none; }
+  .accordion-head { display: flex; justify-content: space-between; align-items: center;
+                    padding: 8px 12px; }
+  .chevron { width: 7px; height: 7px; border-right: 2px solid #333; border-bottom: 2px solid #333;
+             transform: rotate(45deg); margin-bottom: 3px; }
+  .accordion-open .chevron { transform: rotate(-135deg); margin: 3px 0 0; }
+  .accordion-body { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 10px; }
+  .field { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px;
+           background: #f3f3f3; font-size: ${CONTROL_FONT}px; color: #333; }
+  .field-label { color: #555; }
+  /* Depth (component-scope.md §3.0): in-flow content, then anchored children
+     (z-index 1, set by the anchor: grant), then this layer of toasts. */
+  .overlay { position: absolute; z-index: 2; right: 24px; top: 50%; transform: translateY(-50%);
+             display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+  .toast { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; background: #fff;
+           border: 1px solid #ccc; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+  /* A playing card keeps a card's 5:7 proportion. */
+  .playingcard { display: flex; flex-direction: column; gap: 8px; flex: none;
+                 width: 100px; height: 140px; padding: 10px 12px; background: #ddd;
+                 border: 1px solid #bbb; border-radius: 4px; }
+  .playingcard-rank { font-size: ${style.SIZE_TO_FONT.xl}px; color: #222; }
+  .playingcard-selected { border: 3px solid #2196f3; }
+  .rating { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; }
+  .rating-compact { flex-direction: column; align-items: center; gap: 2px; }
+  .rating-caption { color: #888; }
+  /* Five outline stars with a filled copy over them, clipped to the value. */
+  .stars { position: relative; display: inline-block; white-space: nowrap; color: #999; }
+  .stars-fill { position: absolute; left: 0; top: 0; overflow: hidden; color: #555; }
+  .sidebar { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 16px 12px;
+             border-right: 1px solid #eee; }
+  .sidebar > .text { margin-top: 8px; color: #999; }
+  /* A side rail runs to the foot of a framed screen, as a bottomnav sinks to
+     it: the columns holding it take the height the bars above leave. */
+  .frame .screen-body > .columns:has(> * > .sidebar) { flex: 1; }
+  .sidebar > .tab { gap: 10px; padding: 10px 12px; border-radius: 6px; }
+  .sidebar > .tab-active { background: #7a8599; color: #fff; text-decoration: none; }
+  .sidebar > .tab-active .icon { border-color: currentColor; }
+  .divider { width: 100%; margin: 8px 0; border: none; border-top: 1px solid #ddd; }
+  .select { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 10px;
+            border: 1px solid #bbb; border-radius: 6px; font-size: 12px; color: #444; white-space: nowrap; }
+  /* Everything stacks at the leading edge except a control, which spans the
+     item's rows at its trailing edge. Span 9 rather than 1 / -1, which reaches
+     only explicit rows; the empty rows it adds are zero high with no row gap. */
+  .listitem { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px;
+              align-items: center; padding: 10px 12px; background: #f3f3f3; border-radius: 4px; }
+  .listitem > * { grid-column: 1; justify-self: start; }
+  .listitem > .btn, .listitem > .link, .listitem > .select { grid-column: 2; grid-row: 1 / span 9; }
+  .listitem-title { margin: 4px 0 2px; font-size: ${CONTROL_FONT}px; font-weight: 600; color: #222; }
+  /* Each row is a subgrid of the table's tracks, so cells align into columns
+     and a row stays one box for its rule and the header's fill. !important
+     because a row's own render sets display:flex inline. */
+  .table { display: grid; font-size: 13px; }
+  .table > .stack { display: grid !important; grid-column: 1 / -1; grid-template-columns: subgrid;
+                    column-gap: 16px; align-items: center; padding: 10px 12px;
+                    border-bottom: 1px solid #eee; }
+  .table > .stack > * { justify-self: start; }
+  .table > .stack:first-child { background: #f3f3f3; border-bottom: none; }
+  .table > .stack:first-child .text { color: #666; font-size: 12px; }
+  .progress-caption { font-size: 12px; color: #888; }
+  .progress-value { font-weight: 600; color: #222; }
+  .progress-bar { display: flex; flex-direction: column; gap: 6px; }
+  .progress-head { display: flex; justify-content: space-between; }
+  .progress { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .progress > .progress-bar { align-self: stretch; }
+  .progress-track { height: 8px; border-radius: 4px; background: ${style.SERIES_SHADES[0]}; overflow: hidden; }
+  .progress-fill { height: 100%; background: ${style.SERIES_SHADES[1]}; }
+  /* The ring is a conic fill under a white hub that holds the readout. */
+  .progress-ring { position: relative; align-self: center; display: grid; place-items: center;
+                   width: 160px; height: 160px; border-radius: 50%;
+                   background: conic-gradient(${style.SERIES_SHADES[1]} var(--fill), ${style.SERIES_SHADES[0]} 0); }
+  .progress-hub { display: flex; flex-direction: column; align-items: center; justify-content: center;
+                  gap: 2px; width: 124px; height: 124px; border-radius: 50%; background: #fff; }
+  .progress-ring .progress-value { font-size: ${style.SIZE_TO_FONT.xl}px; }
+  .chart { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .chart-legend { display: flex; gap: 16px; font-size: 12px; color: #666; }
+  .chart-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+  .chart-key { width: 8px; height: 8px; border-radius: 50%; }
+  .chart-plot { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+                justify-items: center; height: 180px;
+                padding-top: 40px; border-bottom: 1px solid #ddd;
+                background: repeating-linear-gradient(to top, #eee 0 1px, transparent 1px 36px); }
+  .chart-group { position: relative; display: flex; align-items: flex-end; gap: 4px; }
+  .chart-bar { width: 16px; border-radius: 3px 3px 0 0; }
+  .chart-plot svg { position: absolute; inset: 40px 0 0; width: 100%; height: calc(100% - 40px);
+                    overflow: visible; }
+  .chart polyline { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .chart-callout { position: absolute; left: 50%; transform: translateX(-50%); padding: 4px 10px;
+                   border-radius: 6px; background: #7a8599; color: #fff; font-size: 12px;
+                   white-space: nowrap; }
+  .chart-axis { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+                text-align: center; font-size: 12px; color: #888; }
+  .chart-donut-ring { align-self: center; display: grid; place-items: center; width: 160px;
+                      height: 160px; border-radius: 50%; }
+  .chart-donut-hub { display: grid; place-items: center; width: 110px; height: 110px;
+                     border-radius: 50%; background: #fff; }
+  .chart-readout { font-weight: 600; color: #222; text-align: center; }
+  .chart-spark-line { width: 100%; height: 40px; overflow: visible; }
 `;
 
 function render(ast) {

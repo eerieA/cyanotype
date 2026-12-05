@@ -293,6 +293,16 @@ the component says. Both of its sightings carry that value visibly
 makes `value:` an authored prop here and a plotted series there. It takes a
 `kind:bar`/`ring` prop for the shape, on the same reasoning that gives `chart` one.
 
+It also takes `chart`'s optional `legend:`, naming the two parts of the fill.
+`modern-wireframe-design`'s ring keys its grey track "In Progress" and its dark fill
+"Completed", and without a legend nothing says what the unfilled part means. As in
+`chart`, the keys take the series shades in order, so the first entry names the track
+and the second the fill:
+
+```
+progressbar "Profile Completed" kind:ring value:78 legend:"In Progress, Completed"
+```
+
 `rating` is one type, and it stops at **stars, value, and caption**, because both
 sightings draw exactly those three and nothing else:
 
@@ -443,7 +453,13 @@ would put an empty speaker slot on every notification in the corpus.
 A toast is a container of `text` lines rather than a labelled leaf, because a toast is
 one event and an event can carry several lines: the Cookware box's two awards appear
 and disappear together, so they are one toast. That it is drawn as a box and the tally
-as bare bullets is appearance. How long a toast stays is behaviour, which §2's "No
+as bare bullets is appearance. Where a toast sits is not authored, unless it belongs
+with what raised it. Written directly under `screen`, a toast is unattached: the
+renderer stacks a screen's toasts in source order in one column at the canvas's right
+edge, over everything else, as `card-phase-03` floats its tally. Written inside another
+element's group, it is drawn there, beside what raised it: `card-phase-03`'s cookware
+bonuses come from cards in the deck, so that toast is grouped with the Deck button, and
+the relationship is stated by the source's structure rather than by a placement prop. How long a toast stays is behaviour, which §2's "No
 motion" keeps out of the source; the wireframe draws the frame in which it is visible.
 
 `radialmenu` is admitted on structural convergence across domains: an appliance UI and
@@ -582,9 +598,12 @@ card x:9 {
 
 Copies that differ only in a `varies` leaf are still written with `x:`. The flag is
 valid only beneath an `x:`, since outside one nothing repeats. How the variation is
-drawn is a render-stage decision: numerals can be varied deterministically from the
+drawn is a render-stage decision: numerals are varied deterministically from the
 example, as the designer did by hand, but varying a word would mean inventing content,
-so words are drawn as written and the variation is recorded in the source alone. It
+so words are drawn as written and the variation is recorded in the source alone. The
+first copy shows the example; each later copy scales every numeral by a fixed factor
+for its position and keeps its decimal places, so `badge "$15" varies` reads $15,
+$21, $12, $18 and so on. It
 does not reach `pet-sitting/03`'s sitter cards, whose names are their content, so
 they stay written out.
 
@@ -941,11 +960,11 @@ screen but one passes:
 
 | Screen | Canvas | Source | Screenshot | Ratio |
 |---|---|---|---|---|
-| `pet-sitting/03` | 375x986 | 703 | ~490 | 1.4 |
+| `pet-sitting/03` | 375x986 | 739 | ~490 | 1.5 |
 | `pet-sitting/01`,`02`,`04`,`06`,`07`,`08` | 375 wide | 104 to 531 | ~410 to ~660 | 0.25 to 0.82 |
-| `ecommerce/03` | 1440x2567 | 969 | ~1,600 | 0.6 |
-| `qs-grill-draft/card-phase-03` | 1440x937 | 512 | ~1,600 | 0.3 |
-| `modern-wireframe-design`, top screen | 1440x1022 | 1,088 | ~1,600 | 0.7 |
+| `ecommerce/03` | 1440x2567 | 985 | ~1,600 | 0.6 |
+| `qs-grill-draft/card-phase-03` | 1440x937 | 548 | ~1,600 | 0.3 |
+| `modern-wireframe-design`, top screen | 1440x1022 | 1,102 | ~1,600 | 0.7 |
 
 How these were measured, so later screens are measured the same way. **Source:** the
 `.ui` file with comment lines removed, counted with Claude's own tokenizer as the
@@ -965,7 +984,7 @@ pixel. `pet-sitting/03`'s nine sitter tiles, each about 110 pixels wide, are tha
 and the one screen over budget; `pet-sitting/04` and `07`, whose repeated cards are
 larger, sit near 0.8. It is not the phone vocabulary, since the other phone screens
 pass, and `x:` cannot help, because the tiles differ in content (§3.5). **Indentation is
-about an eighth of a screen's cost** (969 against 849 unindented for `ecommerce/03`),
+about an eighth of a screen's cost** (985 against 865 unindented for `ecommerce/03`),
 and it stays, for the readability reason the next paragraph gives.
 
 **What earns the margin.** Not terse syntax - abbreviating keywords or adding

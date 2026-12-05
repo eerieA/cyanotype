@@ -1,72 +1,70 @@
 # Acceptance screen - pet-sitting/03pet-sitters-list (docs/references/pet-sitting-app-wireframe).
-# Written against the designed vocabulary in docs/engineering/component-scope.md §3,
-# not the shipped one: the compiler is not expected to accept this file yet.
 
 screen "Pet-sit" frame:phone statusbar {
     appbar "Pet-sit"
     column padded gap:16 {
         search placeholder:"Enter your location" icon:pin
 
-        row justify:space-between {
+        row justify:space-between align:center {
             heading "Top rated"
             link "View all"
         }
         grid cols:3 gap:8 {
-            card {
+            card align:center {
                 avatar
                 text "Nela"
                 rating "(1,204 reviews)" value:4.9 compact
             }
-            card {
+            card align:center {
                 avatar
                 text "Anu"
                 rating "(1,204 reviews)" value:4.9 compact
             }
-            card {
+            card align:center {
                 avatar
                 text "Brett"
                 rating "(1,204 reviews)" value:4.9 compact
             }
         }
 
-        row justify:space-between {
+        row justify:space-between align:center {
             heading "In your area"
             link "View all"
         }
         grid cols:3 gap:8 {
-            card {
+            card align:center {
                 avatar
                 text "Cindy"
                 rating "(1,204 reviews)" value:4.9 compact
             }
-            card {
+            card align:center {
                 avatar
                 text "Paul"
                 rating "(1000 reviews)" value:3.9 compact
             }
-            card {
+            card align:center {
                 avatar
                 text "Alice"
                 rating "(1,504 reviews)" value:4.9 compact
             }
         }
 
-        row justify:space-between {
+        row justify:space-between align:center {
             heading "New pet sitters"
             link "View all"
         }
         grid cols:3 gap:8 {
-            card {
+            card align:center {
                 avatar
                 text "Anders"
                 rating "0 reviews" compact
             }
-            card {
+            card align:center {
                 avatar
                 text "Polly"
                 rating "(1,204 reviews)" value:4.4 compact
             }
-            card {
+            card align:center {
                 avatar
                 text "Chris"
                 rating "(1,204 reviews)" value:4.1 compact

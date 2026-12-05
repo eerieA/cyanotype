@@ -1,19 +1,21 @@
 # Acceptance screen - qs-grill-draft/card-phase-03 (docs/references/qs-grill-draft).
-# Written against the designed vocabulary in docs/engineering/component-scope.md §3,
-# not the shipped one: the compiler is not expected to accept this file yet.
 
 screen "Card phase" frame:desktop {
-    # Scene art, in flow: the customer, then the table with the dish on it.
-    placeholder "Customer"
-    box padded gap:16 align:center {
-        placeholder x:3
-        box padded {
-            row gap:8 {
-                playingcard "9" icon:diamond
-                playingcard "10" icon:heart selected
-                playingcard "K" icon:heart selected
+    # Scene art, in flow: the table with the dish on it, and the customer
+    # illustration on the right. The three bare placeholders are clue hotspots,
+    # interactable spots embedded in the environment art.
+    columns {
+        box padded gap:16 align:center span:3 {
+            placeholder x:3
+            box padded {
+                row gap:8 {
+                    playingcard "9" icon:diamond
+                    playingcard "10" icon:heart selected
+                    playingcard "K" icon:heart selected
+                }
             }
         }
+        placeholder "Customer" span:1
     }
 
     card anchor:top-left gap:8 {
@@ -42,15 +44,19 @@ screen "Card phase" frame:desktop {
         playingcard "3" icon:heart
         playingcard "6" icon:heart
     }
-    button "Deck" anchor:bottom-right
+    # The cookware bonuses come from cards in the deck, so their toast sits
+    # with the Deck rather than in the screen's toast column.
+    column anchor:bottom-right gap:12 align:flex-end {
+        toast {
+            text "[Cookware 03] +10 FP"
+            text "[Cookware01] +5 FP"
+        }
+        button "Deck"
+    }
 
     toast {
         text "Tallying 232 FP !"
         text "Opt cond [play one face card] for [clue2] met!"
         text "Pref cond [metallic] is hit! Extra clue ++"
-    }
-    toast {
-        text "[Cookware 03] +10 FP"
-        text "[Cookware01] +5 FP"
     }
 }
