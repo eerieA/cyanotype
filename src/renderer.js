@@ -22,9 +22,8 @@ const helpers = {
   icon: style.icon,
   vary: style.vary,
   fillPercent: style.fillPercent,
-  SIZE_TO_FONT: style.SIZE_TO_FONT,
+  seriesShade: style.seriesShade,
   FRAMES: style.FRAMES,
-  SERIES_SHADES: style.SERIES_SHADES,
 };
 
 // `copy` is which copy of its x: subtrees a node is drawn in, 0 outside any.
@@ -78,7 +77,9 @@ function wrapForParent(html, node, parentEntry) {
 
 const STYLESHEET = `
   * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+  :root { ${style.SERIES_SHADES.map((c, i) => `--series-${i + 1}: ${c};`).join(" ")} }
   body { margin: 0; padding: 32px; background: #f0f0f0; }
+  ${Object.entries(style.SIZE_TO_FONT).map(([k, px]) => `.size-${k} { font-size: ${px}px; }`).join(" ")}
   .screen { width: ${SCREEN_W}px; margin: 0 auto; background: #fff;
             border: ${SCREEN_BORDER}px solid #ccc; border-radius: 8px; overflow: hidden; }
   .screen-title { padding: ${TITLE_PAD_Y}px 16px; font-weight: 600; font-size: ${TITLE_FONT}px;
@@ -244,19 +245,19 @@ const STYLESHEET = `
                     border-bottom: 1px solid #eee; }
   .table > .stack > * { justify-self: start; }
   .table > .stack:first-child { background: #f3f3f3; border-bottom: none; }
-  .table > .stack:first-child .text { color: #666; font-size: 12px; }
+  .table > .stack:first-child .text { color: #666; }
   .progress-caption { font-size: 12px; color: #888; }
   .progress-value { font-weight: 600; color: #222; }
   .progress-bar { display: flex; flex-direction: column; gap: 6px; }
   .progress-head { display: flex; justify-content: space-between; }
   .progress { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .progress > .progress-bar { align-self: stretch; }
-  .progress-track { height: 8px; border-radius: 4px; background: ${style.SERIES_SHADES[0]}; overflow: hidden; }
-  .progress-fill { height: 100%; background: ${style.SERIES_SHADES[1]}; }
+  .progress-track { height: 8px; border-radius: 4px; background: var(--series-1); overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--series-2); }
   /* The ring is a conic fill under a white hub that holds the readout. */
   .progress-ring { position: relative; align-self: center; display: grid; place-items: center;
                    width: 160px; height: 160px; border-radius: 50%;
-                   background: conic-gradient(${style.SERIES_SHADES[1]} var(--fill), ${style.SERIES_SHADES[0]} 0); }
+                   background: conic-gradient(var(--series-2) var(--fill), var(--series-1) 0); }
   .progress-hub { display: flex; flex-direction: column; align-items: center; justify-content: center;
                   gap: 2px; width: 124px; height: 124px; border-radius: 50%; background: #fff; }
   .progress-ring .progress-value { font-size: ${style.SIZE_TO_FONT.xl}px; }
@@ -286,13 +287,19 @@ const STYLESHEET = `
   .chart-spark-line { width: 100%; height: 40px; overflow: visible; }
 `;
 
-function render(ast) {
+// The stylesheet of each fidelity stop (component-scope.md §5). A stop is only
+// a stylesheet: the markup is the same at every stop, so render() never sees it.
+const STOPS = { lofi: STYLESHEET };
+
+function render(ast, fidelity = "lofi") {
+  const sheet = STOPS[fidelity];
+  if (!sheet) throw new Error(`Unknown fidelity stop: ${fidelity}`);
   const body = renderNode(ast);
   return `<!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Wireframe</title><style>${STYLESHEET}</style></head>
+<head><meta charset="utf-8"><title>Wireframe</title><style>${sheet}</style></head>
 <body>${body}</body>
 </html>`;
 }
 
-module.exports = { render };
+module.exports = { render, STOPS };

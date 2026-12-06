@@ -1,19 +1,40 @@
 #!/usr/bin/env node
 // CLI: read a .ui file, parse + render, write the HTML (or print to stdout).
 //
-//   node src/cli.js <input.ui> [output.html]
+//   node src/cli.js [--fidelity wire|lofi|mid] <input.ui> [output.html]
 //
-// With no output path, the HTML goes to stdout so it can be piped.
+// With no output path, the HTML goes to stdout so it can be piped. The
+// fidelity stop defaults to lofi.
 
 const fs = require("fs");
 const { parse } = require("./parser");
 const { validate } = require("./validate");
-const { render } = require("./renderer");
+const { render, STOPS } = require("./renderer");
+
+const USAGE = "usage: node src/cli.js [--fidelity wire|lofi|mid] <input.ui> [output.html]";
+
+// The flag may sit anywhere among the paths, as `--fidelity x` or `--fidelity=x`.
+function parseArgs(argv) {
+  const paths = [];
+  let fidelity = "lofi";
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--fidelity") fidelity = argv[++i];
+    else if (arg.startsWith("--fidelity=")) fidelity = arg.slice("--fidelity=".length);
+    else paths.push(arg);
+  }
+  return { inPath: paths[0], outPath: paths[1], fidelity };
+}
 
 function main() {
-  const [inPath, outPath] = process.argv.slice(2);
+  const { inPath, outPath, fidelity } = parseArgs(process.argv.slice(2));
   if (!inPath) {
-    console.error("usage: node src/cli.js <input.ui> [output.html]");
+    console.error(USAGE);
+    process.exit(1);
+  }
+  if (!STOPS[fidelity]) {
+    const built = Object.keys(STOPS).join(", ");
+    console.error(`fidelity stop "${fidelity}" is not one of: ${built}`);
     process.exit(1);
   }
 
@@ -24,7 +45,7 @@ function main() {
     for (const d of diagnostics) console.error(`${inPath}: Line ${d.line}: ${d.message}`);
     process.exit(1);
   }
-  const html = render(ast);
+  const html = render(ast, fidelity);
 
   if (outPath) {
     fs.writeFileSync(outPath, html);

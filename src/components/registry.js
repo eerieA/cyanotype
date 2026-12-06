@@ -214,8 +214,7 @@ const registry = {
       varies: VARIES,
     },
     render: (n, kids, ctx) => {
-      const font = ctx.SIZE_TO_FONT[n.props.size] || ctx.SIZE_TO_FONT.md;
-      return `<span class="text" style="font-size:${font}px">${ctx.esc(labelOf(n, ctx) ?? "")}</span>`;
+      return `<span class="text size-${n.props.size ?? "md"}">${ctx.esc(labelOf(n, ctx) ?? "")}</span>`;
     },
   },
 
@@ -276,8 +275,7 @@ const registry = {
     // says otherwise. Written, it shares text's scale, so a heading and a text
     // of one class are one size and differ in weight.
     render: (n, kids, ctx) => {
-      const font = ctx.SIZE_TO_FONT[n.props.size ?? "lg"];
-      return `<span class="heading" style="font-size:${font}px">${ctx.esc(n.label)}</span>`;
+      return `<span class="heading size-${n.props.size ?? "lg"}">${ctx.esc(n.label)}</span>`;
     },
   },
 
@@ -379,10 +377,9 @@ const registry = {
     // the readout is what the tile is for.
     render: (n, kids, ctx) => {
       const icon = n.props.icon ? ctx.icon(n.props.icon) : "";
-      const font = ctx.SIZE_TO_FONT[n.props.size ?? "lg"];
       const value = ctx.esc(n.props.value ?? "");
       return `<div class="stattile">${icon}<span class="stattile-label">${ctx.esc(n.label)}</span>`
-        + `<span class="stattile-value" style="font-size:${font}px">${value}</span></div>`;
+        + `<span class="stattile-value size-${n.props.size ?? "lg"}">${value}</span></div>`;
     },
   },
 
@@ -642,7 +639,7 @@ const legendOf = (entries, ctx) =>
       `<span><span class="chart-key" style="background:${shadeOf(i, ctx)}"></span>${ctx.esc(e)}</span>`).join("")}</div>`
     : "";
 
-const shadeOf = (i, ctx) => ctx.SERIES_SHADES[i % ctx.SERIES_SHADES.length];
+const shadeOf = (i, ctx) => ctx.seriesShade(i);
 
 // Unwritten, an axis has five places: enough to read as a trend.
 const axisOf = (n) => {

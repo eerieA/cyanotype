@@ -22,8 +22,11 @@ const LINE_H = { 12: 16, 13: 17, 14: 19, 18: 24, 24: 32 };
 
 // One grey per series of a chart, the first the lightest, as the corpus's
 // dashboards draw "this year" against "last year". A progressbar's track and
-// fill are the first two, so a legend's keys match either shape.
+// fill are the first two, so a legend's keys match either shape. The markup
+// names a shade only as a CSS variable, `seriesShade(i)`, and the stylesheet
+// defines the variables, so a fidelity stop can redraw them.
 const SERIES_SHADES = ["#c5cad3", "#7a8599", "#a9b0bd", "#4b5263"];
+const seriesShade = (i) => `var(--series-${(i % SERIES_SHADES.length) + 1})`;
 
 // --- Box metrics -------------------------------------------------------------
 
@@ -128,5 +131,5 @@ module.exports = {
   FRAMES, SCREEN_W, SCREEN_BORDER, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
   CONTROL_PAD_Y, CONTROL_BORDER, PADDED,
   TITLE_H, CONTROL_H,
-  containerStyle, gridStyle, icon, vary, fillPercent, esc,
+  containerStyle, gridStyle, icon, vary, fillPercent, seriesShade, esc,
 };
