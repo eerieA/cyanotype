@@ -211,6 +211,17 @@ example value in each copy, and neither the stylesheet nor a parent's grant can 
 it which copy it is, so this is the one place `ctx` widened. It still carries nothing
 about the parent.
 
+**Inline styles carry only what the author wrote or the content requires.** A
+`gap:`, a `span:`, an `anchor:` position or a ring's fill percentage is inline
+because it belongs to that node and no stop may change it. Anything a stop could draw
+differently, such as the type size a `size:` class stands for or a chart's series
+shades, is emitted as a class or a CSS variable that each stop's stylesheet defines,
+since an inline value would win over any stylesheet. This is what lets a stop be a
+stylesheet and nothing more: `render` never sees the stop, and a screen's markup is
+the same at every stop. Where a stop needs markup that CSS cannot reach, that one
+entry is given the stop as a named exception, recorded here, as `copy` was for
+`varies`. ADR-005 records the alternatives and why they lost.
+
 One entry feeds validation, rendering, and documentation.
 
 **Two demands the corpus places on this shape:**
@@ -380,6 +391,52 @@ containers, not arbitrary leaves.
   otherwise delegates entirely to the browser, and that arithmetic is exact only for
   the constrained anchors `component-scope.md` §4 admits.
 
+### ADR-005: A fidelity stop is a stylesheet, and the markup never changes with it
+
+**Status:** Accepted
+
+**Context:** `component-scope.md` §5 asks for three fidelity stops, `wire`, `lofi`
+and `mid`, rendered from one source. As Layer 1 was built, two kinds of value a stop
+should change ended up written inline, where no stylesheet can override them: the
+type size a `size:` class draws at, and a chart's series shades. So "a stop selects a
+stylesheet" no longer held as built, and the stops could not be added without
+deciding how a stop reaches what is drawn.
+
+**Decision:** Keep the stop out of `render`. Inline styles carry only what the
+author wrote or the content requires; anything a stop could change is a class or a
+CSS variable, defined by each stop's stylesheet (§3). An entry whose markup, not
+only its look, must differ at a stop is given the stop as a named exception, recorded
+in §3.
+
+**Alternatives considered:**
+- *Pass the stop to `render`, which reads per-stop value tables from `ctx`* - keeps
+  today's markup unchanged and lets a stop change markup anywhere. Rejected: a stop's
+  look is split across its stylesheet, its tables and any branches; rendered output
+  is fixed to one stop; every new entry must remember to read the tables, and
+  forgetting one draws a stop wrong silently; `ctx` widens with style data. A
+  guard against branching on the stop's name would be convention only.
+- *A `render` per stop in each entry (`render: { wire, lofi, mid }`)* - total
+  freedom per stop. Rejected: three drawings of every type kept in step by hand,
+  which breaks "the same source renders at any fidelity" in practice and multiplies
+  the registry ADR-001 keeps to one entry per type; a missing variant falls back
+  silently.
+- *A pass after render that rewrites `lofi`'s HTML into another stop* - leaves
+  `render` untouched. Rejected: it is a second renderer coupled to the first one's
+  markup, broken by any markup change, with nothing to catch the break.
+
+**Consequences:**
+- (+) A stop's look is read in one place, its stylesheet; `render` and `ctx` are
+  unchanged.
+- (+) A screen's markup is identical at every stop, which is a mechanical test that
+  fidelity is style only, and one rendered screen can be shown at any stop, which
+  suits Layer 2's consumption of rendered output (ADR-004).
+- (+) A new type owes the stops nothing beyond emitting classes.
+- (−) The markup changes once, as the two inline kinds become a class and CSS
+  variables (`examples/login.ui` among it).
+- (−) A stop that needs different markup pays for a named exception, which is the
+  first alternative above for that entry alone. If exceptions multiply, this
+  decision is revisited rather than extended entry by entry.
+
 ## 6. Non-goals (explicit scope boundaries)
 
 Recording these so they aren't silently designed-in later:
@@ -390,8 +447,9 @@ Recording these so they aren't silently designed-in later:
   looks. Admitting these makes the DSL a worse CSS.
 - **Styling is a fidelity knob, not vocabulary** - a fixed set of fidelity stops
   (`wire`/`lofi`/`mid`) selects a stylesheet at the render stage; fidelity never
-  reaches the AST. The registry's `render` returning class names is what makes this
-  work. There is no high-fidelity stop - see `component-scope.md` §5.
+  reaches the AST. The registry's `render` returning class names, never a value a
+  stop would change (§3), is what makes this work. There is no high-fidelity stop -
+  see `component-scope.md` §5.
 - **Not a general-purpose flowchart language** - screen-flows only; no swimlanes,
   system boundaries, or data stores (ADR-004).
 - **No responsive breakpoints** in v1 - a screen is one fixed width. Because

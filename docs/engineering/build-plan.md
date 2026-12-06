@@ -342,7 +342,7 @@ its own.
 The shared-flag sets land here with their first hosts, `tab active` and
 `checkbox checked` (§5.1 says why not earlier).
 
-### 5.3 One screen at a time (third)
+### 5.3 One screen at a time (third) - done
 
 What remains belongs to one screen each. Ordered from the fewest new rendering
 problems to the most:
@@ -376,7 +376,64 @@ Across all four, `examples/login.ui`'s markup stays byte-identical. Its styleshe
 grows with the vocabulary, so the criterion §3.3 set on the whole output narrows to the
 markup here.
 
-### 5.4 After Layer 1
+## 6. Step 4 - the fidelity stops
 
-The fidelity stops of `component-scope.md` §5, then Layer 2 proper, informed by the
-§3.2 spike. Left deliberately coarse: Step 3 will reorder what comes after it.
+Step 3 drew every screen with one look. `component-scope.md` §5 asks for three stops
+rendered from the same source, `wire`, `lofi` and `mid`, and they come before Layer 2
+for two reasons. Layer 2 draws the screens inside a flow at `wire` and uses each
+screen's rendered size (ADR-004), so it builds on that stop. And Layer 2 cannot start
+in earnest anyway: how an author names the container an edge points to is an open
+design question (`component-scope.md` §7) that blocks writing any real Layer-2
+document.
+
+A stop is chosen on the command line, `--fidelity wire|lofi|mid`, defaulting to
+`lofi`. If a stop built below needs something else, this line is revised.
+
+### 6.1 What a stop can change leaves the markup (first)
+
+**The one unknown, settled first.** A stop selects a stylesheet (`architecture.md`
+§3), and as built a stylesheet cannot carry one. Entries write two kinds of value
+inline that a stop should be able to change, the type size a `size:` class draws at
+and the series shades of a `chart` or `progressbar`, and an inline value wins over
+any stylesheet. `examples/login.ui`'s markup itself carries `font-size:12px`. Both
+move out of the markup: `size:` becomes a class, and the shades become CSS variables,
+which `lofi`'s stylesheet defines at today's values. `architecture.md` §3 records the
+rule this follows: inline styles carry only what the author wrote or the content
+requires.
+
+Built here: that move and the CLI flag. With only `lofi` defined, every screen looks
+as it does now. `examples/login.ui`'s markup changes once, by its two `font-size`
+styles becoming classes, and that markup is the baseline from here on.
+
+### 6.2 `lofi` is today's look (second)
+
+The stylesheet Step 3 grew is declared `lofi`, and checked against
+`component-scope.md` §5's `lofi` row. Where the two disagree, either the row or the
+stylesheet changes; the image row already has (plain grey fills, as `ecommerce/*`
+and `pet-sitting/*` draw them). What `size:` means at `lofi` is the scale already
+drawn, recorded in `component-scope.md` §7.
+
+### 6.3 `wire` (third)
+
+Before `mid`, because Layer 2 needs it, and because it is the hardest test of
+keeping `render` unaware of the stop: "labels become bars" may need markup that CSS
+cannot reach. If it does, the entry that needs it is given the stop as a named
+exception (`architecture.md` §3), and the case is recorded there. Its anchor is
+`low-fidelity-wireframe-flow`. Building it decides what `size:` means at `wire`.
+
+### 6.4 `mid` (fourth)
+
+Built on its one reference, `modern-wireframe-design` (`component-scope.md` §7
+records why one). Building it decides what `size:` means at `mid`.
+
+**Done when:**
+
+- The four acceptance screens render at all three stops, and each screen's markup is
+  identical at all three, except where a named exception from 6.3 says otherwise.
+- `examples/login.ui`'s markup stays byte-identical to its 6.1 baseline, at every stop.
+- `component-scope.md` §7's entry on what `size:` means at each stop is closed.
+
+### 6.5 After the fidelity stops
+
+Layer 2 proper, informed by the §3.2 spike, starting from the anchor-naming question
+above. Left deliberately coarse: Step 4 will reorder what comes after it.

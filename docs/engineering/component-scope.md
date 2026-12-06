@@ -828,7 +828,7 @@ stylesheet at the render stage. It never appears in the AST and never adds vocab
 | Stop | Corpus anchor | Rendering |
 |---|---|---|
 | `wire` | `low-fidelity-wireframe-flow` | grey boxes, no real text - labels become bars |
-| `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu` | real text, grey fills, X-crossed image boxes, single neutral accent |
+| `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu`; `ecommerce/*`, `pet-sitting/*` for images | real text, grey fills, image boxes as plain grey fills naming their content, single neutral accent |
 | `mid` | `modern-wireframe-design` | type scale, spacing scale, restrained palette, schematic charts |
 
 There is no `hi` stop. High-fidelity visual design - real photography, brand color,
@@ -921,11 +921,13 @@ first, then `mobile-app-ux-journey`.
   reopens the §2 "No motion" non-goal; or rule it out as animation and close the
   question. Unresolved, and it wants a second Genre C reference before committing.
 - **The `mid` fidelity stop has one anchor.** `modern-wireframe-design` is the only
-  reference at that level. Two would be better before committing to the stop's
-  rendering rules.
-- **What `l-` means at each fidelity stop.** §3.8 adopts the scale but leaves the
+  reference at that level. It is built on that one; a second reference at that level
+  revisits its rendering rules. `blogger-finance-dashboard` does not count, being
+  branded, above §5's ceiling.
+- **What `size:` means at each fidelity stop.** §3.8 adopts the scale but leaves the
   renderer's interpretation of it open, and the stops may legitimately disagree - `wire`
-  has no type scale to vary. Resolved when §5's stops are built, not before.
+  has no type scale to vary. At `lofi` it is the scale already drawn: `sm`/`md`/`lg`/`xl`
+  at 12/14/18/24px. `wire` and `mid` are resolved as each is built.
 - **Naming and reusing a subtree.** The next lever after `x:` if a screen ever blows the
   §8 budget: define a subtree once, reference it by name. Deferred because it adds a
   binding construct to a language that currently has none, which is a real cost against
