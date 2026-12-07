@@ -446,6 +446,12 @@ flow under a header, and marks the active tab with an underline. A second sighti
 admits it as a `tabs` container in flow, reusing `tab` and `active`, since a tab means
 the same thing in either place.
 
+Deferred at one sighting: **icon-only tabs.** `mobile-app-ux-journey`'s bottom bar is
+four unlabelled circles on every screen. A `tab` requires its label, so the acceptance
+flow leaves the bar out rather than invent names for it, a fidelity loss against that
+reference. A second sighting makes the label optional where `icon:` is given.
+(`Accountability-buddy`'s tabs carry labels under their icons, so it is not one.)
+
 `toast` and `dialogue` stay separate because a dialogue is *attributed*. A toast has no
 speaker and belongs to no character; it reports that something happened. Merging them
 would put an empty speaker slot on every notification in the corpus.
@@ -781,10 +787,10 @@ Six node/edge kinds and a screen reference. That is the whole layer.
 | `flow` | all three Genre B refs | the root of a flow document; `HealthMes` has two in one file, so a file holds ≥1 |
 | `stage` | `mobile-app-ux-journey`'s 6 numbered columns ("Onboarding Page", "Primary Stage", … "Post-Planning"); `sitemap`'s "PRIMARY NAVIGATION" / "SECONDARY NAVIGATION" bands | a named, ordered group of steps - also the v1 layout primitive (§6) |
 | `step` | every phone/watch/page node in all three refs | references a Layer-1 screen by name; carries an id (`1A`, `2B`, `5.6`) and an optional note |
-| `decision` | `mobile-app-ux-journey` diamonds ("SELECT RAIL STATION"); the pills ("TOGGLE BY LINES OR STATIONS") | a branch point; edges out are the labeled options |-
+| `decision` | `mobile-app-ux-journey` diamonds ("SELECT RAIL STATION"); its circles ("TOGGLE BY LINES OR STATIONS", "SEARCH TRAIN LINES") | a branch point; edges out are the labeled options. The circles are in-screen actions with an icon, a distinct shape at one sighting, so they are written and drawn as decisions |
 | `terminal` | `sitemap` "External Site" dashed boxes; `mobile-app-ux-journey` "PASS / PAYMENT PORTAL" | flow leaves the system |
 | `note` | the numbered bullet annotations under every node in `mobile-app-ux-journey` and `HealthMes`; `sitemap`'s "Includes: • Campaign • Calendar" and "ACCESSIBLE AFTER TASK HAS BEEN PUBLISHED" | prose attached to a step or an edge. Load-bearing: in `mobile-app-ux-journey` the notes carry most of the actual UX reasoning |
-| edge | all three | `a -> b "label"`. Needs: a label (`"BUY / USE PASS"`), a style distinction for the `sitemap`'s dashed "accessible after" vs. solid navigation, and bidirectional (`<->` in `sitemap` between Dashboard and Campaign) |
+| edge | all three | written `to` (below). Needs: a label (`"BUY / USE PASS"`), a style distinction for the `sitemap`'s dashed "accessible after" vs. solid navigation, and bidirectional (`sitemap` between Dashboard and Campaign). The last two wait for `sitemap`: neither verification target (§6) draws them |
 
 Two further facts the corpus forces:
 
@@ -811,7 +817,62 @@ elements with one source. The corpus's addressed list rows (`mobile-app-ux-journ
 node, once as a return target drawn as a circle) with an explicit "ACCESS VIA 1.0
 Dashboard, 4.0 Calendar" annotation. So a step is a *reference* to a screen, and one
 screen may be referenced by many steps - which the one-way dependency already gives
-us for free.
+us for free. Within one flow, though, a node is defined once (below), so drawing it
+twice is the open question in §7.
+
+### 4.1 How a flow is written
+
+Settled by writing both verification targets as source (`examples/acceptance/`).
+Every construct is a node in Layer 1's grammar, `<type> ["label"] [props] [{ children
+}]`, so the parser does not change for Layer 2.
+
+```
+flow "Notification" {
+    stage {
+        step "Long Look Reply" id:4 caption:"Custom Long Look Notifications" {
+            note "User can swipe down and reply or dismiss"
+            to "Voice Message" from:"Reply with voice"
+        }
+    }
+}
+```
+
+**A file holds its screens and its flows.** The parser already reads several roots,
+and one file compiles to one page. There is no import: a construct for screens in
+other files waits for a file that is too large to work in.
+
+**An edge is a `to` node, a child of its source.** Its label names the target node;
+`from:` quotes the control it leaves (ADR-006), and an edge without `from:` leaves the
+whole node; `label:` is drawn on the edge. The source is the parent, so it is never
+written twice.
+
+**A node's label is its name, unique within the flow.** A step's name is the label of
+the screen it shows, and that label is drawn as its caption. `caption:` draws other
+text where the name has to differ. Both targets need it: `HealthMes`'s screens 3 and 4
+are different screens captioned alike, and `mobile-app-ux-journey` draws "SEARCH TRAIN
+LINES" on two decisions that lead to different places. So some names are drawn
+nowhere. ADR-006 rejected that for screen containers, because there it puts a flow
+concern into a screen; here the name lives in the flow.
+
+**The grid is the stages, and rows are counted per column.** A `stage` is a column,
+drawn with its label and `id:` as a header, or with none when it has neither
+(`HealthMes` draws none). Its steps and terminals stack in its column; its decisions
+stack in the gap before it, where `mobile-app-ux-journey` draws them. Each node takes
+the next row in its own column, or the row `row:N` gives it, and nodes sharing a cell
+stack in source order. Written this way, `mobile-app-ux-journey` needs `row:` on 7 of
+its 32 nodes, each a diamond sharing a gap's cell with the circle above it. Rows are
+not offset: `HealthMes` draws its last two screens straddling the row, and here they
+take rows 1 and 2.
+
+**A step carries its id and its notes as written.** `id:` is drawn as the badge
+(`1A`, `5`); each bullet is one `note` child, in order.
+
+**Two marks are not constructs.** `HealthMes`'s swipe gesture, on its edge from screen
+3 to 4, is content, a trigger the reader needs: it is the edge's label, drawn as text
+("Swipe up"), and the hand is not drawn, being one sighting. `mobile-app-ux-journey`'s
+edge colours, one per transport mode, are appearance (§2): the decisions' labels
+already carry the mode ("BROWSE BY STOPS & BUS ROUTES"), and an author never sets a
+colour.
 
 ## 5. Fidelity - one knob, three stops
 
@@ -889,6 +950,19 @@ first, then `mobile-app-ux-journey`.
   written with `x:`. Nothing enforces it: the validator checks one node at a time, and
   comparing siblings for identity is a formatter's or linter's job, neither of which
   exists yet. Three or more identical siblings is a likely threshold for a suggestion.
+- **Teaching graph discipline.** A flow is a graph, and an author coming from a drawing
+  tool may draw one node twice to keep a path short and readable: `sitemap`'s second
+  `2.0 Content`. §4.1 already prevents the copy, since names are unique. The
+  direction, to settle once Layer 2 is built: keep the graph the model, and give the
+  author back the layout a copy bought with a *reference* mark, an explicit pointer to
+  the one node drawn where the author wants it, as `sitemap` draws its circle
+  ("ACCESS VIA 1.0 Dashboard, 4.0 Calendar"). Distinct nodes drawing the same text are
+  a different case and stay legal (`mobile-app-ux-journey`'s two "SEARCH TRAIN LINES"
+  lead to different places); a validator warning on equal drawn text asks whether they
+  are one node, and also catches a copy error such as that reference's second "FIND
+  LOCAL OFFERS". Asking authors to think in graphs is in keeping with a language that
+  already rejects their colours, and it pays for itself in §8's objective: "what leads
+  to Trip Details?" has an answer only where each node exists once.
 - **Edge routing quality.** Author-placed still has to route around nodes.
   `mobile-app-ux-journey` has long edges crossing several stages; how ugly that gets is
   unknown until built.

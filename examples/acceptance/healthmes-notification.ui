@@ -1,0 +1,91 @@
+# Acceptance flow - HealthMes "Notification" (docs/references/HealthMes-by-marian-mota.jpg).
+# The compiler does not yet accept this file: Layer 2 is unbuilt (build-plan.md §7).
+
+screen "Home Screen" frame:watch {
+    grid cols:4 gap:4 pad:12 {
+        avatar x:16
+    }
+}
+
+screen "Short Look" frame:watch {
+    column align:center gap:4 {
+        placeholder "App icon"
+        text "Title string"
+        text "APP NAME" size:sm
+    }
+}
+
+screen "Long Look" frame:watch {
+    card {
+        row align:center gap:6 {
+            avatar
+            text "APP NAME" size:sm
+        }
+        text "Sender"
+        text "Message text" size:sm
+    }
+}
+
+screen "Long Look Reply" frame:watch {
+    column gap:6 {
+        button "Reply with voice"
+        button "Reply with template"
+        button "Dismiss" variant:primary
+    }
+}
+
+screen "Voice Message" frame:watch {
+    column align:center gap:6 {
+        text "Message text"
+        chart kind:spark
+        row gap:4 {
+            button "Cancel"
+            button "Done" variant:primary
+        }
+    }
+}
+
+screen "Templates" frame:watch {
+    column gap:6 {
+        text "Cancel"
+        button "Template 1"
+        button "Template 2"
+        button "Reply with voice" variant:primary
+    }
+}
+
+flow "Notification" {
+    stage {
+        step "Home Screen" id:1 {
+            note "Screen with all applications"
+            to "Short Look"
+        }
+    }
+    stage {
+        step "Short Look" id:2 caption:"Short Look Notifications" {
+            note "Here we show icon and app name"
+            to "Long Look"
+        }
+    }
+    stage {
+        step "Long Look" id:3 caption:"Custom Long Look Notifications" {
+            note "Details screen"
+            to "Long Look Reply" label:"Swipe up"
+        }
+    }
+    stage {
+        step "Long Look Reply" id:4 caption:"Custom Long Look Notifications" {
+            note "User can swipe down and reply or dismiss"
+            to "Voice Message" from:"Reply with voice"
+            to "Templates" from:"Reply with template"
+        }
+    }
+    stage {
+        step "Voice Message" id:5 {
+            note "Reply on message with voice"
+        }
+        step "Templates" id:6 {
+            note "User create tempates on iPhone"
+        }
+    }
+}

@@ -1,0 +1,266 @@
+# Acceptance flow - mobile-app-ux-journey (docs/references/mobile-app-ux-journey-by-michael-pons.jpg).
+# The compiler does not yet accept this file: Layer 2 is unbuilt (build-plan.md §7).
+
+screen "Onboarding / Tutorial" frame:phone {
+    column padded gap:16 align:center {
+        image "Map" w:240 h:240
+        heading "Feature headline" size:md
+        text "Feature description"
+        button "TAKE ME SOMEWHERE" variant:primary
+    }
+}
+
+screen "Start Page" frame:phone {
+    image "Map" h:360
+    column padded gap:12 {
+        button "SEARCH" variant:primary
+        row fill gap:12 {
+            button "BUS"
+            button "RAIL"
+        }
+    }
+}
+
+screen "Rail Mode Landing" frame:phone {
+    image "Map" h:300
+    column padded gap:8 {
+        button "FIND STATIONS & LINES" variant:primary
+        button "RAIL STATION / LINE #1"
+        button "RAIL STATION / LINE #2"
+        button "RAIL STATION / LINE #3"
+    }
+}
+
+screen "Bus Mode Landing" frame:phone {
+    image "Map" h:300
+    column padded gap:8 {
+        button "FIND STOPS & ROUTES" variant:primary
+        button "BUS ROUTER #1"
+        button "BUS ROUTER #2"
+        button "BUS ROUTER #3"
+    }
+}
+
+screen "Mixed Search Results" frame:phone {
+    image "Map" h:360
+    column padded gap:8 {
+        button "SUGGESTED RESULTS" variant:primary
+        button "RAIL STATION / LINE #1"
+        button "BUS ROUTER #1"
+    }
+}
+
+screen "Rail Station Details" frame:phone {
+    image "Route map" h:300
+    column padded gap:6 {
+        button "STATION / LINE INFO"
+        button "LINE 1 / ARRIVAL TIME"
+        button "LINE 2 / ARRIVAL TIME"
+        button "LINE 3 / ARRIVAL TIME"
+        button "LINE 4 / ARRIVAL TIME"
+    }
+}
+
+screen "Bus Station Details" frame:phone {
+    image "Route map" h:300
+    column padded gap:6 {
+        button "STATION / ROUTE INFO"
+        button "ROUTE 1 / ARRIVAL TIME"
+        button "ROUTE 2 / ARRIVAL TIME"
+        button "ROUTE 3 / ARRIVAL TIME"
+        button "ROUTE 4 / ARRIVAL TIME"
+    }
+}
+
+screen "Rail Route Details" frame:phone {
+    image "Route map" h:300
+    column padded gap:6 {
+        button "RAIL ROUTE DETAILS"
+        button "STATION 2 / ARRIVAL TIME"
+        button "STATION 3 / ARRIVAL TIME"
+        button "STATION 4 / ARRIVAL TIME"
+        button "CONFIRM TRIP" variant:primary
+    }
+}
+
+screen "Bus Route Details" frame:phone {
+    image "Route map" h:300
+    column padded gap:6 {
+        button "BUS ROUTE DETAILS"
+        button "STOP 1 / ARRIVAL TIME"
+        button "STOP 2 / ARRIVAL TIME"
+        button "STOP 3 / ARRIVAL TIME"
+        button "CONFIRM TRIP" variant:primary
+    }
+}
+
+screen "Trip Details" frame:phone {
+    column padded gap:6 align:center {
+        icon "check"
+    }
+    image "Route map" h:200
+    column padded gap:6 {
+        button "STATION 2 / ARRIVAL TIME"
+        button "STATION 3 / ARRIVAL TIME"
+        button "STATION 4 / ARRIVAL TIME"
+        button "BUY PASS" variant:primary
+        row fill gap:8 {
+            button "EXPLORE"
+            button "OFFERS"
+        }
+    }
+}
+
+flow "Wayfinding Application" {
+    stage "Onboarding Page" {
+        step "Onboarding / Tutorial" {
+            note "Highlights major features and differentiating factors"
+            note "Can be used in an instructional or in an actionable context"
+            note "Is only shown to first time users or when updates are introduced"
+            to "ENTER APP EXPERIENCE" from:"TAKE ME SOMEWHERE"
+        }
+    }
+
+    stage "Primary Stage" id:1 {
+        decision "ENTER APP EXPERIENCE" {
+            to "Start Page"
+        }
+        step "Start Page" id:1A {
+            note "Users can search for nearby stations on a map or list view"
+            note "Users can search for destination address to see multi modal results"
+            note "Users can select rail or bus modes to view routes and lines"
+            to "SEARCH TRAIN LINES" from:"SEARCH"
+            to "SEARCH BY DESTINATION ADDRESS" from:"SEARCH"
+            to "BROWSE BY STOPS & BUS ROUTES" from:"BUS"
+            to "BROWSE BY STATIONS & RAIL LINES" from:"RAIL"
+        }
+    }
+
+    stage "Mode Landing" id:2 {
+        decision "SEARCH TRAIN LINES" {
+            to "BROWSE BY STATIONS & RAIL LINES"
+        }
+        decision "BROWSE BY STATIONS & RAIL LINES" row:1 {
+            to "Rail Mode Landing"
+        }
+        decision "BROWSE BY STOPS & BUS ROUTES" {
+            to "Bus Mode Landing"
+        }
+        decision "SEARCH BY DESTINATION ADDRESS" {
+            to "Mixed Search Results"
+        }
+        step "Rail Mode Landing" id:2A {
+            note "Rail map will preview rail staion and line information"
+            note "Users Can Toggle between station and line view"
+            note "Rail list will show all the rail stations with a preview of the lines detarpting within 30 mins"
+            to "TOGGLE BY LINES OR STATIONS" from:"FIND STATIONS & LINES"
+            to "SELECT RAIL STATION" from:"RAIL STATION / LINE #2"
+        }
+        step "Bus Mode Landing" id:2B {
+            note "Bus map will preview bus stop and route information"
+            note "Users can search specific routes while browsing stations"
+            note "Bus route list will show information for all the bus stops near by with a preview of the routes detarpting within 30 mins"
+            to "SEARCH TRAIN LINES (bus)" from:"FIND STOPS & ROUTES"
+            to "SELECT BUS STATION" from:"BUS ROUTER #2"
+        }
+        step "Mixed Search Results" id:3B {
+            note "Multi-modal search resutls list comprised of route and line information for both rail and bus"
+            note "User can determine which mode is best to get to their destination"
+            to "SELECT RAIL STATION" from:"RAIL STATION / LINE #1"
+            to "SELECT BUS STATION" from:"BUS ROUTER #1"
+        }
+    }
+
+    stage "Station / Stop Details" id:3 {
+        decision "TOGGLE BY LINES OR STATIONS" {
+            to "SELECT RAIL STATION"
+        }
+        decision "SELECT RAIL STATION" row:1 {
+            to "Rail Station Details"
+        }
+        decision "SEARCH TRAIN LINES (bus)" caption:"SEARCH TRAIN LINES" {
+            to "SELECT BUS STATION"
+        }
+        decision "SELECT BUS STATION" row:2 {
+            to "Bus Station Details"
+        }
+        step "Rail Station Details" id:4A {
+            note "Users can browse the station information in full detail"
+            note "Users can browse all the lines that come this station on a list"
+            note "Rail line list can be sorted to view lines relvant to now (about to depart) and a full time table"
+            to "TOGGLE BY NOW OR FULL SCHEDULE" from:"STATION / LINE INFO"
+            to "SELECT RAILTRIP" from:"LINE 1 / ARRIVAL TIME"
+        }
+        step "Bus Station Details" id:4B {
+            note "Users can browse the station information in full detail"
+            note "Users can browse all the routes that come this stop on a list"
+            note "Bus route list can be sorted to view lines relvant to now (about to depart) and a full time table"
+            to "TOGGLE BY NOW OR FULL SCHEDULE (bus)" from:"STATION / ROUTE INFO"
+            to "SELECT BUS TRIP" from:"ROUTE 1 / ARRIVAL TIME"
+        }
+    }
+
+    stage "Itinerary Details" id:4 {
+        decision "TOGGLE BY NOW OR FULL SCHEDULE" {
+            to "SELECT RAILTRIP"
+        }
+        decision "SELECT RAILTRIP" row:1 {
+            to "Rail Route Details"
+        }
+        decision "TOGGLE BY NOW OR FULL SCHEDULE (bus)" caption:"TOGGLE BY NOW OR FULL SCHEDULE" {
+            to "SELECT BUS TRIP"
+        }
+        decision "SELECT BUS TRIP" row:2 {
+            to "Bus Route Details"
+        }
+        step "Rail Route Details" id:5A caption:"Rail Mode Landing" {
+            note "Users can the line route on a map with all the rail stations highlighted"
+            note "Users can see a timeline with all the stops on the line on a list"
+            note "Users can navigate other rail lines in this view"
+            to "TOGGLE BY LINE VIEW AND STATUS" from:"RAIL ROUTE DETAILS"
+            to "CONFIRM TRIP" from:"CONFIRM TRIP"
+        }
+        step "Bus Route Details" id:5B caption:"Rail Mode Landing" {
+            note "Users can the line route on a map with all the bus stops highlighted"
+            note "Users can see a timeline with all the stops on the route on a list"
+            note "Users can navigate other bus routes in this view"
+            to "TOGGLE BY LINE VIEW AND STATUS (bus)" from:"BUS ROUTE DETAILS"
+            to "CONFIRM TRIP" from:"CONFIRM TRIP"
+        }
+    }
+
+    stage "Confirm Trip" id:5 {
+        decision "TOGGLE BY LINE VIEW AND STATUS" {
+            to "CONFIRM TRIP"
+        }
+        decision "CONFIRM TRIP" row:1 {
+            to "Trip Details"
+        }
+        decision "TOGGLE BY LINE VIEW AND STATUS (bus)" caption:"TOGGLE BY LINE VIEW AND STATUS" {
+            to "CONFIRM TRIP"
+        }
+        step "Trip Details" id:6A {
+            note "Users can confirm their trip by looking at their itinerary"
+            note "Users can access an exisiting ticket/pass or purchase one/multiple"
+            note "Users can explore their destination area and find local offers"
+            to "BUY / USE PASS" from:"BUY PASS"
+            to "EXPLORE LOCAL AREA" from:"EXPLORE"
+            to "RESPOND TO OFFERS" from:"OFFERS"
+        }
+    }
+
+    stage "Post-Planning" id:6 {
+        decision "BUY / USE PASS" {
+            to "PASS / PAYMENT PORTAL"
+        }
+        decision "RESPOND TO OFFERS" {
+            to "FIND LOCAL OFFERS"
+        }
+        decision "EXPLORE LOCAL AREA" {
+            to "FIND LOCAL OFFERS (explore)"
+        }
+        terminal "PASS / PAYMENT PORTAL"
+        terminal "FIND LOCAL OFFERS"
+        terminal "FIND LOCAL OFFERS (explore)" caption:"FIND LOCAL OFFERS"
+    }
+}
