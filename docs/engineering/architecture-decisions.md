@@ -170,8 +170,9 @@ exception, recorded in `architecture.md` §3.
   fidelity is style only, and one rendered screen can be shown at any stop, which
   suits Layer 2's consumption of rendered output (ADR-004).
 - (+) A new type owes the stops nothing beyond emitting classes.
-- (−) The markup changes once, as the two inline kinds become a class and CSS
-  variables (`examples/login.ui` among it).
+- (−) The markup changes as each inline kind becomes a class or a CSS variable:
+  first the two above, then the padding the `padded` flag stands for, which the
+  first pass missed (`examples/login.ui` among both).
 - (−) A stop that needs different markup pays for a named exception, which is the
   first alternative above for that entry alone. If exceptions multiply, this
   decision is revisited rather than extended entry by entry.

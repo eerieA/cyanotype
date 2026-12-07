@@ -7,17 +7,17 @@ disagree, the code wins and this doc is stale - fix it.
 
 ## 1. The problem this architecture solves
 
-The toolchain works, but the DSL's **vocabulary has no single home**:
+The first toolchain worked, but the DSL's **vocabulary had no single home**:
 
-- Valid element *types* are implied by the `emitters` table in `renderer.js`.
-- Valid *props* are implied by `containerStyle` and each emitter's body.
-- The parser knows *neither* - it accepts any word as a type and any `k:v` as a
-  prop. `screan "X"` or `button color:hotpink` parse happily and only surface
+- Valid element *types* were implied by the `emitters` table in `renderer.js`.
+- Valid *props* were implied by `containerStyle` and each emitter's body.
+- The parser knew *neither* - it accepted any word as a type and any `k:v` as a
+  prop. `screan "X"` or `button color:hotpink` parsed happily and only surfaced
   (as a thrown "Unknown node type") at render time, with no line number.
 
-So the same fact - "a `button` has a `variant` prop and takes no children" - is
-nowhere stated once. Adding a component means editing the renderer and hoping the
-parser/docs keep up. There is no validation layer and no author documentation.
+So the same fact - "a `button` has a `variant` prop and takes no children" - was
+nowhere stated once. Adding a component meant editing the renderer and hoping the
+parser/docs kept up. There was no validation layer and no author documentation.
 
 **The fix (ADR-001):** a central **component registry** is the single source of
 truth for the vocabulary. Parser stays syntax-only; the validator and renderer

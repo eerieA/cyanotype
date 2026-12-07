@@ -77,7 +77,8 @@ function wrapForParent(html, node, parentEntry) {
 
 const LOFI = `
   * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-  :root { ${style.SERIES_SHADES.map((c, i) => `--series-${i + 1}: ${c};`).join(" ")} --accent: #3355dd; }
+  :root { ${style.SERIES_SHADES.map((c, i) => `--series-${i + 1}: ${c};`).join(" ")} --accent: #3355dd;
+          --padded: ${style.PADDED}px; }
   body { margin: 0; padding: 32px; background: #f0f0f0; }
   ${Object.entries(style.SIZE_TO_FONT).map(([k, px]) => `.size-${k} { font-size: ${px}px; }`).join(" ")}
   .screen { width: ${SCREEN_W}px; margin: 0 auto; background: #fff;
@@ -309,9 +310,77 @@ const WIRE = LOFI + `
     text-decoration-skip-ink: none !important; }
 `;
 
+// mid is lofi redrawn after its anchor, modern-wireframe-design: a slate accent
+// and series, white borderless cards on a pale canvas, rounder corners, more
+// room, and a wider type scale (component-scope.md §7). Unlike wire it changes
+// sizes; Layer 2 measures its screens at wire, so nothing measures them here.
+const MID = LOFI + `
+  :root { --series-1: #dfe3ea; --series-2: #74829b; --series-3: #b7c0cf; --series-4: #3f4a5c;
+          --accent: #74829b; --padded: 20px; }
+  .size-sm { font-size: 12px; } .size-md { font-size: 14px; }
+  .size-lg { font-size: 20px; } .size-xl { font-size: 28px; }
+  .appbar-title, .playingcard-rank, .progress-ring .progress-value { font-size: 28px; }
+  body { background: #eceef2; }
+  .screen { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(20, 26, 38, .08); }
+  .screen-title { background: #fff; color: #141a26; border-bottom-color: #eef0f3; }
+  .screen-body { background: #f6f7f9; }
+  .frame-desktop { border-top-color: #e4e8ee; }
+  .card { border: none; border-radius: 12px; padding: 16px; background: #fff; }
+  /* What sits on a white card takes the canvas fill, so it keeps an edge. */
+  .card .card, .card .stattile, .card .field { background: #f6f7f9; }
+  .box { border-color: #d5dae2; border-radius: 8px; }
+  .text { color: #3a4252; }
+  .heading, .stattile-value, .listitem-title, .progress-value, .chart-readout { color: #141a26; }
+  .btn { border-color: #d5dae2; border-radius: 8px; background: #fff; color: #2b3242; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .input { border-color: #d5dae2; border-radius: 8px; color: #8a93a3; }
+  .search { border-color: #d5dae2; }
+  .image { background: #e4e8ee; color: #8a93a3; border-radius: 8px; }
+  .placeholder { border-color: #c6ccd6; border-radius: 8px; color: #8a93a3;
+                 background: repeating-linear-gradient(45deg, #f3f5f8 0 6px, #e9ecf1 6px 12px); }
+  .badge { background: var(--series-2); color: #fff; }
+  .avatar { background: #d5dae2; }
+  .link { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .tab { color: #6b7385; }
+  .tab-active { color: #141a26; }
+  .check { border-color: #b7c0cf; }
+  .check-on { background: var(--accent); border-color: var(--accent); }
+  .stattile { border: none; border-radius: 12px; padding: 16px 20px; background: #fff; }
+  .stattile-label, .progress-caption, .chart-legend, .chart-axis, .rating-caption { color: #6b7385; }
+  .navbar { background: #fff; border-bottom-color: #eef0f3; }
+  .banner { background: #e4e8ee; color: #3a4252; }
+  .sidebar { background: #fff; border-right-color: #eef0f3; }
+  .sidebar > .text { color: #8a93a3; }
+  .sidebar > .tab { border-radius: 8px; }
+  .sidebar > .tab-active { background: var(--accent); }
+  .divider { border-top-color: #e6e9ee; }
+  .select { border-color: #d5dae2; border-radius: 8px; }
+  .section { background: #eef0f3; }
+  .footer { background: #2b3242; }
+  .chip { border-color: #d5dae2; border-radius: 999px; }
+  .chip-selected { background: #e4e8ee; }
+  .accordion { border-color: #d5dae2; }
+  .field { background: #f1f3f6; border-radius: 8px; }
+  .listitem { background: #f6f7f9; border-radius: 8px; }
+  .table > .stack { border-bottom-color: #eef0f3; }
+  .table > .stack:first-child { background: #f1f3f6; border-radius: 6px; }
+  .table > .stack:first-child .text { color: #6b7385; }
+  .toast { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(20, 26, 38, .12); }
+  .chart-plot { border-bottom-color: #e6e9ee;
+                background: repeating-linear-gradient(to top, #eef0f3 0 1px, transparent 1px 36px); }
+  .chart-bar { width: 18px; border-radius: 4px 4px 0 0; }
+  .chart-callout { border-radius: 8px; }
+  .playingcard { background: #e4e8ee; border-color: #d5dae2; border-radius: 8px; }
+  .playingcard-selected { border-color: var(--accent); }
+  /* The anchor is a desktop. A phone has no room for its spacing: a three-up
+     grid of cards would wrap their captions, so a phone keeps lofi's. */
+  .frame-phone { --padded: ${style.PADDED}px; }
+  .frame-phone .card { padding: ${BOX_PAD}px; }
+`;
+
 // The stylesheet of each fidelity stop (component-scope.md §5). A stop is only
 // a stylesheet: the markup is the same at every stop, so render() never sees it.
-const STOPS = { lofi: LOFI, wire: WIRE };
+const STOPS = { lofi: LOFI, wire: WIRE, mid: MID };
 
 function render(ast, fidelity = "lofi") {
   const sheet = STOPS[fidelity];

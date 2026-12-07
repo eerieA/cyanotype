@@ -411,7 +411,7 @@ The stylesheet Step 3 grew is declared `lofi`, and checked against
 `component-scope.md` §5's `lofi` row. Where the two disagree, either the row or the
 stylesheet changes; the image row already has (plain grey fills, as `ecommerce/*`
 and `pet-sitting/*` draw them). What `size:` means at `lofi` is the scale already
-drawn, recorded in `component-scope.md` §7.
+drawn, recorded in `component-scope.md` §3.8.
 
 ### 6.3 `wire` (third)
 
@@ -426,12 +426,20 @@ exception (`architecture.md` §3), and the case is recorded there. Its anchor is
 Built on its one reference, `modern-wireframe-design` (`component-scope.md` §7
 records why one). Building it decides what `size:` means at `mid`.
 
+**First, `padded` leaves the markup.** The flag is the author's, but the 16px it
+stands for is the renderer's, and it was written inline: the leak 6.1 closed for
+`size:` and missed here. Left inline, `mid`'s spacing scale could not reach the
+padding around a screen. It becomes a CSS variable, `--padded`, so the markup
+changes by that one declaration and `examples/login.body.html` is re-taken from it.
+
 **Done when:**
 
 - The four acceptance screens render at all three stops, and each screen's markup is
   identical at all three, except where a named exception from 6.3 says otherwise.
-- `examples/login.ui`'s markup stays byte-identical to its 6.1 baseline, at every stop.
-- `component-scope.md` §7's entry on what `size:` means at each stop is closed.
+- `examples/login.ui`'s markup stays byte-identical to its baseline (6.1's, re-taken
+  once above), at every stop.
+- What `size:` means at each stop is recorded in `component-scope.md` §3.8, and §7 no
+  longer lists it as open.
 
 ### 6.5 After the fidelity stops
 

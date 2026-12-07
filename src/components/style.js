@@ -48,7 +48,7 @@ const BOX_PAD = 12;
 const BOX_BORDER = 1;
 const CONTROL_PAD_Y = 8;  // .btn and .input share it, which is what makes them one height
 const CONTROL_BORDER = 1;
-const PADDED = 16;        // the `padded` flag on a container
+const PADDED = 16;        // the `padded` flag on a container, as --padded at lofi and wire
 
 // Heights the browser arrives at from the values above.
 const TITLE_H = TITLE_PAD_Y * 2 + LINE_H[TITLE_FONT] + TITLE_RULE;
@@ -71,10 +71,12 @@ function gridStyle(props, cols) {
 }
 
 // The stacking props (gap:, padded, pad:, align:, justify:) as declarations.
+// `padded` names a variable, because how much padding the flag stands for is a
+// stop's to draw; a written gap: or pad: is the author's, so it stays a number.
 function stackDeclarations(props) {
   const styles = [];
   if (props.gap != null) styles.push(`gap:${Number(props.gap)}px`);
-  if (props.padded) styles.push(`padding:${PADDED}px`);
+  if (props.padded) styles.push(`padding:var(--padded)`);
   if (props.pad != null) styles.push(`padding:${Number(props.pad)}px`);
   if (props.align) styles.push(`align-items:${props.align}`);
   if (props.justify) styles.push(`justify-content:${props.justify}`);

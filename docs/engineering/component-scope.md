@@ -689,6 +689,14 @@ at `wire` and `mid`, which is the property §2 demands and a measurement cannot 
 This is the same argument that admitted `anchor:` in §3.0, and it is bounded the same
 way: a closed ordinal vocabulary, not a continuum.
 
+What `size:` draws as at each stop:
+
+| Stop | `sm` / `md` / `lg` / `xl` |
+|---|---|
+| `wire` | `lofi`'s scale drawn as bars: a bar is as long as its label and as thick as the label's size, and keeps its line, so every box at `wire` is the size it is at `lofi` and a screen measured for Layer 2 (ADR-004) measures the same at both |
+| `lofi` | 12 / 14 / 18 / 24px |
+| `mid` | 12 / 14 / 20 / 28px: wider steps at the top, as `modern-wireframe-design`'s headings and figures stand further above its body text |
+
 These are authored rather than derived because they fail §2's derivability test in its
 stated way: two `text` leaves in one screen differ in magnitude, so component identity
 cannot supply it.
@@ -827,9 +835,9 @@ stylesheet at the render stage. It never appears in the AST and never adds vocab
 
 | Stop | Corpus anchor | Rendering |
 |---|---|---|
-| `wire` | `sitemap-by-ed-moss`'s node screens | grey boxes, no real text - labels become bars |
+| `wire` | `sitemap-by-ed-moss`'s node screens | grey boxes, no real text - labels become bars; the one accent kept, as the sitemap keeps its publish pill |
 | `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu`; `ecommerce/*`, `pet-sitting/*` for images | real text, grey fills, image boxes as plain grey fills naming their content, a single unbranded accent; a red suit's red is content, not accent |
-| `mid` | `modern-wireframe-design` | type scale, spacing scale, restrained palette, schematic charts |
+| `mid` | `modern-wireframe-design` | type scale, spacing scale (the padding `padded` and each component stand for; a written `gap:` or `pad:` is the author's and stays), restrained palette, schematic charts |
 
 `low-fidelity-wireframe-flow` is not a `wire` anchor despite its name: it draws real
 text and numbers on slate fills, which no row above describes.
@@ -927,13 +935,6 @@ first, then `mobile-app-ux-journey`.
   reference at that level. It is built on that one; a second reference at that level
   revisits its rendering rules. `blogger-finance-dashboard` does not count, being
   branded, above §5's ceiling.
-- **What `size:` means at each fidelity stop.** §3.8 adopts the scale but leaves the
-  renderer's interpretation of it open, and the stops may legitimately disagree. At
-  `lofi` it is the scale already drawn: `sm`/`md`/`lg`/`xl` at 12/14/18/24px. At `wire`
-  it is the same scale drawn as bars: a bar is as long as its label and as thick as the
-  label's size, and keeps its line, so every box at `wire` is the size it is at `lofi`
-  and a screen measured for Layer 2 (ADR-004) measures the same at both. `mid` is
-  resolved as it is built.
 - **Naming and reusing a subtree.** The next lever after `x:` if a screen ever blows the
   §8 budget: define a subtree once, reference it by name. Deferred because it adds a
   binding construct to a language that currently has none, which is a real cost against
