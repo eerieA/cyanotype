@@ -1042,6 +1042,34 @@ pass, and `x:` cannot help, because the tiles differ in content (§3.5). **Inden
 about an eighth of a screen's cost** (985 against 865 unindented for `ecommerce/03`),
 and it stays, for the readability reason the next paragraph gives.
 
+**Flows** are measured the same way, against the same ratio, though the budget is
+written for screens. With no compiled flow page yet, the screenshot is the reference
+itself: the flow's region, at the smallest scale where its smallest labels still read.
+
+| Flow | Image | Source | Screenshot | Ratio |
+|---|---|---|---|---|
+| HealthMes "Notification" | 788x364, 0.2 of the reference | 774 | ~380 | 2.0 |
+| `mobile-app-ux-journey` | 1459x951, 0.5 of the reference | 4,098 | ~1,850 | 2.2 |
+
+Both are over, at about twice the image. The source is the whole file, screens and flow.
+The screens alone sit near or under the image (414 for HealthMes's six watch screens,
+about 1,310 for the journey's ten phones), so the flow block is what tips it: 360 and
+2,784 tokens. In the journey's flow block, the 41 edges cost 1,044, about 25 each,
+because each quotes a whole node name and the decisions' names are long; the 29 notes
+cost 680, where the image prints the same sentences in small type priced by area. The
+journey's image cannot go cheaper: at the API's 1.15 megapixel cap (~1,530) its notes no
+longer read.
+
+**Against a vector export.** The image is not the only thing a source competes with:
+the formats an agent can otherwise be handed as text are drawing exports and other
+diagram languages. HealthMes "Notification", redrawn in Figma and exported as SVG
+(`docs/references/HealthMes-by-marian-mota.svg`, cut to the Notification section),
+costs about 187,400 tokens against the `.ui` file's 774. Figma outlined the text, so
+about 183,000 of that is letter shapes; the frames, buttons, circles and arrows alone
+cost 4,339, still over five times the whole `.ui` file. The SVG is measured the same
+way as the source, fed through standard input in parts because it is too large for one
+command line.
+
 **What earns the margin.** Not terse syntax - abbreviating keywords or adding
 punctuation-dense forms trades away the readability that lets an agent write the
 language, and tokenizers do not reward it proportionally. The savings come from what is
