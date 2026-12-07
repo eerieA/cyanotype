@@ -103,7 +103,7 @@ edge can leave a specific control if a size is all that crosses the boundary. Th
 anchor table makes addressing possible while keeping the tree on Layer 1's side.
 What may be addressed, and how an edge names it, is a separate question, settled in
 ADR-006. (Amended: this sentence first said "containers, not arbitrary leaves",
-which ADR-006 narrows.)
+which ADR-006 and ADR-007 replaced.)
 
 **Alternatives considered:**
 - *Screens only; flows drawn elsewhere* - halves the value. The corpus's flow
@@ -126,10 +126,11 @@ which ADR-006 narrows.)
   `architecture.md` §7).
 - (−) Layer 1 must be finished first; the layer's cheapness depends on screens being
   self-contained.
-- (−) The render stage must emit the anchor table, so it acquires a second output
-  besides HTML. Computing an anchor's position is layout arithmetic the renderer
-  otherwise delegates entirely to the browser, and that arithmetic is exact only for
-  the constrained anchors `component-scope.md` §4 admits.
+- (−) Layer 2 needs each screen's geometry, which the renderer does not have,
+  because it delegates layout to the browser. ADR-007 measures it in the browser.
+  (Amended: this first had the render stage compute the anchor table by layout
+  arithmetic, exact only for the constrained anchors `component-scope.md` §4 then
+  admitted.)
 
 ### ADR-005: A fidelity stop is a stylesheet, and the markup never changes with it
 
@@ -194,13 +195,12 @@ in `HealthMes` ("Reply with voice", "Inbox") and in `mobile-app-ux-journey`
 **Decision:** An edge names its source by quoting the label of an element in the
 source screen, matched exactly and whole, against labels the author wrote. (The
 flow syntax is Layer 2's to settle; `menu["SITTERS"]` stands for it here.) The
-screen's source is not touched. The render stage resolves the name to an anchor:
+screen's source is not touched. The element named is the anchor, wherever it sits.
 
-- the element itself, when every container above it stacks its children
-  vertically, so its x and width are its parent's and exact;
-- otherwise the outermost container above it that lays its children side by side
-  (a row, a tab bar, a grid), whose rect is exact where the element's is not
-  (`component-scope.md` §4).
+(Amended: the anchor was first the element only when every container above it
+stacked vertically, and otherwise the outermost container laying it side by side,
+because arithmetic could not place a control along a row. ADR-007 measures in the
+browser, where every element's position is exact, so the fallback went.)
 
 No match is an error, and so is more than one. A label found only in `x:` copies is
 an error asking the author to write the addressed item out: the copies are N
@@ -234,11 +234,10 @@ elements with one source, and no single one of them is named.
 - (+) Every failure is loud. Edited copy finds no match, repeated text finds two.
   Inserting or moving blocks never redirects an edge, and moving a control moves
   its edges with it.
-- (+) Stacked controls get their own anchors, so the corpus's per-control dots are
-  reproduced wherever controls stack.
+- (+) Every addressed control is its own anchor, so the corpus's per-control dots
+  are reproduced, side-by-side controls included (`mobile-app-ux-journey` 1A's BUS
+  and RAIL).
 - (−) A control's copy becomes load-bearing for every flow that addresses it.
-- (−) Controls side by side still share their row's anchor (`mobile-app-ux-journey`
-  1A's BUS and RAIL); the edge's label, or the decision it enters, says which.
 - (−) Only labels are matched, so text written as a prop, such as a `search`'s
   placeholder, cannot be addressed; an author who needs an edge there writes the
   control with a label.
@@ -247,3 +246,52 @@ elements with one source, and no single one of them is named.
   its note ("User can swipe down") already states. If a real case needs an
   unlabelled source, the reserved answer is the name prop above, adopted by
   amending this record.
+
+### ADR-007: Layer 2 measures anchors in the browser, when the flow page loads
+
+**Status:** Accepted
+
+**Context:** ADR-004 has Layer 2 consume each screen's geometry: its size and its
+anchors' rects. The routing spike computed that geometry in Node, by arithmetic
+that mirrors the stylesheet (`spike/flow-routing/FINDINGS.md`). It was exact for
+seven types in vertical stacks and failed in two ways it could not fix: a control's
+position along a row needs per-glyph text widths, and a text block's height needs
+its wrapped line count, which needs the font. Layer 1 has since grown to 45 types
+drawn at three stops, and each type would need its own height formula, kept in step
+with each stop's stylesheet by hand.
+
+**Decision:** A flow compiles to one HTML page, and its geometry is measured in that
+page, by the browser that lays it out. The compiler emits the screens, placed by CSS
+on the author's grid, and resolves every edge's name against the source (ADR-006),
+so a name that matches nothing, or more than one thing, fails at compile time. An
+inline script, run when the page loads, reads the real box of each addressed element
+and each screen, and draws the edges in an SVG layer over them. Node computes no
+geometry.
+
+The script also writes what it measured into the page: the anchor table, each
+anchor's name and rect. The measurement stays visible rather than consumed: a DOM
+dump of the page (the run-cyanotype driver already takes one) prints it, and a test
+can assert on it.
+
+**Alternatives considered:**
+- *Arithmetic in Node*, as the spike built - static output, no browser anywhere.
+  Rejected: a second, partial layout engine copying the stylesheet for every type
+  at every stop, exact only for vertical stacks, and anchors below wrapping text
+  flagged uncertain (in the spike, every anchor on every fixture).
+- *Measure in a headless browser at compile time* - exact, and the output needs no
+  script. Rejected: `cli.js` would require Chrome or Edge to compile a flow, a
+  dependency for every author where today only the screenshot driver needs one.
+
+**Consequences:**
+- (+) Every anchor is exact, along a row as well as down a stack, at every stop,
+  which is what let ADR-006 drop its fallback to the row.
+- (+) No geometry is copied from the stylesheet, and an uncertain anchor no longer
+  exists, so the question of how to surface one is gone.
+- (+) The compiler keeps its zero dependencies.
+- (−) A flow's arrows need JavaScript: with scripts off, the screens show and the
+  edges do not. Headless browsers run the script, so the driver's PNG is unaffected.
+- (−) A geometry failure happens in the viewer's browser, not at compile time. Names
+  are resolved before that, so what is left to fail at load is the drawing itself.
+- (−) The script must find the addressed element in a screen's markup, and ADR-004
+  forbids that markup changing because a flow addresses it. How it finds it is
+  settled by building it (`build-plan.md` §7).

@@ -80,9 +80,9 @@ a throwaway directory.
 Built in `spike/flow-routing/`; results in its `FINDINGS.md`, which owns them.
 Both questions below were answered yes, with one qualification that changed the
 design: an edge originates at a *container*, not at a leaf, because a leaf's
-position cannot be computed without measuring text. That decision now lives in
-`component-scope.md` §4, and ADR-004's opacity wording was widened in place
-rather than superseded.
+position cannot be computed without measuring text. ADR-007 later moved the
+measuring into the browser, which made every control addressable again (ADR-006),
+and ADR-004's opacity wording was widened in place rather than superseded.
 
 The scoping below is kept as written: what a spike is allowed to grow into, and
 what it must leave alone.
@@ -372,11 +372,11 @@ Across all four, `examples/login.ui`'s markup stays byte-identical. Its styleshe
 grows with the vocabulary, so the criterion §3.3 set on the whole output narrows to the
 markup here.
 
-## 6. Step 4 - the fidelity stops
+## 6. Step 4 - the fidelity stops - done
 
 Step 3 drew every screen with one look. `component-scope.md` §5 asks for three stops
 rendered from the same source, `wire`, `lofi` and `mid`, and they come before Layer 2
-for two reasons. Layer 2 draws the screens inside a flow at `wire` and uses each
+for two reasons. Layer 2 draws a large flow's screens at `wire` and uses each
 screen's rendered size (ADR-004), so it builds on that stop. And Layer 2 could not
 start in earnest anyway: how an author names the element an edge leaves was an open
 design question that blocked writing any real Layer-2 document, settled since by
@@ -437,6 +437,119 @@ changes by that one declaration and `examples/login.body.html` is re-taken from 
 - What `size:` means at each stop is recorded in `component-scope.md` §3.8, and §7 no
   longer lists it as open.
 
-### 6.5 After the fidelity stops
+## 7. Step 5 - Layer 2, until the flow targets compile
 
-Layer 2 proper, informed by the §3.2 spike, with edges named as ADR-006 decides. Left deliberately coarse: Step 4 will reorder what comes after it.
+Layer 2 proper, until the two verification targets of `component-scope.md` §6
+compile: `HealthMes`'s "Notification" flow first, then `mobile-app-ux-journey`. It
+follows Layer 1's order: the targets are written as source before anything is built
+(as Step 2 did for screens), the one unknown is built next at its smallest, and the
+vocabulary is added after that, ordered by what each target demands.
+
+What is already decided, and not reopened here: a flow references screens and a
+screen never knows it is in one (ADR-004); an edge names its source by quoting a
+control's label (ADR-006); the flow page measures its anchors and draws its edges
+when it loads (ADR-007); screens sit on a grid the author declares, not one a layout
+engine computes (`component-scope.md` §6); and a flow is single-device
+(`component-scope.md` §2).
+
+A flow takes `--fidelity` as a screen does, because its screens are rendered screens
+(ADR-005). Each target is checked against its reference at `lofi`, where its screens
+show text as the reference's do, and rendered at `wire` as well, the stop
+`component-scope.md` §5 names for flows drawn small.
+
+### 7.1 Write the flow targets as source (first)
+
+Hand-write both targets, with their screens, as though Layer 2 already existed, into
+`examples/acceptance/`. Nothing is built. The screens are written with Layer 1 as it
+stands; a screen that cannot be is a Layer-1 finding, which goes into
+`component-scope.md` first, as §5.3 required of the acceptance screens.
+
+Writing them forces the decisions no Layer-2 document can be written without:
+
+- **Where a flow's screens live.** The parser already reads several roots from one
+  file, and `HealthMes` puts two flows in one image. Either a flow file holds its
+  screens, or it refers to screens in other files, which is an import construct the
+  language does not have.
+- **Whether an edge fits the node grammar.** Every line today is
+  `<type> ["label"] [props] [{ children }]`, and the parser knows no vocabulary
+  (ADR-001). An edge written `a -> b "label"`, as `component-scope.md` §4 sketches
+  it, is new syntax; an edge written as a node is not. Which one wins is decided
+  here, because the parser changes only for the first.
+- **How the grid is declared.** `component-scope.md` §6 has `stage` double as the
+  grid's column. `mobile-app-ux-journey` puts up to three screens in one stage, and
+  `HealthMes` stacks its last two screens beside the fourth with no stage drawn at
+  all, so rows need a declaration too.
+- **How a step, a decision, a terminal and a note are written,** including a step's
+  id (`1A`, `5`) and its caption.
+- **Two marks in the targets that `component-scope.md` §4's inventory has no
+  construct for:** the swipe gesture on `HealthMes`'s edge from screen 3 to 4, and
+  `mobile-app-ux-journey`'s edge colours, one per transport mode. Each is decided
+  against `component-scope.md` §2, as content or as appearance, the question §5 asked
+  of a red suit.
+
+`sitemap`'s dashed and two-way edges are in the inventory but in neither target. They
+wait, as Step 2 let a type with corpus evidence but no demand wait.
+
+The files are also measured against the `component-scope.md` §8 budget, the same way
+the screens were, and the result is recorded there. §8 states its budget for screens;
+whether a flow keeps to it is not yet known.
+
+**Done when:** both files are written, every decision above is recorded in
+`component-scope.md` §4 or, where it changes the pipeline, in `architecture.md`, and
+the two flows' token costs are recorded in §8.
+
+### 7.2 The flow page measures itself (second)
+
+ADR-007 at its smallest: the first two screens of `HealthMes` "Notification" that
+carry an edge from a control, screen 4 and screen 5, and the one edge from "Reply
+with voice". This is the unknown in the step, for the same reason the routing spike
+was in Step 1.
+
+Built here: `cli.js` compiling a flow file to one page, the screens placed on the
+grid by CSS, the edge's name resolved against the source, and the script that
+measures and draws. Four things are decided by building them:
+
+- **How the script finds the addressed element** without the screen's markup
+  changing because a flow addresses it (ADR-007's open consequence).
+- **The anchor table's form in the page,** and the driver reading it from a DOM dump,
+  so `smoke` can assert on it.
+- **Where Layer 2's modules sit.** `architecture.md` §4 leaves them out until Layer 1
+  is done, which it now is; the boundary is drawn there, with no import from Layer 2
+  into the parser's or renderer's internals beyond rendering a screen.
+- **What retires with the spike.** `spike/flow-routing/` is replaced, and goes, with
+  `style.js`'s line-height table and the two heights computed from it (`TITLE_H`,
+  `CONTROL_H`), which only the spike reads. The spike's override of `.screen`'s
+  centring margin is not carried over; the page places screens without it.
+
+**Done when:**
+
+- The edge leaves "Reply with voice" in the rendered PNG, at `lofi` and at `wire`.
+- The anchor table in the page's DOM dump matches that button's box, and `smoke`
+  asserts it.
+- An edge naming a label the screen does not have, or has twice, or has only in `x:`
+  copies, is rejected at compile time with a line number.
+- `examples/login.ui`'s markup stays byte-identical to `examples/login.body.html`, and
+  each screen's markup is the same in the flow as rendered alone.
+
+### 7.3 `HealthMes` "Notification" (third)
+
+The rest of the first target: its six screens in one row with the last two stacked,
+step ids and captions, edges from whole screens, and the second edge from a control
+("Reply with template"). Routing here is short: elbows from one screen to the next,
+and from screen 4 up and down to the stacked pair.
+
+### 7.4 `mobile-app-ux-journey` (fourth)
+
+The second target adds what the first does not have: named, numbered `stage`s with
+several screens each, `decision`s (diamonds and pills), `terminal`s, notes under every
+step, edges into and out of flow nodes rather than screens, and long edges that cross
+several stages. That last is `component-scope.md` §7's open question on routing
+quality, which is answered here, by what the render shows, and closed or restated
+with what was found.
+
+**Done when, for each target (7.3, 7.4):**
+
+- The acceptance file validates with no diagnostics and renders, without a line of it
+  edited. If it has to change, the change goes into `component-scope.md` first and
+  the file follows.
+- Its render is checked against the reference image at `lofi`, and renders at `wire`.

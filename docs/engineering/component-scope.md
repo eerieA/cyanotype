@@ -797,34 +797,15 @@ reaches into Layer 1, and it must stay read-only: it addresses an element, it ne
 modifies it. An edge names the element by quoting its label; ADR-006 records that
 choice and the alternatives.
 
-**What may be addressed: a control where its position is exact, the bar holding it
-where it is not.** A control whose every container stacks vertically is its own
-anchor. A control with something beside it is not: its edge originates at the
-outermost container laying it side by side with others, a row or a tab bar, and the
-edge's label carries which control ("tap SITTERS").
-
-The reason is that a position along a side-by-side line cannot be computed honestly.
-A control sits at an offset inside a flex row, and finding that offset means
-predicting where each preceding sibling's text ends: a per-glyph measurement the
-renderer does not do, because it delegates layout to the browser. Prototyped, the
-estimate drifted far enough along a row to point an arrow at the wrong control. A
-vertical stack has no such problem: each child's width and x are its parent's, known
-exactly, and only its y is accumulated.
+**What may be addressed: any labelled control, as itself.** The edge leaves the
+control where the corpus draws its dot, whether the control sits in a stack or along
+a row. Its position is measured by the browser when the flow page loads (ADR-007);
+the routing spike computed positions instead, and could not place a control along a
+row (`spike/flow-routing/FINDINGS.md`).
 
 A label found only in `x:` copies is not addressable, because the copies are N
 elements with one source. The corpus's addressed list rows (`mobile-app-ux-journey`'s
 "RAIL STATION / LINE #2", "BUS ROUTER #1") are distinct items an author writes out.
-
-The cost is a fidelity loss against the corpus where controls sit side by side
-(`mobile-app-ux-journey`'s BUS and RAIL), which draws a dot on the control itself.
-The edge label recovers the specificity in text. This is the §2 derivability
-test applied to positions rather than appearance: what the renderer cannot derive, the
-author states - here, in the label.
-
-The residual limit is vertical. An anchor's y is the sum of its preceding siblings'
-heights, and a text block's height depends on how many lines it wraps to, which needs
-the font. Where a wrap is ambiguous the render stage should report the anchor as
-uncertain rather than emit a confident number. See §7 for what remains open.
 
 **Reuse of one screen at many points.** `sitemap` shows `2.0 Content` twice (once as a
 node, once as a return target drawn as a circle) with an explicit "ACCESS VIA 1.0
@@ -911,12 +892,6 @@ first, then `mobile-app-ux-journey`.
 - **Edge routing quality.** Author-placed still has to route around nodes.
   `mobile-app-ux-journey` has long edges crossing several stages; how ugly that gets is
   unknown until built.
-- **How is an uncertain anchor surfaced?** §4 requires the render stage to report an
-  anchor whose position depends on an ambiguous text wrap, rather than emit a confident
-  number. Whether that is a validator diagnostic, a visible mark in the rendered flow,
-  or a refusal to place the edge is undecided. The measurement is also coarse: the
-  uncertainty propagates to every anchor below the ambiguous text, so a screen with one
-  borderline paragraph near the top flags anchors that are in fact exact.
 - **`appbar` vs `navbar`.** Both are "bar at the top with navigation". Kept separate
   because their content differs structurally (back-arrow + centred title vs. logo +
   link row + search) and the corpus never mixes them. If the registry entries end up

@@ -283,6 +283,7 @@ and consequences.
 | ADR-004 | Screen-flow diagrams as a second layer over the screen layer | Accepted |
 | ADR-005 | A fidelity stop is a stylesheet, and the markup never changes with it | Accepted |
 | ADR-006 | An edge names its source by quoting a control's label | Accepted |
+| ADR-007 | Layer 2 measures anchors in the browser, when the flow page loads | Accepted |
 
 ## 6. Non-goals (explicit scope boundaries)
 
