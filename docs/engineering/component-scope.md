@@ -987,6 +987,19 @@ first, then `mobile-app-ux-journey`.
   §8's readability half. `pet-sitting/03` is the only screen to fail the budget (§8),
   and naming would not save it: its nine cards differ in content, so each reference
   would still carry its own name and rating.
+- **Measuring against other diagram formats.** §8 measures a source against a
+  screenshot, and against one vector export. The fuller claim is a balance of three
+  things, structure, legibility to an agent, and token cost, and it holds only against
+  the formats an agent is otherwise handed as text. The direction, to run once the
+  vocabulary is mostly built: a small fixed set (the two flow targets and a few corpus
+  screens), each also written in formats that can beat Cyanotype on some axis: Mermaid
+  for flows, PlantUML Salt for screens, Excalidraw JSON and draw.io XML for editable
+  canvases, and Figma SVG exports with text kept as text. Every version carries the same
+  screens, edges and notes, and records what it leaves out. Legibility is measured, not
+  assumed: an agent given each version answers fixed questions with known answers
+  ("where does Reply with voice lead?"), so each format gets an accuracy beside its
+  token cost. The images take the same questions, which tests how often they are
+  misread instead of asserting it.
 
 ## 8. The machine-workflow objective, and its budget
 
@@ -1062,13 +1075,12 @@ longer read.
 
 **Against a vector export.** The image is not the only thing a source competes with:
 the formats an agent can otherwise be handed as text are drawing exports and other
-diagram languages. HealthMes "Notification", redrawn in Figma and exported as SVG
-(`docs/references/HealthMes-by-marian-mota.svg`, cut to the Notification section),
-costs about 187,400 tokens against the `.ui` file's 774. Figma outlined the text, so
-about 183,000 of that is letter shapes; the frames, buttons, circles and arrows alone
-cost 4,339, still over five times the whole `.ui` file. The SVG is measured the same
-way as the source, fed through standard input in parts because it is too large for one
-command line.
+diagram languages. HealthMes "Notification", redrawn in Figma and exported as SVG with
+text kept as text (`docs/references/HealthMes-by-marian-mota.svg`), cut to the
+Notification section, costs 8,298 tokens against the `.ui` file's 774, about 11 times.
+The 32 text elements cost 2,487 of that, about 78 each, because each carries its font,
+size, spacing and position; the frames, buttons, circles and arrows cost 5,811. The SVG
+is measured the same way as the source, fed through standard input.
 
 **What earns the margin.** Not terse syntax - abbreviating keywords or adding
 punctuation-dense forms trades away the readability that lets an agent write the
