@@ -77,7 +77,8 @@ a throwaway directory.
 
 ### 3.2 The routing spike (first) - done
 
-Built in `spike/flow-routing/`; results in its `FINDINGS.md`, which owns them.
+Built in `spike/flow-routing/`; results in its `FINDINGS.md`, which owns them. Both
+were retired in §7.2 and are kept in git history.
 Both questions below were answered yes, with one qualification that changed the
 design: an edge originates at a *container*, not at a leaf, because a leaf's
 position cannot be computed without measuring text. ADR-007 later moved the
@@ -498,7 +499,7 @@ whether a flow keeps to it is not yet known.
 `component-scope.md` §4 or, where it changes the pipeline, in `architecture.md`, and
 the two flows' token costs are recorded in §8.
 
-### 7.2 The flow page measures itself (second)
+### 7.2 The flow page measures itself (second) - done
 
 ADR-007 at its smallest: the first two screens of `HealthMes` "Notification" that
 carry an edge from a control, screen 4 and screen 5, and the one edge from "Reply

@@ -807,7 +807,7 @@ choice and the alternatives.
 control where the corpus draws its dot, whether the control sits in a stack or along
 a row. Its position is measured by the browser when the flow page loads (ADR-007);
 the routing spike computed positions instead, and could not place a control along a
-row (`spike/flow-routing/FINDINGS.md`).
+row.
 
 A label found only in `x:` copies is not addressable, because the copies are N
 elements with one source. The corpus's addressed list rows (`mobile-app-ux-journey`'s

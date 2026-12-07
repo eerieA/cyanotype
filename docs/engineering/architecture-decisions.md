@@ -253,7 +253,8 @@ elements with one source, and no single one of them is named.
 
 **Context:** ADR-004 has Layer 2 consume each screen's geometry: its size and its
 anchors' rects. The routing spike computed that geometry in Node, by arithmetic
-that mirrors the stylesheet (`spike/flow-routing/FINDINGS.md`). It was exact for
+that mirrors the stylesheet (`spike/flow-routing/FINDINGS.md`, in git history since
+the spike was retired). It was exact for
 seven types in vertical stacks and failed in two ways it could not fix: a control's
 position along a row needs per-glyph text widths, and a text block's height needs
 its wrapped line count, which needs the font. Layer 1 has since grown to 45 types
@@ -293,5 +294,10 @@ can assert on it.
 - (−) A geometry failure happens in the viewer's browser, not at compile time. Names
   are resolved before that, so what is left to fail at load is the drawing itself.
 - (−) The script must find the addressed element in a screen's markup, and ADR-004
-  forbids that markup changing because a flow addresses it. How it finds it is
-  settled by building it (`build-plan.md` §7).
+  forbids that markup changing because a flow addresses it. It finds it by its text:
+  the one element in the screen's body whose whole text is the quoted label, the
+  deepest where a wrapper's text is the same. A screen can also draw text that no
+  label wrote (a placeholder, the status bar's time), which the compiler does not
+  see; if that makes a second match, the edge is not drawn, and the anchor table
+  says why. (Amended: this was left to be settled by building it, which
+  `build-plan.md` §7.2 did.)

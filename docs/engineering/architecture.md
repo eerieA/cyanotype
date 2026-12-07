@@ -253,6 +253,11 @@ src/
     style.js           # NEW: shared style helpers (containerStyle, SIZE_TO_FONT, esc) and the stylesheet geometry other code reads
     theme.css.js       # NEW: the wireframe stylesheet (moved out of renderer)
   docs-gen.js          # NEW: registry -> docs/dsl-reference.md
+  flow/                # Layer 2: a file holding a flow -> one flow page
+    vocabulary.js      # its node types, in the registry's shape
+    validate.js        # checks screens and flows, then resolves every name a flow uses
+    page.js            # the screens on the grid, the edge list, the empty anchor table
+    draw.js            # the page's script: measures the anchors, draws the edges
 docs/
   engineering/
     architecture.md      # this file
@@ -263,9 +268,11 @@ docs/
 examples/*.ui
 ```
 
-Layer 2 is absent from this layout on purpose. Its flow graph, grid placement, and
-arrow routing are a distinct back half that consumes rendered screens as opaque
-boxes, and its module boundaries should be drawn when Layer 1 is done.
+Layer 2 reaches Layer 1 through three public names and nothing else: `validate()`,
+which checks a flow's nodes against Layer 2's vocabulary as it checks a screen
+against the registry; `renderScreen()`, a screen's markup as it renders alone; and
+the stops' stylesheets. A flow page holds each screen's markup unchanged, inside a
+cell that is the flow's own markup.
 
 Each new file above exists because a stage needs it; `style.js`/`theme.css.js`
 just relocate code that already lives (tangled) inside `renderer.js`.

@@ -1,0 +1,33 @@
+# The smallest flow: two screens of HealthMes "Notification" (screens 4 and 5 of
+# examples/acceptance/healthmes-notification.ui) and the one edge that leaves a
+# control in them.
+
+screen "Long Look Reply" frame:watch {
+    column gap:6 {
+        button "Reply with voice"
+        button "Reply with template"
+        button "Dismiss" variant:primary
+    }
+}
+
+screen "Voice Message" frame:watch {
+    column align:center gap:6 {
+        text "Message text"
+        chart kind:spark
+        row gap:4 {
+            button "Cancel"
+            button "Done" variant:primary
+        }
+    }
+}
+
+flow "Notification" {
+    stage {
+        step "Long Look Reply" {
+            to "Voice Message" from:"Reply with voice"
+        }
+    }
+    stage {
+        step "Voice Message"
+    }
+}

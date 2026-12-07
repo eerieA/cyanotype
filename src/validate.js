@@ -1,4 +1,6 @@
-// Validator: AST + registry -> diagnostics.
+// Validator: AST + vocabulary -> diagnostics. The vocabulary is the component
+// registry unless a caller passes another: Layer 2 checks a flow's nodes here
+// against its own table (flow/vocabulary.js).
 //
 // Catches, with a source line, what the renderer would otherwise throw on with
 // no line (an unknown type) or pass through silently (an unknown prop, a bad
@@ -14,7 +16,7 @@ const { registry } = require("./components/registry");
 // What a state flag an entry opts into (`flags`) is checked as.
 const STATE_FLAG = { type: "flag" };
 
-function validate(ast) {
+function validate(ast, vocabulary = registry) {
   const diagnostics = [];
   const report = (node, message) => diagnostics.push({ line: node.line, message });
 
@@ -22,7 +24,7 @@ function validate(ast) {
     if (node.type === "__root__")
       return node.children.forEach((c) => visit(c, null, false));
 
-    const entry = registry[node.type];
+    const entry = vocabulary[node.type];
     if (!entry) {
       report(node, `unknown type '${node.type}'`);
       return; // without an entry there is nothing to check its props or children against
@@ -32,7 +34,7 @@ function validate(ast) {
     const repeated = inRepeat || node.repeat > 1;
 
     checkLabel(node, entry, report);
-    checkProps(node, entry, parentEntry, report);
+    checkProps(node, entry, parentEntry, vocabulary, report);
     checkChildren(node, entry, report);
     checkRepeat(node, entry, repeated, report);
     node.children.forEach((c) => visit(c, entry, repeated));
@@ -49,14 +51,14 @@ function checkLabel(node, entry, report) {
     report(node, `'${node.type}' needs a label`);
 }
 
-function checkProps(node, entry, parentEntry, report) {
+function checkProps(node, entry, parentEntry, vocabulary, report) {
   for (const [key, value] of Object.entries(node.props)) {
     const schema =
       entry.props[key] ??
       (entry.flags?.includes(key) ? STATE_FLAG : undefined) ??
       parentEntry?.childProps?.[key];
     if (!schema) {
-      report(node, missingPropMessage(node, key));
+      report(node, missingPropMessage(node, key, vocabulary));
       continue;
     }
     const problem = valueProblem(schema, value);
@@ -66,8 +68,8 @@ function checkProps(node, entry, parentEntry, report) {
 
 // A prop some parent grants is misplaced rather than unknown, and saying which
 // parent grants it is the useful half of the message.
-function missingPropMessage(node, key) {
-  const grantors = Object.keys(registry).filter((t) => registry[t].childProps?.[key]);
+function missingPropMessage(node, key, vocabulary) {
+  const grantors = Object.keys(vocabulary).filter((t) => vocabulary[t].childProps?.[key]);
   if (grantors.length === 0) return `'${node.type}' has no prop '${key}'`;
   const parents = grantors.map((t) => `'${t}'`).join(" or ");
   return `'${key}' is valid only on a direct child of ${parents}`;
@@ -75,8 +77,9 @@ function missingPropMessage(node, key) {
 
 function checkRepeat(node, entry, repeated, report) {
   // x: stands for "and more of these" within a screen; N identical copies of a
-  // whole screen say nothing that one copy does not.
-  if (entry.role === "screen" && node.repeat > 1)
+  // whole screen say nothing that one copy does not, and a flow's nodes are
+  // named, so a copy would repeat a name.
+  if ((entry.role === "screen" || entry.role === "flow") && node.repeat > 1)
     report(node, `'${node.type}' cannot take x:`);
   // Outside a repeated subtree there is only one copy, so nothing can vary.
   if (node.props.varies === true && !repeated)

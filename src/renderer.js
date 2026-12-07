@@ -313,7 +313,7 @@ const WIRE = LOFI + `
 // mid is lofi redrawn after its anchor, modern-wireframe-design: a slate accent
 // and series, white borderless cards on a pale canvas, rounder corners, more
 // room, and a wider type scale (component-scope.md §7). Unlike wire it changes
-// sizes; Layer 2 measures its screens at wire, so nothing measures them here.
+// sizes, which a flow page measures as the browser lays them out (ADR-007).
 const MID = LOFI + `
   :root { --series-1: #dfe3ea; --series-2: #74829b; --series-3: #b7c0cf; --series-4: #3f4a5c;
           --accent: #74829b; --padded: 20px; }
@@ -393,4 +393,8 @@ function render(ast, fidelity = "lofi") {
 </html>`;
 }
 
-module.exports = { render, STOPS };
+// One screen's markup, as render() draws it into a page of its own. Layer 2
+// places this, unchanged, in a flow page (flow/page.js).
+const renderScreen = (screen) => renderNode(screen);
+
+module.exports = { render, renderScreen, STOPS };

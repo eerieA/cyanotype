@@ -1,22 +1,11 @@
-// Shared style helpers for the per-type emitters, and the one home for every
-// stylesheet value that code outside the stylesheet depends on.
-//
-// Two kinds of number live here. CSS values are interpolated into the renderer's
-// stylesheets from these constants, so the stylesheet and anything computing
-// geometry from it cannot disagree. Line heights are not CSS values: the
-// stylesheet never sets `line-height`, so each entry in LINE_H is what the
-// browser's `normal` produces for system-ui at that font size. They were
-// measured in Edge on Windows (Segoe UI); a platform whose system-ui font has
-// other metrics produces other heights.
+// Shared style helpers for the per-type emitters, and the stylesheet values
+// they share with the renderer's stylesheets, which interpolate them.
 
 // --- Type --------------------------------------------------------------------
 
 const SIZE_TO_FONT = { sm: 12, md: 14, lg: 18, xl: 24 }; // px, by `size:` class
 const TITLE_FONT = 13;   // .screen-title
 const CONTROL_FONT = 14; // .btn, .input
-
-// Measured line height (px) by font size (px). Covers every font size above.
-const LINE_H = { 12: 16, 13: 17, 14: 19, 18: 24, 24: 32 };
 
 // --- Colour ------------------------------------------------------------------
 
@@ -49,10 +38,6 @@ const BOX_BORDER = 1;
 const CONTROL_PAD_Y = 8;  // .btn and .input share it, which is what makes them one height
 const CONTROL_BORDER = 1;
 const PADDED = 16;        // the `padded` flag on a container, as --padded at lofi and wire
-
-// Heights the browser arrives at from the values above.
-const TITLE_H = TITLE_PAD_Y * 2 + LINE_H[TITLE_FONT] + TITLE_RULE;
-const CONTROL_H = CONTROL_PAD_Y * 2 + CONTROL_BORDER * 2 + LINE_H[CONTROL_FONT];
 
 // --- Helpers -----------------------------------------------------------------
 
@@ -129,9 +114,8 @@ function esc(s) {
 }
 
 module.exports = {
-  SIZE_TO_FONT, TITLE_FONT, CONTROL_FONT, LINE_H, SERIES_SHADES,
+  SIZE_TO_FONT, TITLE_FONT, CONTROL_FONT, SERIES_SHADES,
   FRAMES, SCREEN_W, SCREEN_BORDER, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
   CONTROL_PAD_Y, CONTROL_BORDER, PADDED,
-  TITLE_H, CONTROL_H,
   containerStyle, gridStyle, icon, vary, fillPercent, seriesShade, esc,
 };

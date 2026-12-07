@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // CLI: read a .ui file, parse + render, write the HTML (or print to stdout).
+// A file holding a flow compiles to a flow page (flow/page.js), and any other
+// file to its screens.
 //
 //   node src/cli.js [--fidelity wire|lofi|mid] <input.ui> [output.html]
 //
@@ -10,6 +12,8 @@ const fs = require("fs");
 const { parse } = require("./parser");
 const { validate } = require("./validate");
 const { render, STOPS } = require("./renderer");
+const { isFlowFile, validateFlowFile } = require("./flow/validate");
+const { renderFlowPage } = require("./flow/page");
 
 const USAGE = "usage: node src/cli.js [--fidelity wire|lofi|mid] <input.ui> [output.html]";
 
@@ -40,12 +44,13 @@ function main() {
 
   const source = fs.readFileSync(inPath, "utf8");
   const ast = parse(source);
-  const diagnostics = validate(ast);
+  const flow = isFlowFile(ast);
+  const diagnostics = flow ? validateFlowFile(ast) : validate(ast);
   if (diagnostics.length > 0) {
     for (const d of diagnostics) console.error(`${inPath}: Line ${d.line}: ${d.message}`);
     process.exit(1);
   }
-  const html = render(ast, fidelity);
+  const html = flow ? renderFlowPage(ast, fidelity) : render(ast, fidelity);
 
   if (outPath) {
     fs.writeFileSync(outPath, html);
