@@ -22,23 +22,36 @@ const vocabulary = {
     props: {},
   },
 
-  // A screen in the flow, named by the screen's label.
+  // A screen in the flow, named by the screen's label. `id:` is drawn as its
+  // badge, and `caption:` in place of its name where the two differ.
   step: {
     role: "flow",
     label: "required",
-    children: ["to"],
+    children: ["to", "note"],
+    props: {
+      id: { type: "string" },
+      caption: { type: "string" },
+    },
+  },
+
+  // One line of prose under its node, in source order.
+  note: {
+    role: "flow",
+    label: "required",
+    children: false,
     props: {},
   },
 
   // An edge out of its parent, to the node its label names. `from:` quotes
   // the label of the control it leaves (ADR-006); without it, the edge leaves
-  // the whole node.
+  // the whole node. `label:` is drawn on the edge.
   to: {
     role: "flow",
     label: "required",
     children: false,
     props: {
       from: { type: "string" },
+      label: { type: "string" },
     },
   },
 };

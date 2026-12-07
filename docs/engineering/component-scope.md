@@ -865,7 +865,10 @@ not offset: `HealthMes` draws its last two screens straddling the row, and here 
 take rows 1 and 2.
 
 **A step carries its id and its notes as written.** `id:` is drawn as the badge
-(`1A`, `5`); each bullet is one `note` child, in order.
+(`1A`, `5`); each bullet is one `note` child, in order. Both targets draw them under
+the screen, after the badge and the caption, so the flow draws them there. The name
+a screen draws over itself when rendered alone is not drawn in a flow, since the
+caption takes its place.
 
 **Two marks are not constructs.** `HealthMes`'s swipe gesture, on its edge from screen
 3 to 4, is content, a trigger the reader needs: it is the edge's label, drawn as text

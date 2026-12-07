@@ -44,19 +44,35 @@ function drawFlows() {
     return el;
   }
 
+  // How far an edge stays off a screen's side, which clears a device's bezel
+  // (drawn outside the screen's box) and leaves the arrowhead room.
+  const CLEAR = 14;
+
   // Out of the source's right side, across the gap between the two screens,
-  // and into the target's left side at its middle.
-  function drawEdge(svg, from, sourceScreen, target) {
-    const start = { x: from.x + from.w, y: from.y + from.h / 2 };
-    const end = { x: target.x, y: target.y + target.h / 2 };
+  // and into the target's left side: level, where the start lies beside the
+  // target, and otherwise at the target's middle. An edge from a control
+  // starts on the control, at a dot; one from the whole screen starts clear of
+  // it. Its label sits over the segment that enters the target, centred on the
+  // gap between the screens.
+  function drawEdge(flow, svg, edge, from, sourceScreen, target) {
+    const fromControl = from !== sourceScreen;
+    const start = { x: from.x + from.w + (fromControl ? 0 : CLEAR), y: from.y + from.h / 2 };
+    const beside = start.y > target.y && start.y < target.y + target.h;
+    const end = { x: target.x - CLEAR, y: beside ? start.y : target.y + target.h / 2 };
     const midX = (sourceScreen.x + sourceScreen.w + target.x) / 2;
-    svg.append(
-      svgEl("path", {
-        class: "flow-edge", d: `M${start.x} ${start.y}H${midX}V${end.y}H${end.x}`,
-        "marker-end": "url(#flow-arrow)",
-      }),
-      svgEl("circle", { class: "flow-dot", cx: start.x, cy: start.y, r: 3 }),
-    );
+    svg.append(svgEl("path", {
+      class: "flow-edge", d: `M${start.x} ${start.y}H${midX}V${end.y}H${end.x}`,
+      "marker-end": "url(#flow-arrow)",
+    }));
+    if (fromControl) svg.append(svgEl("circle", { class: "flow-dot", cx: start.x, cy: start.y, r: 3 }));
+    if (edge.label !== undefined) {
+      const label = document.createElement("div");
+      label.className = "flow-edge-label";
+      label.textContent = edge.label;
+      label.style.left = `${midX}px`;
+      label.style.top = `${end.y}px`;
+      flow.append(label);
+    }
   }
 
   for (const flow of document.querySelectorAll(".flow")) {
@@ -81,7 +97,7 @@ function drawFlows() {
         from = boxIn(origin, hits[0]);
         anchors.push({ node: edge.node, from: edge.from, ...from });
       }
-      drawEdge(svg, from, sourceScreen, boxIn(origin, screenOf(edge.to)));
+      drawEdge(flow, svg, edge, from, sourceScreen, boxIn(origin, screenOf(edge.to)));
     }
     flow.querySelector(".flow-anchors").textContent = JSON.stringify(anchors);
   }

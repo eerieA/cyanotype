@@ -1,5 +1,4 @@
 # Acceptance flow - HealthMes "Notification" (docs/references/HealthMes-by-marian-mota.jpg).
-# The compiler does not yet accept this file: Layer 2 is unbuilt (build-plan.md §7).
 
 screen "Home Screen" frame:watch {
     grid cols:4 gap:4 pad:12 {
