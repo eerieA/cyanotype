@@ -554,3 +554,136 @@ with what was found.
   edited. If it has to change, the change goes into `component-scope.md` first and
   the file follows.
 - Its render is checked against the reference image at `lofi`, and renders at `wire`.
+
+## 8. Step 6 - the reference an author reads
+
+Everything the plan specified is now built except one module of `architecture.md` §4:
+`docs-gen.js`, which turns the vocabulary into `docs/dsl-reference.md`. Until it exists,
+an author learns the language from the README, which lists the eight types the registry
+slice started from, and from `component-scope.md`, which traces each type to the corpus
+rather than saying how to write it. The reference comes before the two steps after it
+because both assume it: Step 7 adds to the vocabulary, and Step 8 measures a reader
+against it.
+
+`theme.css.js` is not part of this step. Moving the stylesheet out of `renderer.js`
+changes no output, and nobody reading the reference needs it.
+
+### 8.1 One entry's documentation, end to end (first)
+
+**The one unknown, settled first:** what an author needs that the registry does not
+hold. Each entry already says its role, its label, its children and its props, which
+docs-gen can print as they are. Two things it cannot print:
+
+- **What a type is for.** `architecture.md` §3 gives the entry a `doc` field for this,
+  and no entry has one yet.
+- **A prop's default.** `src/components/registry.js` keeps defaults in `render`, "the
+  only place that reads them". The reference can only state a default if the schema
+  holds it, or if the `doc` prose repeats what `render` does, which drifts.
+
+Built here: `doc` on a handful of entries chosen to cover the shapes the reference has
+to print (a container with stacking props, a control with a state flag, a composite
+with child props, a flow node), docs-gen writing their part of the page, and the
+decision on defaults. Whether an entry also carries a short example source is decided
+by reading that page as an author would.
+
+### 8.2 Every entry (second)
+
+`doc` on every entry in the registry and in `src/flow/vocabulary.js`, and the whole
+reference generated. An entry's `doc` says what the type is for and when to choose it
+over its neighbour (`appbar` and `navbar`, `badge` and `chip`); the corpus evidence
+stays in `component-scope.md`, which the reference does not repeat.
+
+### 8.3 The README points at the reference (third)
+
+The README keeps what the project is and how to run it, and stops listing the
+vocabulary. Its quick start covers a screen, a flow and `--fidelity`, and its pipeline
+and layout sections describe the modules as built. `architecture.md`'s marks that call
+built parts unbuilt (the registry entry "not yet implemented") go at the same time.
+
+**Done when:**
+
+- Every entry in the registry and in the flow vocabulary has a `doc`, and an entry
+  without one is an error when docs-gen runs.
+- `docs/dsl-reference.md` is generated, says so in its header, and covers every type:
+  its role, label, children, props with their values and defaults, flags and child
+  props.
+- `node src/docs-gen.js --check` exits non-zero when the committed reference differs
+  from what it would generate, so the check runs from the repository alone, and
+  `smoke` runs it.
+- The README lists no vocabulary, and every command in it runs as written.
+
+## 9. Step 7 - what the targets left
+
+Three things the flow targets showed and Step 5 did not build. They come before Step 8
+because two of them can change a target's source or its diagnostics, which Step 8
+measures.
+
+### 9.1 Pills (first)
+
+7.4 names `mobile-app-ux-journey`'s decisions as "diamonds and pills", and every
+decision is drawn as a diamond. Which of the reference's nodes are pills, and whether
+a pill is a different thing from a diamond or the same decision drawn another way, is
+decided against `component-scope.md` §2, as content or as appearance, the question 7.1
+asked of the edge colours. If it is content, the decision is recorded in
+`component-scope.md` §4 first and the acceptance file follows.
+
+### 9.2 A warning on equal drawn text (second)
+
+`component-scope.md` §7's direction on graph discipline: two nodes that draw the same
+text get a warning asking whether they are one node. This is the validator's first
+warning, so it decides what a warning is: a diagnostic that does not stop the compile,
+printed with its line as an error is. The acceptance file has two deliberate cases,
+the two "SEARCH TRAIN LINES" that lead to different places, so this also decides
+whether an author can say that equal text is intended, or whether the file compiles
+with the warning standing and the 7.3/7.4 criterion becomes "no errors".
+
+### 9.3 A thumbnail's scale per device (third)
+
+At `wire` every screen is drawn at 0.4 of its size, which leaves `HealthMes`'s watch
+screens small beside a phone's. The scale is decided per `frame:` preset, checked on
+both targets' `wire` renders.
+
+**Done when:**
+
+- `mobile-app-ux-journey`'s pills are drawn as the reference draws them, or the
+  decision that they are diamonds is recorded in `component-scope.md` §4 and 7.4's text
+  follows it.
+- Two nodes drawing the same text produce a warning with a line number, and both
+  targets compile as 9.2 decided.
+- Both targets' `wire` renders show every screen at a legible thumbnail size.
+- `component-scope.md` §7's graph-discipline question is closed or restated with what
+  was built.
+
+## 10. Step 8 - measure against other formats
+
+`component-scope.md` §7's last open question, and the test of the claim the project
+rests on (§8 of that file): that the source is cheaper than a screenshot and at least
+as legible to an agent as the formats an agent is otherwise given. §8 has measured
+cost; this measures legibility beside it.
+
+### 10.1 The questions, before any format (first)
+
+The set is fixed first: both flow targets and a few corpus screens, chosen to cover a
+dense screen (`pet-sitting/03`, the one over budget) and a sparse one. For each, a
+fixed list of questions with known answers ("where does Reply with voice lead?",
+"which screens have a search field?"), written before any other format is, so no
+question is fitted to one. How an answer is scored is decided here, on one flow in
+Cyanotype and Mermaid only.
+
+### 10.2 Every format (second)
+
+Each item is written in the formats that can beat Cyanotype on some axis: Mermaid for
+flows, PlantUML Salt for screens, Excalidraw JSON and draw.io XML for editable
+canvases, and Figma SVG exports with text kept as text. Every version carries the same
+screens, edges and notes, and records what it leaves out. They live outside
+`examples/`, so `smoke` does not compile them. The images take the same questions;
+the reference images stay out of the repository, as `docs/references/source-links.md`
+requires, and only their scores are recorded.
+
+**Done when:**
+
+- Every version of every item has a token cost, measured as `component-scope.md` §8
+  measures a source, and an accuracy over the question list, each question asked five
+  times.
+- The results are recorded in `component-scope.md` §8, and §7's question is closed or
+  restated with what they show.
