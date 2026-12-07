@@ -162,7 +162,11 @@ const LOFI = `
                         position: relative; }
   .frame-phone, .frame-watch, .frame-tablet { border: none; box-shadow: 0 0 0 8px #333; }
   .frame-phone { border-radius: 32px; }
-  .frame-watch { border-radius: 40px; }
+  .frame-watch { border-radius: 20px; }
+  /* A watch has no bars, and its display is rounded, so its canvas is the one
+     that pads its content: what is written flush against it clears the
+     corners, as the corpus's watch screens draw it. */
+  .frame-watch > .screen-body { padding: 8px; }
   .frame-tablet { border-radius: 20px; box-shadow: 0 0 0 12px #333; }
   .frame-desktop { border-top: 24px solid #ddd; border-radius: 6px; }
   .statusbar { display: flex; justify-content: space-between; align-items: center;

@@ -532,7 +532,7 @@ measures and draws. Four things are decided by building them:
 - `examples/login.ui`'s markup stays byte-identical to `examples/login.body.html`, and
   each screen's markup is the same in the flow as rendered alone.
 
-### 7.3 `HealthMes` "Notification" (third)
+### 7.3 `HealthMes` "Notification" (third) - done
 
 The rest of the first target: its six screens in one row with the last two stacked,
 step ids and captions, edges from whole screens, and the second edge from a control
