@@ -419,7 +419,7 @@ Before `mid`, because Layer 2 needs it, and because it is the hardest test of
 keeping `render` unaware of the stop: "labels become bars" may need markup that CSS
 cannot reach. If it does, the entry that needs it is given the stop as a named
 exception (`architecture.md` §3), and the case is recorded there. Its anchor is
-`low-fidelity-wireframe-flow`. Building it decides what `size:` means at `wire`.
+`sitemap-by-ed-moss`'s node screens. Building it decides what `size:` means at `wire`.
 
 ### 6.4 `mid` (fourth)
 

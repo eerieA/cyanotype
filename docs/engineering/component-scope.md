@@ -820,16 +820,19 @@ us for free.
 The corpus spans a wide fidelity range,-and this is the scope risk that worries me
 more than the two-genre question. `Restaurant-ui-ux` contains the same screens at two
 fidelities; `modern-wireframe-design` implies real type and spacing;
-`low-fidelity-w-reframe-flow` is grey boxes.
+`sitemap-by-ed-moss` draws its node screens as grey boxes with labels as bars.
 
 The resolution: **the same source renders at any fidelity.** Fidelity selects a
 stylesheet at the render stage. It never appears in the AST and never adds vocabulary.
 
 | Stop | Corpus anchor | Rendering |
 |---|---|---|
-| `wire` | `low-fidelity-wireframe-flow` | grey boxes, no real text - labels become bars |
+| `wire` | `sitemap-by-ed-moss`'s node screens | grey boxes, no real text - labels become bars |
 | `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu`; `ecommerce/*`, `pet-sitting/*` for images | real text, grey fills, image boxes as plain grey fills naming their content, a single unbranded accent; a red suit's red is content, not accent |
 | `mid` | `modern-wireframe-design` | type scale, spacing scale, restrained palette, schematic charts |
+
+`low-fidelity-wireframe-flow` is not a `wire` anchor despite its name: it draws real
+text and numbers on slate fills, which no row above describes.
 
 There is no `hi` stop. High-fidelity visual design - real photography, brand color,
 custom type - is a design-tool job. The `mid` ceiling is the meaning of "moderately
@@ -925,9 +928,12 @@ first, then `mobile-app-ux-journey`.
   revisits its rendering rules. `blogger-finance-dashboard` does not count, being
   branded, above §5's ceiling.
 - **What `size:` means at each fidelity stop.** §3.8 adopts the scale but leaves the
-  renderer's interpretation of it open, and the stops may legitimately disagree - `wire`
-  has no type scale to vary. At `lofi` it is the scale already drawn: `sm`/`md`/`lg`/`xl`
-  at 12/14/18/24px. `wire` and `mid` are resolved as each is built.
+  renderer's interpretation of it open, and the stops may legitimately disagree. At
+  `lofi` it is the scale already drawn: `sm`/`md`/`lg`/`xl` at 12/14/18/24px. At `wire`
+  it is the same scale drawn as bars: a bar is as long as its label and as thick as the
+  label's size, and keeps its line, so every box at `wire` is the size it is at `lofi`
+  and a screen measured for Layer 2 (ADR-004) measures the same at both. `mid` is
+  resolved as it is built.
 - **Naming and reusing a subtree.** The next lever after `x:` if a screen ever blows the
   §8 budget: define a subtree once, reference it by name. Deferred because it adds a
   binding construct to a language that currently has none, which is a real cost against

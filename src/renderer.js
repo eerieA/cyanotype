@@ -288,9 +288,30 @@ const LOFI = `
   .chart-spark-line { width: 100%; height: 40px; overflow: visible; }
 `;
 
+// wire is lofi repainted: it overrides colour and text decoration and nothing
+// else, so every box keeps lofi's size, and a screen measured for Layer 2 is
+// the same size at both stops. A label becomes a bar by turning its text
+// transparent and striking it through with a stroke thicker than the letters:
+// the bar is as wide as the label and sits on its line, and a decoration
+// reaches text written straight into a box, which a background could not.
+// !important, because lofi's own colours and underlines are more specific.
+// A glyph (a suit, a star) is a symbol rather than a label, so it is drawn as
+// at lofi, as the anchor keeps its icons. A decoration passes down to every
+// descendant and would strike the glyph too, so no element holding a glyph is
+// struck: each entry wraps the label beside its glyph in a span of its own,
+// which is struck instead. The bar is a shade darker than lofi's grey fills, so
+// a label on a playing card or an image box still shows.
+const WIRE = LOFI + `
+  :root { --bar: #c4c4c4; }
+  :not(.icon-glyph, .stars, .stars *) { color: transparent !important; }
+  :not(.icon-glyph, .stars, .stars *, :has(.icon-glyph, .stars)) {
+    text-decoration: line-through var(--bar) 0.65em !important;
+    text-decoration-skip-ink: none !important; }
+`;
+
 // The stylesheet of each fidelity stop (component-scope.md §5). A stop is only
 // a stylesheet: the markup is the same at every stop, so render() never sees it.
-const STOPS = { lofi: LOFI };
+const STOPS = { lofi: LOFI, wire: WIRE };
 
 function render(ast, fidelity = "lofi") {
   const sheet = STOPS[fidelity];
