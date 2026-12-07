@@ -77,7 +77,7 @@ function wrapForParent(html, node, parentEntry) {
 
 const STYLESHEET = `
   * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-  :root { ${style.SERIES_SHADES.map((c, i) => `--series-${i + 1}: ${c};`).join(" ")} }
+  :root { ${style.SERIES_SHADES.map((c, i) => `--series-${i + 1}: ${c};`).join(" ")} --accent: #3355dd; }
   body { margin: 0; padding: 32px; background: #f0f0f0; }
   ${Object.entries(style.SIZE_TO_FONT).map(([k, px]) => `.size-${k} { font-size: ${px}px; }`).join(" ")}
   .screen { width: ${SCREEN_W}px; margin: 0 auto; background: #fff;
@@ -106,7 +106,7 @@ const STYLESHEET = `
      no longer holding the button open - it only steals room from the label and
      makes the ellipsis engage early ("HO…" on a 70px tab). */
   .stack-fill > .btn { padding-left: 6px; padding-right: 6px; text-align: center; }
-  .btn-primary { background: #3355dd; border-color: #3355dd; color: #fff; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .input { padding: ${CONTROL_PAD_Y}px 10px; border: ${CONTROL_BORDER}px solid #bbb; border-radius: 4px;
            color: #999; background: #fff; font-size: ${CONTROL_FONT}px; }
   .image { display: flex; align-items: center; justify-content: center;
@@ -116,6 +116,7 @@ const STYLESHEET = `
   .icon { display: inline-block; flex: none; width: 16px; height: 16px;
           border: 1.5px solid #888; border-radius: 4px; }
   .icon-glyph { width: auto; height: auto; border: none; font-size: 20px; line-height: 1; color: #222; }
+  /* Suit red is content, not an accent (component-scope.md §5). */
   .icon-glyph[title="heart"], .icon-glyph[title="diamond"] { color: #c62828; }
   .placeholder { display: flex; align-items: center; justify-content: center;
                  min-height: 48px; min-width: 64px; padding: 8px; border: 1px dashed #aaa;
@@ -125,7 +126,7 @@ const STYLESHEET = `
   .badge { width: fit-content; padding: 2px 8px; border-radius: 999px; background: #e4e4e4;
            color: #444; font-size: 12px; white-space: nowrap; }
   .avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #ccc; }
-  .link { width: fit-content; color: #3355dd; text-decoration: underline;
+  .link { width: fit-content; color: var(--accent); text-decoration: underline;
           font-size: ${CONTROL_FONT}px; white-space: nowrap; }
   .tab { display: inline-flex; align-items: center; gap: 6px; min-width: 0;
          font-size: ${CONTROL_FONT}px; color: #666; white-space: nowrap; }
@@ -209,7 +210,7 @@ const STYLESHEET = `
                  width: 100px; height: 140px; padding: 10px 12px; background: #ddd;
                  border: 1px solid #bbb; border-radius: 4px; }
   .playingcard-rank { font-size: ${style.SIZE_TO_FONT.xl}px; color: #222; }
-  .playingcard-selected { border: 3px solid #2196f3; }
+  .playingcard-selected { border: 3px solid var(--accent); }
   .rating { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; }
   .rating-compact { flex-direction: column; align-items: center; gap: 2px; }
   .rating-caption { color: #888; }
@@ -223,7 +224,7 @@ const STYLESHEET = `
      it: the columns holding it take the height the bars above leave. */
   .frame .screen-body > .columns:has(> * > .sidebar) { flex: 1; }
   .sidebar > .tab { gap: 10px; padding: 10px 12px; border-radius: 6px; }
-  .sidebar > .tab-active { background: #7a8599; color: #fff; text-decoration: none; }
+  .sidebar > .tab-active { background: var(--series-2); color: #fff; text-decoration: none; }
   .sidebar > .tab-active .icon { border-color: currentColor; }
   .divider { width: 100%; margin: 8px 0; border: none; border-top: 1px solid #ddd; }
   .select { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 10px;
@@ -275,7 +276,7 @@ const STYLESHEET = `
                     overflow: visible; }
   .chart polyline { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
   .chart-callout { position: absolute; left: 50%; transform: translateX(-50%); padding: 4px 10px;
-                   border-radius: 6px; background: #7a8599; color: #fff; font-size: 12px;
+                   border-radius: 6px; background: var(--series-2); color: #fff; font-size: 12px;
                    white-space: nowrap; }
   .chart-axis { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
                 text-align: center; font-size: 12px; color: #888; }

@@ -828,7 +828,7 @@ stylesheet at the render stage. It never appears in the AST and never adds vocab
 | Stop | Corpus anchor | Rendering |
 |---|---|---|
 | `wire` | `low-fidelity-wireframe-flow` | grey boxes, no real text - labels become bars |
-| `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu`; `ecommerce/*`, `pet-sitting/*` for images | real text, grey fills, image boxes as plain grey fills naming their content, single neutral accent |
+| `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu`; `ecommerce/*`, `pet-sitting/*` for images | real text, grey fills, image boxes as plain grey fills naming their content, a single unbranded accent; a red suit's red is content, not accent |
 | `mid` | `modern-wireframe-design` | type scale, spacing scale, restrained palette, schematic charts |
 
 There is no `hi` stop. High-fidelity visual design - real photography, brand color,
