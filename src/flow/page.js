@@ -57,6 +57,22 @@ const FLOW_CSS = `
   .flow-dot, #flow-arrow path { fill: #555; }
 `;
 
+// What each stop changes in the flow's own drawing, after the screens' stop
+// (renderer.js STOPS). At wire a flow is drawn small, as its anchor draws
+// one: each screen at a fraction of its size, its labels bars, while the
+// flow's text keeps its size. zoom, not a transform, so the grid and the
+// script both see the screen's smaller box. The caption keeps a width of its
+// own, which a thumbnail is too narrow to wrap it at.
+const FLOW_STOPS = {
+  lofi: "",
+  wire: `
+  .flow-node > .frame, .flow-node > .screen { zoom: 0.4; }
+  .flow-node .flow-caption { min-width: 200px; }
+  .flow-grid { column-gap: 72px; }
+`,
+  mid: "",
+};
+
 // The arrowhead every edge ends in, defined once for the page.
 const ARROW = `<svg width="0" height="0" style="position:absolute"><defs>`
   + `<marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">`
@@ -150,7 +166,7 @@ function renderFlowPage(ast, fidelity = "lofi") {
   const title = flows[0].label ?? "Flow";
   return `<!doctype html>
 <html>
-<head><meta charset="utf-8"><title>${esc(title)}</title><style>${sheet}${FLOW_CSS}</style></head>
+<head><meta charset="utf-8"><title>${esc(title)}</title><style>${sheet}${FLOW_CSS}${FLOW_STOPS[fidelity]}</style></head>
 <body>${ARROW}${flows.map((f) => renderFlow(f, screens)).join("")}
 <script>window.addEventListener("load", ${drawFlows});</script>
 </body>

@@ -164,7 +164,10 @@ function drawFlows() {
         placed.push({ ...edge, fromControl, ...around(from, source, target) });
         continue;
       }
-      const e = { ...edge, fromControl, sourceRight: source.x + source.w, ...elbow(from, fromControl, target) };
+      // A lane clears the whole source node, whose caption can be wider than
+      // its screen (a thumbnail at wire).
+      const sourceRight = Math.max(source.x + source.w, whole.x + whole.w);
+      const e = { ...edge, fromControl, sourceRight, ...elbow(from, fromControl, target) };
       const gap = colOf(edge.to);
       if (!gaps.has(gap)) gaps.set(gap, []);
       gaps.get(gap).push(e);

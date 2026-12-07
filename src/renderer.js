@@ -294,8 +294,8 @@ const LOFI = `
 `;
 
 // wire is lofi repainted: it overrides colour and text decoration and nothing
-// else, so every box keeps lofi's size, and a screen measured for Layer 2 is
-// the same size at both stops. A label becomes a bar by turning its text
+// else, so every box keeps lofi's size. (A flow page draws its screens smaller
+// at wire, which is its own stylesheet's doing: src/flow/page.js.) A label becomes a bar by turning its text
 // transparent and striking it through with a stroke thicker than the letters:
 // the bar is as wide as the label and sits on its line, and a decoration
 // reaches text written straight into a box, which a background could not.
@@ -305,11 +305,14 @@ const LOFI = `
 // descendant and would strike the glyph too, so no element holding a glyph is
 // struck: each entry wraps the label beside its glyph in a span of its own,
 // which is struck instead. The bar is a shade darker than lofi's grey fills, so
-// a label on a playing card or an image box still shows.
+// a label on a playing card or an image box still shows. Only a screen's text
+// becomes bars, its frame's name included: a flow page draws its own text
+// around its screens (src/flow/page.js), and that stays legible, as the
+// anchor's node names do.
 const WIRE = LOFI + `
   :root { --bar: #c4c4c4; }
-  :not(.icon-glyph, .stars, .stars *) { color: transparent !important; }
-  :not(.icon-glyph, .stars, .stars *, :has(.icon-glyph, .stars)) {
+  :is(.frame, .screen, .frame *, .screen *):not(.icon-glyph, .stars, .stars *) { color: transparent !important; }
+  :is(.frame, .screen, .frame *, .screen *):not(.icon-glyph, .stars, .stars *, :has(.icon-glyph, .stars)) {
     text-decoration: line-through var(--bar) 0.65em !important;
     text-decoration-skip-ink: none !important; }
 `;

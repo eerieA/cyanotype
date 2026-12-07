@@ -891,7 +891,7 @@ stylesheet at the render stage. It never appears in the AST and never adds vocab
 
 | Stop | Corpus anchor | Rendering |
 |---|---|---|
-| `wire` | `sitemap-by-ed-moss`'s node screens | grey boxes, no real text - labels become bars; the one accent kept, as the sitemap keeps its publish pill |
+| `wire` | `sitemap-by-ed-moss`'s node screens | grey boxes, no real text - labels become bars; the one accent kept, as the sitemap keeps its publish pill. In a flow, screens are drawn as thumbnails while the flow's own text (stage headers, captions, notes, node names) stays real text at full size, as the sitemap's node names do |
 | `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu`; `ecommerce/*`, `pet-sitting/*` for images | real text, grey fills, image boxes as plain grey fills naming their content, a single unbranded accent; a red suit's red is content, not accent |
 | `mid` | `modern-wireframe-design` | type scale, spacing scale (the padding `padded` and each component stand for; a written `gap:` or `pad:` is the author's and stays), restrained palette, schematic charts |
 
@@ -909,7 +909,9 @@ props select is drawn by the render stage, and each stop draws it at its own wei
 
 The `wire`/`lofi` distinction also does real work for Layer 2: flow diagrams at
 `mobile-app-ux-journey` scale need their node screens rendered small and schematic,
-where full text would be illegible anyway.
+where full text would be illegible anyway. The bars alone buy nothing; what `wire`
+gives a flow is the smaller screen, which fits a large flow in one view while the
+flow's text stays legible.
 
 ## 6. What this costs to build
 
