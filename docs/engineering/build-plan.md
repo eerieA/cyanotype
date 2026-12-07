@@ -187,12 +187,8 @@ and silently dropped. The registry entry should say that, because a registry
 permitting what the renderer discards is the §1 gap reintroduced from the other
 side.
 
-This is the field `component-scope.md` §7's anchor-naming question will want, and
-it is deliberately not being settled here. That question is open between positional
-names, which need no label at all, and authored labels, which need one. Writing
-`'optional'` now would bet on the second and leave the renderer still dropping the
-value. When the question resolves, the entry changes by one word - and if it
-resolves toward labels, the real work is making the label render, not the field.
+Anchor naming does not change this: ADR-006 has an edge quote a control's label,
+so a container is never named and keeps `'none'`.
 
 Deliberately excluded from the slice: `doc` fields and docs-gen, fidelity stops,
 the `conflicts` field, and the shared-flag sets. Each answers a question eight
@@ -381,10 +377,10 @@ markup here.
 Step 3 drew every screen with one look. `component-scope.md` §5 asks for three stops
 rendered from the same source, `wire`, `lofi` and `mid`, and they come before Layer 2
 for two reasons. Layer 2 draws the screens inside a flow at `wire` and uses each
-screen's rendered size (ADR-004), so it builds on that stop. And Layer 2 cannot start
-in earnest anyway: how an author names the container an edge points to is an open
-design question (`component-scope.md` §7) that blocks writing any real Layer-2
-document.
+screen's rendered size (ADR-004), so it builds on that stop. And Layer 2 could not
+start in earnest anyway: how an author names the element an edge leaves was an open
+design question that blocked writing any real Layer-2 document, settled since by
+ADR-006.
 
 A stop is chosen on the command line, `--fidelity wire|lofi|mid`, defaulting to
 `lofi`. If a stop built below needs something else, this line is revised.
@@ -443,5 +439,4 @@ changes by that one declaration and `examples/login.body.html` is re-taken from 
 
 ### 6.5 After the fidelity stops
 
-Layer 2 proper, informed by the §3.2 spike, starting from the anchor-naming question
-above. Left deliberately coarse: Step 4 will reorder what comes after it.
+Layer 2 proper, informed by the §3.2 spike, with edges named as ADR-006 decides. Left deliberately coarse: Step 4 will reorder what comes after it.

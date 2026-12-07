@@ -792,23 +792,32 @@ Two further facts the corpus forces:
 `mobile-app-ux-journey` and `HealthMes`, arrows originate from a *specific button*
 ("Reply with voice" → the Voice Message screen) with a visible dot on that control.
 "This control leads there" is what a screen-flow diagram is *for*, so the reference
-syntax needs `screen.element` addressing. This is the one place Layer 2 reaches into
-Layer 1, and it must stay read-only: it addresses an element, it never modifies it.
+syntax needs to address an element inside a screen. This is the one place Layer 2
+reaches into Layer 1, and it must stay read-only: it addresses an element, it never
+modifies it. An edge names the element by quoting its label; ADR-006 records that
+choice and the alternatives.
 
-**What may be addressed: containers, not arbitrary leaves.** An edge originates at
-the bar containing a control, and the edge's label carries which control
-("tap SITTERS"). Addressing an individual button is deliberately out.
+**What may be addressed: a control where its position is exact, the bar holding it
+where it is not.** A control whose every container stacks vertically is its own
+anchor. A control with something beside it is not: its edge originates at the
+outermost container laying it side by side with others, a row or a tab bar, and the
+edge's label carries which control ("tap SITTERS").
 
-The reason is that a leaf's position cannot be computed honestly. A leaf sits at an
-offset inside a flex row, and finding that offset means predicting where each
-preceding sibling's text ends: a per-glyph measurement the renderer does not do,
-because it delegates layout to the browser. Prototyped, the estimate drifted far
-enough along a row to point an arrow at the wrong control. A container has no such
-problem: its width and x are its parent's, known exactly, and only its y is
-accumulated.
+The reason is that a position along a side-by-side line cannot be computed honestly.
+A control sits at an offset inside a flex row, and finding that offset means
+predicting where each preceding sibling's text ends: a per-glyph measurement the
+renderer does not do, because it delegates layout to the browser. Prototyped, the
+estimate drifted far enough along a row to point an arrow at the wrong control. A
+vertical stack has no such problem: each child's width and x are its parent's, known
+exactly, and only its y is accumulated.
 
-The cost is a fidelity loss against the corpus, which draws a dot on the control
-itself. The edge label recovers the specificity in text. This is the §2 derivability
+A label found only in `x:` copies is not addressable, because the copies are N
+elements with one source. The corpus's addressed list rows (`mobile-app-ux-journey`'s
+"RAIL STATION / LINE #2", "BUS ROUTER #1") are distinct items an author writes out.
+
+The cost is a fidelity loss against the corpus where controls sit side by side
+(`mobile-app-ux-journey`'s BUS and RAIL), which draws a dot on the control itself.
+The edge label recovers the specificity in text. This is the §2 derivability
 test applied to positions rather than appearance: what the renderer cannot derive, the
 author states - here, in the label.
 
@@ -902,18 +911,6 @@ first, then `mobile-app-ux-journey`.
 - **Edge routing quality.** Author-placed still has to route around nodes.
   `mobile-app-ux-journey` has long edges crossing several stages; how ugly that gets is
   unknown until built.
-- **How are anchors named?** §4 admits container addressing but not what an author
-  writes to reach one. Positional names (`col.4`) need no vocabulary but are brittle:
-  inserting a block above renumbers every anchor below, silently redirecting edges.
-  Labels are stable, but containers carry no label today (`architecture.md` §2 gives
-  the Container role none), so this would add one - a source-token cost (§8) paid only
-  on addressed containers. Unresolved, and it blocks writing any real Layer-2 document.
-- **`x:` repetition and anchor uniqueness.** §3.5's repeat count produces N subtrees
-  from one source node, so a name inside a repeated subtree denotes N elements. Either
-  addressing says *which* (an index, which is vocabulary) or repeated subtrees are
-  unaddressable (simpler, and no corpus edge originates inside a repeated card). Leaning
-  to the latter, but it should be stated rather than left to fall out of an
-  implementation.
 - **How is an uncertain anchor surfaced?** §4 requires the render stage to report an
   anchor whose position depends on an ambiguous text wrap, rather than emit a confident
   number. Whether that is a validator diagnostic, a visible mark in the rendered flow,

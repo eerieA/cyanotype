@@ -101,8 +101,9 @@ This wording is narrower than it first was ("needs each screen's rendered size,
 never its internals"), which the routing spike showed to be unimplementable: no
 edge can leave a specific control if a size is all that crosses the boundary. The
 anchor table makes addressing possible while keeping the tree on Layer 1's side.
-What may be addressed is a separate question, settled in `component-scope.md` §4:
-containers, not arbitrary leaves.
+What may be addressed, and how an edge names it, is a separate question, settled in
+ADR-006. (Amended: this sentence first said "containers, not arbitrary leaves",
+which ADR-006 narrows.)
 
 **Alternatives considered:**
 - *Screens only; flows drawn elsewhere* - halves the value. The corpus's flow
@@ -176,3 +177,73 @@ exception, recorded in `architecture.md` §3.
 - (−) A stop that needs different markup pays for a named exception, which is the
   first alternative above for that entry alone. If exceptions multiply, this
   decision is revisited rather than extended entry by entry.
+
+### ADR-006: An edge names its source by quoting a control's label
+
+**Status:** Accepted
+
+**Context:** ADR-004 lets an edge leave an element inside a screen, and the anchor
+table carries that element's rect. What an author writes to name the element was
+left open, and it blocked writing any Layer-2 document. Containers carry no label
+(`architecture.md` §2), so there was nothing stable to name them by. Both Layer-2
+verification targets (`component-scope.md` §6) were checked against the choice:
+every edge that leaves a point inside a screen leaves a control with visible text,
+in `HealthMes` ("Reply with voice", "Inbox") and in `mobile-app-ux-journey`
+("TAKE ME SOMEWHERE", "RAIL STATION / LINE #2", "CONFIRM TRIP").
+
+**Decision:** An edge names its source by quoting the label of an element in the
+source screen, matched exactly and whole, against labels the author wrote. (The
+flow syntax is Layer 2's to settle; `menu["SITTERS"]` stands for it here.) The
+screen's source is not touched. The render stage resolves the name to an anchor:
+
+- the element itself, when every container above it stacks its children
+  vertically, so its x and width are its parent's and exact;
+- otherwise the outermost container above it that lays its children side by side
+  (a row, a tab bar, a grid), whose rect is exact where the element's is not
+  (`component-scope.md` §4).
+
+No match is an error, and so is more than one. A label found only in `x:` copies is
+an error asking the author to write the addressed item out: the copies are N
+elements with one source, and no single one of them is named.
+
+**Alternatives considered:**
+- *Positional paths (`menu.col.4`)*, which the routing spike used - no vocabulary.
+  Rejected: inserting a block above renumbers every anchor below it, so an edge moves
+  to another control silently.
+- *The quoted label on containers (`row "tabbar"`)* - no new syntax. Rejected:
+  everywhere else a quoted string is text the screen draws, and a name drawn nowhere
+  breaks that; it also writes a flow concern into the screen, the leak ADR-004 exists
+  to prevent.
+- *A name prop (`row name:tabbar`)* - explicit and never drawn. Not adopted: it is
+  the same leak, made honest, and it fails silently when the name sits on the wrong
+  element. Kept in reserve (see Consequences).
+- *A sigil (`row @tabbar`)* - the name prop, terser. Rejected: `#` is taken by
+  comments, and a new kind of header word breaks the parser's rule that every word
+  is a label, a prop or a flag.
+- *The component type, where unique in the screen (`menu.bottomnav`)* - nothing to
+  write. Rejected: it fails on the first screen with two cards or two rows, so it
+  cannot stand alone.
+- *Always the enclosing container*, as `component-scope.md` §4 first read. Rejected:
+  it gives stacked controls one shared origin, where the corpus draws each from its
+  own control (`HealthMes` Notification screen 4's two reply buttons;
+  `mobile-app-ux-journey`'s list rows in 2A through 4B).
+
+**Consequences:**
+- (+) Layer 1 gains nothing: containers keep no label, and a screen does not know
+  it is addressed, which is ADR-004's one-way dependency taken literally.
+- (+) Every failure is loud. Edited copy finds no match, repeated text finds two.
+  Inserting or moving blocks never redirects an edge, and moving a control moves
+  its edges with it.
+- (+) Stacked controls get their own anchors, so the corpus's per-control dots are
+  reproduced wherever controls stack.
+- (−) A control's copy becomes load-bearing for every flow that addresses it.
+- (−) Controls side by side still share their row's anchor (`mobile-app-ux-journey`
+  1A's BUS and RAIL); the edge's label, or the decision it enters, says which.
+- (−) Only labels are matched, so text written as a prop, such as a `search`'s
+  placeholder, cannot be addressed; an author who needs an edge there writes the
+  control with a label.
+- (−) A source with no text of its own cannot be addressed. `HealthMes` Screen Map
+  screen 5 draws two swipes from a card; they are drawn from the whole screen, as
+  its note ("User can swipe down") already states. If a real case needs an
+  unlabelled source, the reserved answer is the name prop above, adopted by
+  amending this record.
