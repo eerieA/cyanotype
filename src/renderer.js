@@ -75,7 +75,7 @@ function wrapForParent(html, node, parentEntry) {
   return styles.length ? `<div style="${styles.join(";")}">${html}</div>` : html;
 }
 
-const STYLESHEET = `
+const LOFI = `
   * { box-sizing: border-box; font-family: system-ui, sans-serif; }
   :root { ${style.SERIES_SHADES.map((c, i) => `--series-${i + 1}: ${c};`).join(" ")} --accent: #3355dd; }
   body { margin: 0; padding: 32px; background: #f0f0f0; }
@@ -176,7 +176,7 @@ const STYLESHEET = `
   .bottomnav > .tab-active { text-decoration: none; }
   .input-underline { border: none; border-bottom: ${CONTROL_BORDER}px solid #888; border-radius: 0;
                      background: transparent; padding-left: 0; padding-right: 0; }
-  .section { background: #f0f0f2; }
+  .section { background: #f0f0f0; }
   /* The footer is the page's dark closing band; what sits in it turns light. */
   .footer { background: #555; color: #eee; }
   .footer .text, .footer .heading, .footer .link { color: #eee; }
@@ -290,7 +290,7 @@ const STYLESHEET = `
 
 // The stylesheet of each fidelity stop (component-scope.md §5). A stop is only
 // a stylesheet: the markup is the same at every stop, so render() never sees it.
-const STOPS = { lofi: STYLESHEET };
+const STOPS = { lofi: LOFI };
 
 function render(ast, fidelity = "lofi") {
   const sheet = STOPS[fidelity];

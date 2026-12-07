@@ -2,7 +2,7 @@
 // stylesheet value that code outside the stylesheet depends on.
 //
 // Two kinds of number live here. CSS values are interpolated into the renderer's
-// STYLESHEET from these constants, so the stylesheet and anything computing
+// stylesheets from these constants, so the stylesheet and anything computing
 // geometry from it cannot disagree. Line heights are not CSS values: the
 // stylesheet never sets `line-height`, so each entry in LINE_H is what the
 // browser's `normal` produces for system-ui at that font size. They were
@@ -25,7 +25,7 @@ const LINE_H = { 12: 16, 13: 17, 14: 19, 18: 24, 24: 32 };
 // fill are the first two, so a legend's keys match either shape. The markup
 // names a shade only as a CSS variable, `seriesShade(i)`, and the stylesheet
 // defines the variables, so a fidelity stop can redraw them.
-const SERIES_SHADES = ["#c5cad3", "#7a8599", "#a9b0bd", "#4b5263"];
+const SERIES_SHADES = ["#cacaca", "#848484", "#b0b0b0", "#525252"];
 const seriesShade = (i) => `var(--series-${(i % SERIES_SHADES.length) + 1})`;
 
 // --- Box metrics -------------------------------------------------------------
