@@ -438,7 +438,7 @@ changes by that one declaration and `examples/login.body.html` is re-taken from 
 - What `size:` means at each stop is recorded in `component-scope.md` §3.8, and §7 no
   longer lists it as open.
 
-## 7. Step 5 - Layer 2, until the flow targets compile
+## 7. Step 5 - Layer 2, until the flow targets compile - done
 
 Layer 2 proper, until the two verification targets of `component-scope.md` §6
 compile: `HealthMes`'s "Notification" flow first, then `mobile-app-ux-journey`. It
@@ -539,7 +539,7 @@ step ids and captions, edges from whole screens, and the second edge from a cont
 ("Reply with template"). Routing here is short: elbows from one screen to the next,
 and from screen 4 up and down to the stacked pair.
 
-### 7.4 `mobile-app-ux-journey` (fourth)
+### 7.4 `mobile-app-ux-journey` (fourth) - done
 
 The second target adds what the first does not have: named, numbered `stage`s with
 several screens each, `decision`s (diamonds and pills), `terminal`s, notes under every

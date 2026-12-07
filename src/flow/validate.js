@@ -37,27 +37,35 @@ function validateFlowFile(ast) {
 
 // The flow's nodes are walked by type, so a node in the wrong place, which
 // validate() has already reported, is skipped here rather than resolved.
+const NODE_TYPES = ["step", "decision", "terminal"];
+
 function resolveFlow(flow, screens, report) {
-  const steps = flow.children
+  const all = flow.children
     .filter((c) => c.type === "stage")
-    .flatMap((stage) => stage.children.filter((c) => c.type === "step" && c.label !== null));
+    .flatMap((stage) => stage.children.filter((c) => NODE_TYPES.includes(c.type) && c.label !== null));
 
   const nodes = new Map();
-  for (const step of steps) {
-    const first = nodes.get(step.label);
-    if (first) report(step, `'${step.label}' is already a node in this flow, on line ${first.line}`);
-    else nodes.set(step.label, step);
-    if (!screens.has(step.label)) report(step, `no screen named '${step.label}' in this file`);
+  for (const node of all) {
+    const first = nodes.get(node.label);
+    if (first) report(node, `'${node.label}' is already a node in this flow, on line ${first.line}`);
+    else nodes.set(node.label, node);
+    if (node.type === "step" && !screens.has(node.label)) report(node, `no screen named '${node.label}' in this file`);
+    const row = node.props.row;
+    if (typeof row === "number" && !(Number.isInteger(row) && row >= 1))
+      report(node, `row must be a whole number from 1`);
   }
 
-  for (const step of steps)
-    for (const edge of step.children.filter((c) => c.type === "to" && c.label !== null)) {
+  for (const node of all)
+    for (const edge of node.children.filter((c) => c.type === "to" && c.label !== null)) {
       if (!nodes.has(edge.label)) report(edge, `no node named '${edge.label}' in this flow`);
-      const screen = screens.get(step.label);
-      if (typeof edge.props.from === "string" && screen) {
-        const problem = sourceProblem(screen, edge.props.from);
-        if (problem) report(edge, problem);
+      if (typeof edge.props.from !== "string") continue;
+      if (node.type !== "step") {
+        report(edge, `from: names a control, and only a step has controls; an edge from a ${node.type} leaves the whole node`);
+        continue;
       }
+      const screen = screens.get(node.label);
+      const problem = screen && sourceProblem(screen, edge.props.from);
+      if (problem) report(edge, problem);
     }
 }
 

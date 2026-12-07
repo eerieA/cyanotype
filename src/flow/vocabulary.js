@@ -14,16 +14,20 @@ const vocabulary = {
     props: {},
   },
 
-  // A column of the flow's grid.
+  // A column of the flow's grid, headed by its label and `id:` when it has
+  // either. Its decisions stack in the gap before it.
   stage: {
     role: "flow",
-    label: "none",
-    children: ["step"],
-    props: {},
+    label: "optional",
+    children: ["step", "decision", "terminal"],
+    props: {
+      id: { type: "string" },
+    },
   },
 
   // A screen in the flow, named by the screen's label. `id:` is drawn as its
-  // badge, and `caption:` in place of its name where the two differ.
+  // badge, and `caption:` in place of its name where the two differ. `row:`
+  // places it in a row of its column other than the next.
   step: {
     role: "flow",
     label: "required",
@@ -31,6 +35,29 @@ const vocabulary = {
     props: {
       id: { type: "string" },
       caption: { type: "string" },
+      row: { type: "number" },
+    },
+  },
+
+  // A branch point, drawn as a diamond with its name, or its caption, inside.
+  decision: {
+    role: "flow",
+    label: "required",
+    children: ["to"],
+    props: {
+      caption: { type: "string" },
+      row: { type: "number" },
+    },
+  },
+
+  // Where the flow leaves the system. Nothing leads out of it.
+  terminal: {
+    role: "flow",
+    label: "required",
+    children: false,
+    props: {
+      caption: { type: "string" },
+      row: { type: "number" },
     },
   },
 

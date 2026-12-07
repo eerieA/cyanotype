@@ -1,5 +1,5 @@
 // The flow page's script (ADR-007). It runs in the viewer's browser when the
-// page loads, measures each node's screen and each addressed control where the
+// page loads, measures each node and each addressed control where the
 // browser laid them out, writes those boxes into the page as the anchor table,
 // and draws the edges over the screens. page.js inlines it with toString(), so
 // it must not refer to anything outside its own body.
@@ -48,29 +48,78 @@ function drawFlows() {
   // (drawn outside the screen's box) and leaves the arrowhead room.
   const CLEAR = 14;
 
-  // Out of the source's right side, across the gap between the two screens,
-  // and into the target's left side: level, where the start lies beside the
-  // target, and otherwise at the target's middle. An edge from a control
-  // starts on the control, at a dot; one from the whole screen starts clear of
-  // it. Its label sits over the segment that enters the target, centred on the
-  // gap between the screens.
-  function drawEdge(flow, svg, edge, from, sourceScreen, target) {
-    const fromControl = from !== sourceScreen;
+  // An edge between two nodes of one column drops (or climbs) straight from
+  // the source's bottom to the target's top.
+  function straight(source, target) {
+    const x = source.x + source.w / 2;
+    const down = target.y > source.y;
+    const start = { x, y: down ? source.y + source.h : source.y };
+    const end = { x, y: down ? target.y - CLEAR : target.y + target.h + CLEAR };
+    return { start, end, d: `M${start.x} ${start.y}V${end.y}`, labelAt: { x, y: (start.y + end.y) / 2 } };
+  }
+
+  // Any other edge goes out of the source's right side, across the gap to the
+  // target's column, and into the target's left side: level, where the start
+  // lies beside the target, and otherwise at the target's middle. An edge from
+  // a control starts on the control; one from the whole node starts clear of
+  // it. Its vertical runs in a lane of the gap (see lanes below).
+  function elbow(from, fromControl, target) {
     const start = { x: from.x + from.w + (fromControl ? 0 : CLEAR), y: from.y + from.h / 2 };
     const beside = start.y > target.y && start.y < target.y + target.h;
-    const end = { x: target.x - CLEAR, y: beside ? start.y : target.y + target.h / 2 };
-    const midX = (sourceScreen.x + sourceScreen.w + target.x) / 2;
-    svg.append(svgEl("path", {
-      class: "flow-edge", d: `M${start.x} ${start.y}H${midX}V${end.y}H${end.x}`,
-      "marker-end": "url(#flow-arrow)",
-    }));
-    if (fromControl) svg.append(svgEl("circle", { class: "flow-dot", cx: start.x, cy: start.y, r: 3 }));
-    if (edge.label !== undefined) {
+    return { start, end: { x: target.x - CLEAR, y: beside ? start.y : target.y + target.h / 2 } };
+  }
+
+  // A control with something beside it on its right (BUS beside RAIL) cannot
+  // leave by that side without seeming to leave its neighbour. Its edge leaves
+  // by the left, goes down beside the source node, and under it to the target,
+  // as the corpus draws it; this needs the target below the whole source node,
+  // caption and notes included, and otherwise the edge leaves by the right.
+  function hemmedIn(body, control) {
+    const c = control.getBoundingClientRect();
+    const y = c.top + c.height / 2;
+    return [...body.querySelectorAll("*")].some((el) => {
+      if (el.contains(control) || control.contains(el)) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.left >= c.right - 0.5 && r.top < y && r.bottom > y;
+    });
+  }
+
+  const AROUND = 40;
+
+  function around(from, source, target) {
+    const start = { x: from.x, y: from.y + from.h / 2 };
+    const end = { x: target.x - CLEAR, y: target.y + target.h / 2 };
+    const x = source.x - AROUND;
+    return { start, end, d: `M${start.x} ${start.y}H${x}V${end.y}H${end.x}`, labelAt: { x: (x + end.x) / 2, y: end.y } };
+  }
+
+  // Edges that cross one gap would share its middle and read as one trunk, so
+  // each that has to climb or drop gets its own lane, spread evenly across the
+  // gap. The longest climbs take the lanes nearest their sources, which keeps
+  // a shorter edge's horizontals from crossing a longer edge's vertical.
+  function lanes(group) {
+    const left = Math.max(...group.map((e) => e.sourceRight)) + CLEAR;
+    const right = Math.min(...group.map((e) => e.end.x));
+    const climbing = group.filter((e) => e.start.y !== e.end.y)
+      .sort((a, b) => Math.abs(b.end.y - b.start.y) - Math.abs(a.end.y - a.start.y));
+    const at = (i, n) => round(left + ((i + 1) * (right - left)) / (n + 1));
+    for (const e of group) e.laneX = at(0, 1);
+    climbing.forEach((e, i) => { e.laneX = at(i, climbing.length); });
+    for (const e of group) {
+      e.d = `M${e.start.x} ${e.start.y}H${e.laneX}V${e.end.y}H${e.end.x}`;
+      e.labelAt = { x: e.laneX, y: e.end.y };
+    }
+  }
+
+  function draw(flow, svg, e) {
+    svg.append(svgEl("path", { class: "flow-edge", d: e.d, "marker-end": "url(#flow-arrow)" }));
+    if (e.fromControl) svg.append(svgEl("circle", { class: "flow-dot", cx: e.start.x, cy: e.start.y, r: 3 }));
+    if (e.label !== undefined) {
       const label = document.createElement("div");
       label.className = "flow-edge-label";
-      label.textContent = edge.label;
-      label.style.left = `${midX}px`;
-      label.style.top = `${end.y}px`;
+      label.textContent = e.label;
+      label.style.left = `${e.labelAt.x}px`;
+      label.style.top = `${e.labelAt.y}px`;
       flow.append(label);
     }
   }
@@ -80,14 +129,21 @@ function drawFlows() {
     const svg = flow.querySelector(".flow-edges");
     const edges = JSON.parse(flow.querySelector(".flow-edge-list").textContent);
     const nodes = new Map([...flow.querySelectorAll(".flow-node")].map((n) => [n.dataset.node, n]));
-    const screenOf = (name) => nodes.get(name).querySelector(".screen");
+    // A step's box is its screen; a decision's or a terminal's is its shape.
+    const shapeOf = (name) => nodes.get(name).querySelector(".screen, .flow-shape");
+    const colOf = (name) => nodes.get(name).parentElement.dataset.col;
 
-    const anchors = [...nodes.keys()].map((node) => ({ node, ...boxIn(origin, screenOf(node)) }));
+    const anchors = [...nodes.keys()].map((node) => ({ node, ...boxIn(origin, shapeOf(node)) }));
+    const gaps = new Map();
+    const placed = [];
     for (const edge of edges) {
-      const sourceScreen = boxIn(origin, screenOf(edge.node));
-      let from = sourceScreen;
+      const source = boxIn(origin, shapeOf(edge.node));
+      const target = boxIn(origin, shapeOf(edge.to));
+      let from = source;
+      let hemmed = false;
       if (edge.from !== undefined) {
-        const hits = elementsReading(screenOf(edge.node).querySelector(".screen-body"), edge.from);
+        const body = shapeOf(edge.node).querySelector(".screen-body");
+        const hits = elementsReading(body, edge.from);
         if (hits.length !== 1) {
           const error = `${hits.length} elements in the screen read "${edge.from}"`;
           anchors.push({ node: edge.node, from: edge.from, error });
@@ -96,9 +152,26 @@ function drawFlows() {
         }
         from = boxIn(origin, hits[0]);
         anchors.push({ node: edge.node, from: edge.from, ...from });
+        hemmed = hemmedIn(body, hits[0]);
       }
-      drawEdge(flow, svg, edge, from, sourceScreen, boxIn(origin, screenOf(edge.to)));
+      const fromControl = from !== source;
+      if (colOf(edge.node) === colOf(edge.to)) {
+        placed.push({ ...edge, fromControl, ...straight(from, target) });
+        continue;
+      }
+      const whole = boxIn(origin, nodes.get(edge.node));
+      if (hemmed && target.y + target.h / 2 > whole.y + whole.h) {
+        placed.push({ ...edge, fromControl, ...around(from, source, target) });
+        continue;
+      }
+      const e = { ...edge, fromControl, sourceRight: source.x + source.w, ...elbow(from, fromControl, target) };
+      const gap = colOf(edge.to);
+      if (!gaps.has(gap)) gaps.set(gap, []);
+      gaps.get(gap).push(e);
+      placed.push(e);
     }
+    for (const group of gaps.values()) lanes(group);
+    for (const e of placed) draw(flow, svg, e);
     flow.querySelector(".flow-anchors").textContent = JSON.stringify(anchors);
   }
 }

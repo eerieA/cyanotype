@@ -807,7 +807,9 @@ choice and the alternatives.
 control where the corpus draws its dot, whether the control sits in a stack or along
 a row. Its position is measured by the browser when the flow page loads (ADR-007);
 the routing spike computed positions instead, and could not place a control along a
-row.
+row. A control with a neighbour on its right ("BUS" beside "RAIL") leaves by its left
+side and passes under its screen, as `mobile-app-ux-journey` draws it, so the edge
+does not seem to leave the neighbour.
 
 A label found only in `x:` copies is not addressable, because the copies are N
 elements with one source. The corpus's addressed list rows (`mobile-app-ux-journey`'s
@@ -966,9 +968,14 @@ first, then `mobile-app-ux-journey`.
   LOCAL OFFERS". Asking authors to think in graphs is in keeping with a language that
   already rejects their colours, and it pays for itself in §8's objective: "what leads
   to Trip Details?" has an answer only where each node exists once.
-- **Edge routing quality.** Author-placed still has to route around nodes.
-  `mobile-app-ux-journey` has long edges crossing several stages; how ugly that gets is
-  unknown until built.
+- **Edges that skip a column.** `mobile-app-ux-journey`'s long edges turned out long
+  only vertically: written with decisions in the gaps (§4.1), every edge lands in the
+  next column or in its own, and none crosses a stage. Edges that cross one gap each
+  take a lane of it, so they do not merge into one trunk; what is left are crossings
+  where one control's edge passes another's lane, which the reference draws too. An
+  edge to a node two or more columns on is still drawn straight across the columns
+  between, through whatever sits there. No target has one; routing it around nodes
+  waits for a flow that does.
 - **`appbar` vs `navbar`.** Both are "bar at the top with navigation". Kept separate
   because their content differs structurally (back-arrow + centred title vs. logo +
   link row + search) and the corpus never mixes them. If the registry entries end up

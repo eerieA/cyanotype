@@ -1,19 +1,19 @@
 // Flow page: a validated flow file -> one standalone HTML page (ADR-007).
 //
-// Each flow is a section. Its screens sit in a CSS grid, a stage per column
-// and the steps of a stage in its rows, so the browser places them and Node
-// computes no geometry. Each screen's markup is renderScreen()'s, unchanged:
-// the flow's own markup is the cell around it, which carries the node's name,
-// and the step's caption under the screen: its id as a badge, its caption, and
-// its notes. The caption takes the place of the name the screen draws itself,
-// which the flow's stylesheet hides rather than the markup leaving out.
+// Each flow is a section. Its nodes sit in a CSS grid (placeNodes below), so
+// the browser places them and Node computes no geometry. Each screen's markup
+// is renderScreen()'s, unchanged: the flow's own markup is the node around it,
+// which carries the node's name, and the step's caption under the screen: its
+// id as a badge, its caption, and its notes. The caption takes the place of the
+// name the screen draws itself, which the flow's stylesheet hides rather than
+// the markup leaving out.
 //
 // Two JSON blocks travel with each flow. `.flow-edge-list` is the compiler's:
 // every edge, its names already resolved (flow/validate.js). `.flow-anchors`
 // is the anchor table, empty until the script (./draw.js) fills it on load
-// with what it measured, one row per node's screen and per addressed control:
+// with what it measured, one row per node and per addressed control:
 //
-//   { node, x, y, w, h }              a node's screen
+//   { node, x, y, w, h }              a step's screen, or a decision's or terminal's shape
 //   { node, from, x, y, w, h }        a control an edge leaves
 //   { node, from, error }             a control the script could not find
 //
@@ -28,7 +28,21 @@ const FLOW_CSS = `
   .flow { position: relative; width: max-content; margin: 0 auto 48px; }
   .flow-name { margin: 0 0 24px; font-size: 16px; font-weight: 600; color: #444; }
   .flow-grid { display: grid; column-gap: 96px; row-gap: 48px; align-items: start; }
+  .flow-stage { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; color: #222; }
+  .flow-cell { display: flex; flex-direction: column; align-items: center; gap: 32px; }
   .flow-node .frame-name, .flow-node .screen-title { display: none; }
+  .flow-shape { position: relative; display: flex; align-items: center; justify-content: center;
+                box-sizing: border-box; text-align: center; font-size: 11px; font-weight: 600; color: #222; }
+  .flow-shape span { position: relative; }
+  /* A diamond is a square turned on its corner, which fits the shape's box, so
+     an edge meets one of its points at the middle of a side. */
+  .flow-decision { width: 128px; height: 128px; padding: 0 26px; }
+  .flow-decision::before { content: ""; position: absolute; inset: 18.75px; transform: rotate(45deg);
+                           border: 1.5px solid #555; border-radius: 6px; background: #fff; }
+  /* A terminal is a card with a second behind it: where the flow goes on, out
+     of the system. */
+  .flow-terminal { width: 128px; min-height: 88px; padding: 12px; border: 1.5px solid #555; border-radius: 8px;
+                   background: #fff; box-shadow: 5px 5px 0 -1.5px #fff, 5px 5px 0 0 #555; }
   /* The caption wraps at the screen's width rather than widening the cell. */
   .flow-caption { width: 0; min-width: 100%; margin-top: 24px; font-size: 13px; color: #444; }
   .flow-caption-head { display: flex; align-items: baseline; gap: 8px; font-weight: 600; color: #222; }
@@ -52,20 +66,61 @@ const ARROW = `<svg width="0" height="0" style="position:absolute"><defs>`
 const jsonBlock = (cls, value) =>
   `<script type="application/json" class="${cls}">${value === null ? "" : JSON.stringify(value).replace(/</g, "\\u003c")}</script>`;
 
-function renderStep(step, screen, col, row) {
-  const id = step.props.id === undefined ? "" : `<span class="flow-id">${esc(step.props.id)}</span>`;
+const badge = (id) => (id === undefined ? "" : `<span class="flow-id">${esc(id)}</span>`);
+const drawnName = (node) => esc(node.props.caption ?? node.label);
+
+function renderStep(step, screen) {
   const notes = step.children.filter((c) => c.type === "note").map((n) => `<li>${esc(n.label)}</li>`).join("");
-  const caption = `<div class="flow-caption"><div class="flow-caption-head">${id}<span>${esc(step.props.caption ?? step.label)}</span></div>`
+  const caption = `<div class="flow-caption"><div class="flow-caption-head">${badge(step.props.id)}<span>${drawnName(step)}</span></div>`
     + (notes && `<ul class="flow-notes">${notes}</ul>`) + `</div>`;
-  return `<div class="flow-node" data-node="${esc(step.label)}" style="grid-column:${col + 1};grid-row:${row + 1}">`
-    + `${renderScreen(screen)}${caption}</div>`;
+  return `<div class="flow-node" data-node="${esc(step.label)}">${renderScreen(screen)}${caption}</div>`;
+}
+
+// A decision or a terminal: its name in a shape, which is the box an edge
+// leaves and enters, as a screen is for a step.
+const renderShape = (node) =>
+  `<div class="flow-node" data-node="${esc(node.label)}">`
+  + `<div class="flow-shape flow-${node.type}"><span>${drawnName(node)}</span></div></div>`;
+
+// Every node's cell: a stage's steps and terminals in its own column, its
+// decisions in a column of their own before it, which only a stage with
+// decisions has. A node takes the row after the last one in its column, or the
+// row its `row:` gives, and nodes in one cell stack in source order
+// (component-scope.md §4.1). Columns and rows count from 0 here.
+// Also returns each stage's first and last column, which its header spans.
+function placeNodes(flow) {
+  const cells = new Map();
+  const spans = [];
+  let col = 0;
+  for (const stage of flow.children) {
+    const decisionCol = stage.children.some((n) => n.type === "decision") ? col++ : null;
+    const nodeCol = col++;
+    const last = new Map();
+    for (const node of stage.children) {
+      const c = node.type === "decision" ? decisionCol : nodeCol;
+      const row = node.props.row === undefined ? (last.get(c) ?? -1) + 1 : node.props.row - 1;
+      last.set(c, row);
+      const key = `${c},${row}`;
+      if (!cells.has(key)) cells.set(key, { col: c, row, nodes: [] });
+      cells.get(key).nodes.push(node);
+    }
+    spans.push([decisionCol ?? nodeCol, nodeCol]);
+  }
+  return { cells: [...cells.values()], spans };
+}
+
+// A stage's header, over all its columns, when it has a label or an id.
+function renderStageHeader(stage, [first, last]) {
+  if (stage.label === null && stage.props.id === undefined) return "";
+  return `<div class="flow-stage" style="grid-column:${first + 1}/${last + 2};grid-row:1">`
+    + `${badge(stage.props.id)}<span>${esc(stage.label ?? "")}</span></div>`;
 }
 
 // The edge list's rows: the node an edge leaves, the control it leaves when
 // it names one, its target, and its label when it has one.
-function edgesOf(step) {
-  return step.children.filter((c) => c.type === "to").map((edge) => ({
-    node: step.label,
+function edgesOf(node) {
+  return node.children.filter((c) => c.type === "to").map((edge) => ({
+    node: node.label,
     ...(edge.props.from !== undefined && { from: edge.props.from }),
     to: edge.label,
     ...(edge.props.label !== undefined && { label: edge.props.label }),
@@ -73,15 +128,16 @@ function edgesOf(step) {
 }
 
 function renderFlow(flow, screens) {
-  const cells = [];
-  const edges = [];
-  flow.children.forEach((stage, col) =>
-    stage.children.forEach((step, row) => {
-      cells.push(renderStep(step, screens.get(step.label), col, row));
-      edges.push(...edgesOf(step));
-    }));
+  const { cells, spans } = placeNodes(flow);
+  const headers = flow.children.map((stage, i) => renderStageHeader(stage, spans[i])).join("");
+  const top = headers === "" ? 1 : 2;
+  const html = cells.map(({ col, row, nodes }) =>
+    `<div class="flow-cell" data-col="${col}" style="grid-column:${col + 1};grid-row:${row + top}">`
+    + nodes.map((n) => (n.type === "step" ? renderStep(n, screens.get(n.label)) : renderShape(n))).join("")
+    + `</div>`);
+  const edges = flow.children.flatMap((stage) => stage.children.flatMap(edgesOf));
   const name = flow.label === null ? "" : `<h2 class="flow-name">${esc(flow.label)}</h2>`;
-  return `<section class="flow">${name}<div class="flow-grid">${cells.join("")}</div>`
+  return `<section class="flow">${name}<div class="flow-grid">${headers}${html.join("")}</div>`
     + `<svg class="flow-edges"></svg>${jsonBlock("flow-edge-list", edges)}${jsonBlock("flow-anchors", null)}</section>`;
 }
 

@@ -1,5 +1,4 @@
 # Acceptance flow - mobile-app-ux-journey (docs/references/mobile-app-ux-journey-by-michael-pons.jpg).
-# The compiler does not yet accept this file: Layer 2 is unbuilt (build-plan.md §7).
 
 screen "Onboarding / Tutorial" frame:phone {
     column padded gap:16 align:center {
