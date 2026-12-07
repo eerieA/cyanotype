@@ -144,7 +144,7 @@ flowchart LR
 | **parse** | text → AST | brace grammar, tokens, the `x:` repeat count | component types, props, semantics |
 | **validate** | AST → AST + diagnostics | registry (types, prop schemas, nesting) | HTML, CSS |
 | **render** | AST + fidelity stop → HTML | registry (`.render` per type), styling | grammar, source text |
-| **docs-gen** | registry → markdown | registry | source text, HTML output |
+| **docs-gen** | registry → markdown | registry, flow vocabulary, icon glyph table | source text, HTML output |
 
 The parser's ignorance of the vocabulary is deliberate, not an oversight: it means
 you can add a component or rename a prop without touching parsing, and you can swap
@@ -173,22 +173,37 @@ Every component is one entry. This is the shape the whole architecture pivots on
 // components/registry.js  (illustrative - not yet implemented)
 button: {
   role: 'control',
+  doc: 'An action the user takes, such as submitting a form. Use `link` for ...',
   label: 'optional',              // 'required' | 'optional' | 'none'
+  labelDoc: 'The text on the button.',
+  labelDefault: 'Button',
   children: false,                // false = leaf; true = any; ['row'] = only these
   props: {
-    variant: { enum: ['default', 'primary'], default: 'default' },
-    disabled: { type: 'flag' },
+    variant: {
+      enum: ['default', 'primary'],
+      default: 'default',
+      doc: '`primary` marks the main action on a screen.',
+    },
   },
   render: (node, kids, ctx) =>    // ctx carries esc(), style helpers
     `<button class="btn btn-${node.props.variant}">${ctx.esc(node.label)}</button>`,
-  doc: 'A clickable action. Primary variant for the main action on a screen.',
 }
 ```
 
 - `role` + `children` + `label` → the validator's structural rules.
-- `props` → per-prop validation (unknown prop caught; enum checked; defaults filled).
+- `props` → per-prop validation (unknown prop caught; enum checked).
 - `render` → what the renderer calls (replaces today's `emitters` table entry).
-- `doc` → the prose that docs-gen emits.
+- `doc` → the prose that docs-gen emits: what the type is for, and when to choose it
+  over its neighbour. Every prop carries a `doc` too, and an entry that takes a label
+  carries `labelDoc`, what its label is, because a label is drawn text on one type
+  and a node's name on another.
+- `default:` (on a prop) and `labelDefault` → what an unwritten prop or optional label
+  stands for, when that is a value. The renderer fills both into the node before
+  `render` sees it, and a child prop's into its `style`, so no `render` repeats a
+  default. Where it is a behaviour rather than a value (an unwritten `image w:` fills
+  its container), the prop says so in `unset:`, a phrase only docs-gen reads. A flag
+  needs neither: unwritten, it is off. ADR-008 records why defaults are filled here
+  and not by the validator.
 - `childProps` (optional) → props the entry grants its *direct children*, whatever
   their type: `columns` grants `span:`, `screen` grants `anchor:`. The validator
   checks a node's props against its own entry and its parent's grant. A granted
@@ -238,7 +253,16 @@ one instance does not justify a mini-language. Unresolved.
 than to one each. Declaring them per entry repeats them; hoisting them to the role
 grants them where they make no sense (`open` on a `button`). Settled as a named set a
 component opts into (`flags: ['checked']`), which keeps both the declaration and the
-grant explicit.
+grant explicit. Each flag is declared once, with its `doc`, in the registry's
+`STATE_FLAGS`.
+
+**docs-gen checks what it prints.** A missing `doc` or `labelDoc`, or a prop other
+than a flag with neither `default:` nor `unset:`, is an error. So is a backticked bare
+word in any doc that names no type, prop, flag or enum value, and an `#anchor` link to
+no heading on the page: a rename then breaks the generator instead of leaving prose
+that names what is gone. A shared prop set, the state flags and the icon names
+(`components/style.js`'s glyph table) are each printed once, under their own heading,
+and referred to from the entries that use them.
 
 ## 4. Target module layout
 
@@ -291,6 +315,7 @@ and consequences.
 | ADR-005 | A fidelity stop is a stylesheet, and the markup never changes with it | Accepted |
 | ADR-006 | An edge names its source by quoting a control's label | Accepted |
 | ADR-007 | Layer 2 measures anchors in the browser, when the flow page loads | Accepted |
+| ADR-008 | A registry entry documents itself, and its defaults are filled at render | Accepted |
 
 ## 6. Non-goals (explicit scope boundaries)
 

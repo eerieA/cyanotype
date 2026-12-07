@@ -9,15 +9,24 @@
 //
 // Prop schemas: { type: 'flag' } is a bare word, { type: 'number' } and
 // { type: 'string' } take any value of that kind, { enum: [...] } takes one of
-// the listed words. Defaults stay in `render`, the only place that reads them.
+// the listed words.
+//
+// Every entry and every prop carries a `doc`, the author-facing prose
+// docs-gen prints. A prop also says what happens when it is not written:
+// `default:` when that is a value, which the renderer fills in so no other
+// code repeats it, or `unset:` when it is a behaviour rather than a value
+// ("fills the container"), which only docs-gen reads. A flag needs neither:
+// unwritten, it is off. An entry that takes a label says what it is in
+// `labelDoc`, and an optional label's `labelDefault` is filled in the same way
+// as a prop's `default:`.
 //
 // `childProps` are props a node takes because of its parent rather than its
 // type: `span:` on any child of `columns`, `anchor:` on any child of `screen`.
 // The parent declares them, so no child entry knows they exist. A child prop's
 // `style(value)`, when it has one, is applied by the renderer to a wrapper
 // around each child, since a child's `render` cannot see its parent. It is
-// called for every child, with `undefined` where the prop is not written, so
-// its default lives in the function.
+// called for every child, with the prop's `default:` where the prop is not
+// written, or `undefined` if it has none.
 //
 // `children` is false (a leaf), true (any), a number (at most that many) or a
 // list of the types allowed.
@@ -30,12 +39,41 @@
 // The containers share the stacking props: containerStyle() and gridStyle()
 // read the same set.
 const STACK_PROPS = {
-  gap: { type: "number" },
-  padded: { type: "flag" },
-  pad: { type: "number" },
+  gap: {
+    type: "number",
+    doc: "Space between children, in px.",
+    unset: "children touch",
+  },
+  padded: {
+    type: "flag",
+    doc: "Pads the inside by the standard amount, which each fidelity stop draws at its own size.",
+  },
+  pad: {
+    type: "number",
+    doc: "Padding inside, in px. Wins over `padded`.",
+    unset: "no padding, unless `padded`",
+  },
   // Passed through to CSS unchecked, so any string the CSS property accepts.
-  align: { type: "string" },
-  justify: { type: "string" },
+  align: {
+    type: "string",
+    doc: "Where children sit across the stacking direction: any CSS `align-items` value, such as `center`, `flex-start` or `flex-end`.",
+    unset: "stretched to fill",
+  },
+  justify: {
+    type: "string",
+    doc: "Where children sit along the stacking direction when they leave room: any CSS `justify-content` value, such as `center`, `flex-end` or `space-between`.",
+    unset: "packed at the start",
+  },
+};
+
+// The state flags (component-scope.md §3.6). An entry opts into one by name
+// (`flags`), and it means the same on every type that takes it, so its doc is
+// written once, here.
+const STATE_FLAGS = {
+  active: { type: "flag", doc: "The current item, such as the page the user is on." },
+  checked: { type: "flag", doc: "Ticked." },
+  open: { type: "flag", doc: "Expanded, so its children are drawn." },
+  selected: { type: "flag", doc: "Chosen among its siblings." },
 };
 
 const SIZE = { enum: ["sm", "md", "lg", "xl"] };
@@ -44,7 +82,10 @@ const SIZE = { enum: ["sm", "md", "lg", "xl"] };
 // beneath an x:, which the validator checks. A leaf taking it draws its label
 // through ctx.vary(label, ctx.copy), which varies the label's numerals by copy
 // and leaves its words as written (components/style.js).
-const VARIES = { type: "flag" };
+const VARIES = {
+  type: "flag",
+  doc: "Inside an `x:`, each copy draws a different example value: numerals change from copy to copy, words stay as written.",
+};
 
 // Where each `anchor:` value pins a child, inset from the canvas edge.
 const INSET = "24px";
@@ -117,13 +158,19 @@ const registry = {
 
   row: {
     role: "container",
+    doc: "Lays its children out left to right, each as wide as its content. "
+      + "Use `column` to stack them, and `columns` for a page's side-by-side regions.",
     label: "none",
     children: true,
     props: {
       ...STACK_PROPS,
-      // Children divide the row evenly. How a filled row narrows its buttons'
-      // padding is the stylesheet's `.stack-fill > .btn` rule, not this entry's.
-      fill: { type: "flag" },
+      // How a filled row narrows its buttons' padding is the stylesheet's
+      // `.stack-fill > .btn` rule, not this entry's.
+      fill: {
+        type: "flag",
+        doc: "Children divide the row evenly instead of taking their content's width, "
+          + "as a bar of tabs or links does. Leave it off for a row of actions placed with `justify:`.",
+      },
     },
     render: (n, kids, ctx) => {
       const fill = n.props.fill ? " stack-fill" : "";
@@ -133,18 +180,22 @@ const registry = {
 
   columns: {
     role: "container",
+    doc: "A page's skeleton: side-by-side regions holding different content, such as a sidebar "
+      + "beside the main area. Each child is one column. Use `grid` when the children are alike and wrap.",
     label: "none",
     children: true,
     props: STACK_PROPS,
     childProps: {
-      // A child's share of the width, as a ratio to its siblings' spans.
       // flex-basis 0 makes flex-grow divide the whole row by ratio, so no
       // child needs to know the others' spans. The wrapper is a one-cell grid
       // so the child fills its column's full height as well as its width: a
       // placeholder beside a tall region becomes a tall panel.
       span: {
         type: "number",
-        style: (span = 1) =>
+        doc: "This child's share of the width, as a ratio to its siblings' spans: "
+          + "`span:1` beside `span:2` is a third and two thirds.",
+        default: 1,
+        style: (span) =>
           `flex:${Number(span)} 1 0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr)`,
       },
     },
@@ -207,27 +258,37 @@ const registry = {
 
   text: {
     role: "display",
+    doc: "A run of body text, drawn as written. Use `heading` for a title over a region.",
     label: "optional",
+    labelDoc: "The text. Unwritten, nothing is drawn.",
     children: false,
     props: {
-      size: SIZE,
+      size: { ...SIZE, doc: "How large the text is drawn. Each fidelity stop sets what the sizes are.", default: "md" },
       varies: VARIES,
     },
     render: (n, kids, ctx) => {
-      return `<span class="text size-${n.props.size ?? "md"}">${ctx.esc(labelOf(n, ctx) ?? "")}</span>`;
+      return `<span class="text size-${n.props.size}">${ctx.esc(labelOf(n, ctx) ?? "")}</span>`;
     },
   },
 
   button: {
     role: "control",
+    doc: "An action the user takes, such as submitting a form. Use `link` for inline text that navigates, "
+      + "and `tab` for an item of a navigation bar.",
     label: "optional",
+    labelDoc: "The text on the button.",
+    labelDefault: "Button",
     children: false,
     props: {
-      variant: { enum: ["default", "primary"] },
+      variant: {
+        enum: ["default", "primary"],
+        doc: "`primary` marks the main action on a screen.",
+        default: "default",
+      },
     },
     render: (n, kids, ctx) => {
       const variant = n.props.variant === "primary" ? " btn-primary" : "";
-      return `<button class="btn${variant}">${ctx.esc(n.label ?? "Button")}</button>`;
+      return `<button class="btn${variant}">${ctx.esc(n.label)}</button>`;
     },
   },
 
@@ -325,9 +386,18 @@ const registry = {
   // icon beside, icon above) is the stylesheet's, by parent.
   tab: {
     role: "control",
+    doc: "One item of a navigation bar, a `bottomnav` or a `sidebar`; mark the current one `active`. "
+      + "Use `button` for an action rather than a place to go.",
     label: "required",
+    labelDoc: "The item's text.",
     children: false,
-    props: { icon: { type: "string" } },
+    props: {
+      icon: {
+        type: "string",
+        doc: "An icon drawn before the label, by any name (see [icon names](#icon-names)).",
+        unset: "no icon",
+      },
+    },
     flags: ["active"],
     render: (n, kids, ctx) => {
       const active = n.props.active ? " tab-active" : "";
@@ -710,4 +780,9 @@ const CHART_SHAPES = {
     + `<polyline points="${linePoints(8, 0)}" stroke="${shadeOf(1, ctx)}"/></svg>`,
 };
 
-module.exports = { registry };
+// The prop sets several entries share, by the name the reference prints them
+// under. docs-gen finds a set in an entry by identity, so an entry that spreads
+// a set and then overrides one of its props no longer counts as taking it.
+const sharedProps = { "Stacking props": STACK_PROPS };
+
+module.exports = { registry, STATE_FLAGS, sharedProps };

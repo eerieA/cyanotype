@@ -69,16 +69,25 @@ const vocabulary = {
     props: {},
   },
 
-  // An edge out of its parent, to the node its label names. `from:` quotes
-  // the label of the control it leaves (ADR-006); without it, the edge leaves
-  // the whole node. `label:` is drawn on the edge.
   to: {
     role: "flow",
+    doc: "An edge out of the node it is written in.",
     label: "required",
+    labelDoc: "The name of the node the edge leads to: a step's screen label, or a decision's or terminal's label.",
     children: false,
     props: {
-      from: { type: "string" },
-      label: { type: "string" },
+      // ADR-006: an edge names its source control by quoting its label.
+      from: {
+        type: "string",
+        doc: "The label of the control the edge leaves, quoted exactly as the screen writes it. "
+          + "Only on an edge out of a step.",
+        unset: "the edge leaves the whole node",
+      },
+      label: {
+        type: "string",
+        doc: "Text drawn on the edge, such as the gesture that follows it (\"Swipe up\").",
+        unset: "no text",
+      },
     },
   },
 };

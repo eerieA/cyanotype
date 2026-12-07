@@ -43,7 +43,21 @@ function renderCopy(node, parentEntry, copy) {
   const entry = registry[node.type];
   if (!entry) throw new Error(`Unknown node type: ${node.type}`);
   const kids = renderChildren(node, entry, copy);
-  return wrapForParent(entry.render(node, kids, { ...helpers, copy }), node, parentEntry);
+  return wrapForParent(entry.render(withDefaults(node, entry), kids, { ...helpers, copy }), node, parentEntry);
+}
+
+// The node as its entry's render sees it: each prop the author did not write
+// at its schema's `default:`, and an unwritten label at `labelDefault`, so no
+// render repeats a default the registry declares.
+function withDefaults(node, entry) {
+  const defaults = Object.entries(entry.props)
+    .filter(([, schema]) => schema.default !== undefined)
+    .map(([key, schema]) => [key, schema.default]);
+  return {
+    ...node,
+    props: { ...Object.fromEntries(defaults), ...node.props },
+    label: node.label ?? entry.labelDefault ?? null,
+  };
 }
 
 // Children in source order, except a screen's children whose entry is
@@ -70,7 +84,7 @@ function renderChildren(node, entry, copy) {
 function wrapForParent(html, node, parentEntry) {
   const styles = Object.entries(parentEntry?.childProps ?? {})
     .filter(([, schema]) => schema.style)
-    .map(([key, schema]) => schema.style(node.props[key]))
+    .map(([key, schema]) => schema.style(node.props[key] ?? schema.default))
     .filter(Boolean); // a granted prop with no default and none written
   return styles.length ? `<div style="${styles.join(";")}">${html}</div>` : html;
 }

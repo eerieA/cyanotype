@@ -62,8 +62,7 @@ from the indentation→brace syntax change. The new validate stage sits *between
 parse and render.
 
 **Decision:** Keep the AST node shape frozen as the contract across all stages.
-The validator may *annotate* nodes (e.g. fill prop defaults) but must not change
-the shape. New per-stage data rides in a separate `ctx`/diagnostics channel, not
+The validator may *annotate* nodes but must not change the shape. New per-stage data rides in a separate `ctx`/diagnostics channel, not
 on the node.
 
 **Consequences:** (+) Any stage can be rewritten in isolation as long as it honors
@@ -71,7 +70,9 @@ the shape. (−) Cross-cutting data (source line numbers for errors) must be car
 alongside, not stuffed into the node. Two additions are sanctioned: `line`, the
 source line the parser attaches for diagnostics, and `repeat`, the `x:` count (1 when
 unwritten), which is syntax the parser reads and the renderer expands
-(`architecture.md` §3).
+(`architecture.md` §3). (Amended: this record's example of an annotation was filling
+prop defaults; ADR-008 fills them at render instead, and the validator as built never
+changes the tree.)
 
 ### ADR-004: Screen-flow diagrams as a second layer over the screen layer
 
@@ -301,3 +302,70 @@ can assert on it.
   see; if that makes a second match, the edge is not drawn, and the anchor table
   says why. (Amended: this was left to be settled by building it, which
   `build-plan.md` §7.2 did.)
+
+### ADR-008: A registry entry documents itself, and its defaults are filled at render
+
+**Status:** Accepted
+
+**Context:** docs-gen prints the vocabulary for an author, and two things it needs
+were not in the registry. What a type is for had no field: `doc` was planned and no
+entry had one. A prop's default lived in `render`, as a `??` fallback, so the
+reference could state it only by repeating it in prose, which drifts. Defaults also
+come in three kinds: a value (`text size:` is `md`), a behaviour that is not a value
+(an unwritten `image w:` fills its container, an unwritten `gap:` leaves spacing to
+the stylesheet), and a label's (a bare `button` draws "Button"). ADR-003 had let the
+validator fill defaults, but the validator as built only reads the tree. And reading
+a first generated page showed one gap a schema cannot fill: a label means a
+different thing on each type (drawn text on `tab`, a node's name on `to`), and the
+bare words "Label: required" say neither.
+
+**Decision:** Every entry carries `doc`, every prop carries `doc`, and an entry that
+takes a label carries `labelDoc`, what its label is. A prop's value default is
+`default:` in its schema, and an optional label's is `labelDefault`; the renderer
+fills both into the node before `render` sees it, and a granted child prop's into
+its `style`. A default that is a behaviour is `unset:`, a short phrase only docs-gen
+reads. A flag needs neither, since unwritten it is off. Prose written once is
+printed once: a shared prop set and the state flags under their own headings, and
+the icon names from the glyph table in `components/style.js`. docs-gen checks what
+it prints: a missing `doc` or `labelDoc`, or a non-flag prop with neither `default:`
+nor `unset:`, is an error; a backticked bare word in any doc must name a type, prop,
+flag or enum value, and an `#anchor` link must name a heading on the page.
+`architecture.md` §3 records the entry shape.
+
+**Alternatives considered:**
+- *The validator fills defaults*, as ADR-003 allowed. Rejected: validation would
+  start changing the tree it checks, and every later reader would see filled values
+  it cannot tell from written ones, for no gain over filling at the one stage that
+  draws them.
+- *`default:` is printed by docs-gen and `render` keeps its fallback* - no code
+  moves. Rejected: two copies of every default, which is the drift the field exists
+  to remove.
+- *Each `render` reads its default from its own entry's schema.* Rejected: an entry
+  refers back to itself, which none does, and every new entry must remember to.
+- *`default:` holds either a value or a description of a behaviour.* Rejected: the
+  renderer could not tell which to fill.
+- *A label's meaning stated only in the entry's `doc`, or the word renamed in the
+  reference.* Rejected: nothing makes every entry say it, and a renamed heading still
+  does not say what the label is. Renaming `to`'s `label:` prop, which shares the
+  word, is a language change outside this decision.
+- *Icon names as an enum.* Rejected: a name is content for the reader of the
+  source, and the wireframe draws an unknown name as a placeholder by design.
+  Listing them would reject meaningful names to protect a drawing detail.
+- *Where a type goes, generated from its parents' `children` lists.* Rejected: it is
+  guidance rather than a rule (a `tab` is valid in a plain `row`), and a parent that
+  takes any children names none. It stays in prose, which the name check keeps from
+  going stale.
+
+**Consequences:**
+- (+) Each default has one copy, which the renderer and the reference both read,
+  and the reference's default column has no hole.
+- (+) A renamed or removed type, prop or heading breaks docs-gen instead of leaving
+  a doc that names it.
+- (−) `render` sees a node whose props include defaults, so it cannot tell a written
+  `size:md` from an unwritten one. No entry needs to.
+- (−) A CSS keyword backticked in a doc must be hyphenated (`flex-end`) or happen to
+  be a word of the language; `baseline` was dropped from `align:`'s examples to pass.
+- (−) The flow page reads its nodes' props directly, not through the renderer, so a
+  `default:` added to the flow vocabulary must be filled there too. None has one.
+- (−) docs-gen reads `components/style.js` for the glyph table, a second source
+  beside the two vocabularies.

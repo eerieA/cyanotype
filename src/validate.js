@@ -11,10 +11,7 @@
 // the walk carries down: the parent's entry, for the props a parent grants its
 // children (`childProps`), and whether any ancestor repeats, for `varies`.
 
-const { registry } = require("./components/registry");
-
-// What a state flag an entry opts into (`flags`) is checked as.
-const STATE_FLAG = { type: "flag" };
+const { registry, STATE_FLAGS } = require("./components/registry");
 
 function validate(ast, vocabulary = registry) {
   const diagnostics = [];
@@ -55,7 +52,7 @@ function checkProps(node, entry, parentEntry, vocabulary, report) {
   for (const [key, value] of Object.entries(node.props)) {
     const schema =
       entry.props[key] ??
-      (entry.flags?.includes(key) ? STATE_FLAG : undefined) ??
+      (entry.flags?.includes(key) ? STATE_FLAGS[key] : undefined) ??
       parentEntry?.childProps?.[key];
     if (!schema) {
       report(node, missingPropMessage(node, key, vocabulary));

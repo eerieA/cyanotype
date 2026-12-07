@@ -570,6 +570,13 @@ changes no output, and nobody reading the reference needs it.
 
 ### 8.1 One entry's documentation, end to end (first)
 
+Defaults and what the registry holds for an author are settled, by trying the entry
+shape on `row`, `columns`, `text`, `button`, `tab` and `to` and reading the page
+docs-gen made of them. The shape is in `architecture.md` §3 and the reasons in
+ADR-008. Whether an entry carries an example source is still open.
+
+The scoping below is kept as written.
+
 **The one unknown, settled first:** what an author needs that the registry does not
 hold. Each entry already says its role, its label, its children and its props, which
 docs-gen can print as they are. Two things it cannot print:
@@ -602,8 +609,9 @@ built parts unbuilt (the registry entry "not yet implemented") go at the same ti
 
 **Done when:**
 
-- Every entry in the registry and in the flow vocabulary has a `doc`, and an entry
-  without one is an error when docs-gen runs.
+- Every entry in the registry and in the flow vocabulary has a `doc`, as does every
+  prop, and every entry that takes a label has a `labelDoc`. A missing one is an error
+  when docs-gen runs.
 - `docs/dsl-reference.md` is generated, says so in its header, and covers every type:
   its role, label, children, props with their values and defaults, flags and child
   props.

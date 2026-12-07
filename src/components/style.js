@@ -116,6 +116,6 @@ function esc(s) {
 module.exports = {
   SIZE_TO_FONT, TITLE_FONT, CONTROL_FONT, SERIES_SHADES,
   FRAMES, SCREEN_W, SCREEN_BORDER, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
-  CONTROL_PAD_Y, CONTROL_BORDER, PADDED,
+  CONTROL_PAD_Y, CONTROL_BORDER, PADDED, GLYPHS,
   containerStyle, gridStyle, icon, vary, fillPercent, seriesShade, esc,
 };
