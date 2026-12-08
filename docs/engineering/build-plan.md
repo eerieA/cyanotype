@@ -618,6 +618,12 @@ vocabulary. Its quick start covers a screen, a flow and `--fidelity`, and its pi
 and layout sections describe the modules as built. `architecture.md`'s marks that call
 built parts unbuilt (the registry entry "not yet implemented") go at the same time.
 
+The README also says what the language asks of an author, each with its reason: say
+what an element is rather than how it looks, a flow is a graph, screen-flows rather
+than flowcharts, static, placeholders rather than data. Several are enforced as errors,
+which a new user would otherwise take for missing features. It states only what is
+built, so the reference mark that would give back a copy's layout is not promised.
+
 **Done when:**
 
 - Every entry in the registry and in the flow vocabulary has a `doc`, as does every

@@ -1,8 +1,8 @@
-# cyanotype
+# Cyanotype
 
-A text-based DSL for authoring static UI/UX wireframes. Write a concise description of a screen and compile it to a standalone HTML page - no motion, no runtime, no dependencies. The point is fast, readable, versionable wireframes regardless of visual appeals.
+A text-based DSL for authoring static UI/UX wireframes. Write a concise description of a screen, or of how screens lead to one another, and compile it to a standalone HTML page. The point is quick, readable wireframes that live in version control, whatever they look like.
 
-*Cyanotype* is the photographic process that gave us the blueprint: cheap to make, nicely provisional, and hard to be confused with the finished building.
+*Cyanotype* is the photographic process that made blueprints. Like a blueprint, a wireframe here is cheap to make and plainly provisional, so no reader mistakes it for the finished design.
 
 ```
 screen "Login" {
@@ -20,72 +20,94 @@ screen "Login" {
 }
 ```
 
-compiles to a phone-width login card: an "xl" heading, two inputs stacked, and a right-aligned button row with a primary "Sign in".
+compiles to a phone-width login card, with its two buttons aligned right and "Sign in" as the primary action.
 
 ## Quick start
 
-Requires [Node](https://nodejs.org) (tested on v24). No `npm install` - zero dependencies.
+Requires [Node](https://nodejs.org) (tested on v24). There are no dependencies, so there is no `npm install`.
 
 ```bash
-# compile a .ui file to HTML (writes build/login.html)
+mkdir -p build
+
+# compile a screen (writes build/login.html)
 node src/cli.js examples/login.ui build/login.html
 
-# or print HTML to stdout
+# or print the HTML to stdout
 node src/cli.js examples/login.ui
 ```
 
 Open the emitted `.html` in any browser to see the wireframe.
 
+A file that holds a `flow` compiles to a flow diagram instead. Its screens are laid out in columns, with an edge from a control to the screen it leads to. `examples/reply-with-voice.ui` defines two screens and this flow between them:
+
+```
+flow "Notification" {
+    stage {
+        step "Long Look Reply" {
+            to "Voice Message" from:"Reply with voice"
+        }
+    }
+    stage {
+        step "Voice Message"
+    }
+}
+```
+
+```bash
+node src/cli.js examples/reply-with-voice.ui build/reply-with-voice.html
+```
+
+`--fidelity` picks how finished the same source looks.
+
+- `wire` draws text as grey bars, and shrinks the screens in a flow.
+- `lofi`, the default, draws real text on grey fills.
+- `mid` adds type and spacing scales and a restrained palette.
+
+```bash
+node src/cli.js --fidelity mid examples/login.ui build/login.mid.html
+```
+
 ## The language
 
-Brace-delimited, CSS-like. Each node is a header line plus an optional `{ }` block of children:
+A node is its type, then on the same line its label, props and flags, then its children in braces. [docs/dsl-reference.md](docs/dsl-reference.md) is the full reference for syntax, types and their defaults, and examples where necessary. It is generated from the component registry.
 
-```
-<type> ["label"] [prop ...] [{ <children> }]
-```
+## What Cyanotype asks of you
 
-- **Props live on the header line**; braces hold **only children**. So `{}` always means "contains", and leaf elements (`text`, `input`, `button`) need no braces.
-- A prop is a bare flag (`padded`) or a `key:value` pair (`gap:16`, `size:xl`, `placeholder:"Email"`). Values are numbers, identifiers, or quoted strings.
-- A bare quoted string is the node's label.
-- `#` starts a line comment. Indentation is cosmetic (structure comes from braces).
-- One constraint: a node's header words must be on one line; the opening `{` may
-  be on the next line.
+The language makes some choices for you, and writing against one is an error. Each is listed with its reason; [component-scope.md](docs/engineering/component-scope.md) §2 makes the full case.
 
-### Elements (current)
-
-| Type | Role | Notes |
-|---|---|---|
-| `screen` | frame | labeled card; holds one layout child |
-| `row` / `column` | layout | flexbox; props `gap`, `padded`/`pad`, `align`, `justify`. `row` also takes `fill` - children divide the row evenly instead of shrink-wrapping, for nav/tab bars |
-| `box` | layout | dashed-border container |
-| `text` | content | prop `size:` (`sm`/`md`/`lg`/`xl`) |
-| `button` | control | prop `variant:primary` |
-| `input` | control | prop `placeholder:"…"` |
-| `image` | content | props `w`, `h` |
-
-This is the v1 vocabulary; more components (checkbox, select, card, heading, …) are planned - see [docs/engineering/architecture.md](docs/engineering/architecture.md).
+- **Elements say what they are.** There are no styling props such as colour or font. A `button variant:primary` is the main action on its screen, and how it is drawn is the renderer's job.
+- **A flow is a graph.** Each node exists once in a flow, under a name no other node has. A screen reached from three places is one node with three edges into it. That way, the source answers "what leads here?" with one list. Two different nodes may still draw the same text, with `caption:`.
+- **Flows are made of screens.** A flow's nodes are screens, decisions and terminals. Swimlanes and data stores belong to a flowchart tool.
+- **Static.** A screen shows one state. Two states of one screen are two screens differing by a flag, such as `open` or `selected`.
+- **Placeholders.** `x:3` means "and more like these", and `varies` makes each copy show a different example value. A chart is a schematic shape whose text an author writes.
 
 ## How it works
 
 ```
-.ui source  →  parser  →  AST  →  renderer  →  HTML/CSS
+.ui source  →  parser  →  AST  →  validator  →  renderer  →  HTML/CSS
 ```
 
-- **`src/parser.js`** - tokenizes and parses the brace grammar into an AST (`{ type, label, props, children }`). Syntax only; it knows nothing about which element types or props are valid.
-- **`src/renderer.js`** - walks the AST and emits a standalone HTML document. Layout is delegated to the browser: `row`/`column` become flexbox, so there is no layout math in the code.
-- **`src/cli.js`** - the entry point wiring the two together.
+- **`src/parser.js`** - tokenizes and parses the brace grammar into an AST (`{ type, label, props, children }`). It handles syntax only. Which types and props are valid is left to the validator.
+- **`src/components/registry.js`** - one entry per type. An entry says what the type takes and how it renders, and carries its documentation. The stages after the parser read it, and so does docs-gen.
+- **`src/validate.js`** - checks the AST against the registry, catching problems such as an unknown prop or a bad value, and reports each one with its source line.
+- **`src/renderer.js`** - walks the AST and emits a standalone HTML document. Containers become flexbox or grid. That way, the browser does the layout. The fidelity stop selects the stylesheet, and the markup is the same for any stop. `src/components/style.js` holds the helpers and values the entries and stylesheets share.
+- **`src/flow/`** - flows. `vocabulary.js` holds the flow's node types, which the same validator checks. `validate.js` resolves the names, such as the screen a step shows and the node an edge leads to. `page.js` lays the flow out as a grid of rendered screens. `draw.js` runs in the browser, finds where each control landed and draws the edges.
+- **`src/docs-gen.js`** - writes `docs/dsl-reference.md` from the registry and the flow vocabulary. `node src/docs-gen.js --check` exits non-zero when the committed reference is out of date.
+- **`src/cli.js`** - the entry point wiring them together.
 
-The AST shape is the stable contract between the halves - it's what let the surface syntax change from indentation-based to brace-based without touching the renderer.
+The AST shape is the contract between the stages. That is how the syntax could change from indentation-based to brace-based without touching the renderer.
 
-For the full design - the planned validation stage, the component registry as single source of truth, and the decision records behind it - read [docs/engineering/architecture.md](docs/engineering/architecture.md). Note that the validator, registry, and doc generator described there are **planned, not yet implemented**; the code is authoritative for what exists today.
+For the design and the decisions behind it, read [docs/engineering/architecture.md](docs/engineering/architecture.md).
 
 ## Layout
 
-```
-src/                 parser.js · renderer.js · cli.js
-examples/            *.ui sample sources
-docs/engineering/    architecture.md · component-scope.md · build-plan.md
-docs/references/     source-links.md - links to the reference corpus (the third-party
-                     images themselves are not redistributed; see that file)
-build/               compiler output (git-ignored)
-```
+| Path | Contents |
+|---|---|
+| `src/` | `cli.js`, `parser.js`, `validate.js`, `renderer.js`, `docs-gen.js` |
+| `src/components/` | `registry.js` (the vocabulary), `style.js` |
+| `src/flow/` | `vocabulary.js`, `validate.js`, `page.js`, `draw.js` |
+| `examples/` | Sample sources. `acceptance/` holds screens and flows written from the reference corpus. |
+| `docs/dsl-reference.md` | The language reference (generated). |
+| `docs/engineering/` | `architecture.md`, `architecture-decisions.md`, `component-scope.md`, `build-plan.md` |
+| `docs/references/` | `source-links.md`, links to the reference corpus. That file explains why the third-party images themselves are not redistributed. |
+| `build/` | Compiler output (git-ignored). |
