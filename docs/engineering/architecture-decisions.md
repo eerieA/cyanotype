@@ -317,7 +317,9 @@ the stylesheet), and a label's (a bare `button` draws "Button"). ADR-003 had let
 validator fill defaults, but the validator as built only reads the tree. And reading
 a first generated page showed one gap a schema cannot fill: a label means a
 different thing on each type (drawn text on `tab`, a node's name on `to`), and the
-bare words "Label: required" say neither.
+bare words "Label: required" say neither. Nor did the page show how anything is
+written: that a flag is a bare word, where a label goes beside `to`'s `label:` prop,
+or that `span:` is written on a child of `columns` rather than on `columns`.
 
 **Decision:** Every entry carries `doc`, every prop carries `doc`, and an entry that
 takes a label carries `labelDoc`, what its label is. A prop's value default is
@@ -330,7 +332,16 @@ the icon names from the glyph table in `components/style.js`. docs-gen checks wh
 it prints: a missing `doc` or `labelDoc`, or a non-flag prop with neither `default:`
 nor `unset:`, is an error; a backticked bare word in any doc must name a type, prop,
 flag or enum value, and an `#anchor` link must name a heading on the page.
-`architecture.md` §3 records the entry shape.
+
+How a type is written is shown three ways. Each entry opens with a synopsis
+docs-gen derives from its schema (`tab "<label>" [icon:<text>] [active]`), and the
+synopsis alone says whether it takes a label and which children it takes
+(`[{ stage … }]`); below it, the label line says only what the label is and what an
+unwritten one stands for. An entry whose use needs context carries an `example`, a
+whole document that docs-gen checks compiles and uses the entry. And the grammar
+no entry can describe (a node's shape, quoting, comments, `x:`, the synopsis
+notation) is one hand-written section in `docs-gen.js`, whose prose and examples are
+checked like an entry's. `architecture.md` §3 records the entry shape.
 
 **Alternatives considered:**
 - *The validator fills defaults*, as ADR-003 allowed. Rejected: validation would
@@ -355,12 +366,27 @@ flag or enum value, and an `#anchor` link must name a heading on the page.
   guidance rather than a rule (a `tab` is valid in a plain `row`), and a parent that
   takes any children names none. It stays in prose, which the name check keeps from
   going stale.
+- *No examples, the grammar section alone.* Rejected: the label beside `to`'s
+  `label:` prop and a child prop's place are shown by a use and only described by
+  prose.
+- *An example on every entry.* Rejected: on `text` or `button` it repeats the
+  synopsis, and a required one would be written to fill the field.
+- *Examples quoted from the acceptance files.* Rejected: picking the smallest useful
+  subtree around a use is the hard part, and a type no target uses gets none.
+- *An example as a fragment docs-gen wraps in a document.* Rejected for flows: a
+  `to` resolves only against screens holding the control its `from:` names, so
+  docs-gen would invent them. A whole document is longer and checks the real thing.
+- *The synopsis beside a label line and a children line that both say whether.*
+  Rejected: each fact printed twice. Trimming the synopsis instead loses where the
+  label goes, its main use; trimming only the lines it covers fully leaves a
+  children line on some entries and not others.
 
 **Consequences:**
 - (+) Each default has one copy, which the renderer and the reference both read,
   and the reference's default column has no hole.
 - (+) A renamed or removed type, prop or heading breaks docs-gen instead of leaving
   a doc that names it.
+- (+) Every entry shows how it is written at no upkeep, and no example can go stale.
 - (−) `render` sees a node whose props include defaults, so it cannot tell a written
   `size:md` from an unwritten one. No entry needs to.
 - (−) A CSS keyword backticked in a doc must be hyphenated (`flex-end`) or happen to
@@ -369,3 +395,10 @@ flag or enum value, and an `#anchor` link must name a heading on the page.
   `default:` added to the flow vocabulary must be filled there too. None has one.
 - (−) docs-gen reads `components/style.js` for the glyph table, a second source
   beside the two vocabularies.
+- (−) Which entries carry an example is judgment, so a gap goes unnoticed; a missing
+  example leaves the page short, not wrong.
+- (−) A flow example is a whole document, screens included (18 lines for `to`).
+- (−) A synopsis spells out shared props in full, and a type taking a long list of
+  child types would have a long synopsis. None takes more than three.
+- (−) The syntax section is hand-written: its names and examples are checked, its
+  account of the grammar is not.

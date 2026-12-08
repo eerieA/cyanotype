@@ -212,6 +212,10 @@ button: {
   `render` and `ctx` parent-blind: positional rules live either in the stylesheet
   or in the parent's grant.
 
+- `example` (optional) → a whole document using the type, for an entry whose use
+  needs context to show (`span:` on a child of `columns`, `to` between two screens).
+  docs-gen prints it and checks it compiles.
+
 - `layer` (optional) → `'overlay'` marks a type drawn over its siblings rather than
   among them (`toast`). The renderer gathers a screen's overlay children into one
   layer after the rest, so the type places itself without the screen knowing it.
@@ -260,9 +264,12 @@ grant explicit. Each flag is declared once, with its `doc`, in the registry's
 than a flag with neither `default:` nor `unset:`, is an error. So is a backticked bare
 word in any doc that names no type, prop, flag or enum value, and an `#anchor` link to
 no heading on the page: a rename then breaks the generator instead of leaving prose
-that names what is gone. A shared prop set, the state flags and the icon names
-(`components/style.js`'s glyph table) are each printed once, under their own heading,
-and referred to from the entries that use them.
+that names what is gone. So is an `example`, or one in the hand-written syntax
+section, that does not compile or does not use what it illustrates. Each entry's
+synopsis is derived from its schema and is the only place the page says whether the
+entry takes a label and which children it takes. A shared prop set, the state flags
+and the icon names (`components/style.js`'s glyph table) are each printed once, under
+their own heading, and referred to from the entries that use them.
 
 ## 4. Target module layout
 

@@ -573,7 +573,18 @@ changes no output, and nobody reading the reference needs it.
 Defaults and what the registry holds for an author are settled, by trying the entry
 shape on `row`, `columns`, `text`, `button`, `tab` and `to` and reading the page
 docs-gen made of them. The shape is in `architecture.md` §3 and the reasons in
-ADR-008. Whether an entry carries an example source is still open.
+ADR-008. So is how a type is written: a synopsis on every entry, an `example` where
+its use needs context, and a hand-written syntax section.
+
+Until every entry has a `doc`, docs-gen leaves an undocumented entry off the page and
+names it on stderr, so 8.2 can go in batches with every run passing and the gap still
+visible. The filter goes with the last entry documented, and a missing `doc` becomes
+the error the done criteria ask for.
+
+Both layers stay on one page. If 8.2 makes it too long to scan, a generated contents
+list comes first; a split, if one is still needed, is by role rather than by layer.
+Layer 1 is where the vocabulary grows, a flow author needs both layers, and the name
+and anchor checks work within one page.
 
 The scoping below is kept as written.
 
@@ -610,8 +621,8 @@ built parts unbuilt (the registry entry "not yet implemented") go at the same ti
 **Done when:**
 
 - Every entry in the registry and in the flow vocabulary has a `doc`, as does every
-  prop, and every entry that takes a label has a `labelDoc`. A missing one is an error
-  when docs-gen runs.
+  prop, and every entry that takes a label has a `labelDoc`. A missing one, or an
+  `example` that does not compile, is an error when docs-gen runs.
 - `docs/dsl-reference.md` is generated, says so in its header, and covers every type:
   its role, label, children, props with their values and defaults, flags and child
   props.

@@ -89,6 +89,25 @@ const vocabulary = {
         unset: "no text",
       },
     },
+    example: `
+      screen "Inbox" {
+          button "Write back"
+      }
+
+      screen "Compose" {
+          text "Your reply"
+      }
+
+      flow "Reply" {
+          stage {
+              step "Inbox" {
+                  to "Compose" from:"Write back" label:"Tap"
+              }
+          }
+          stage {
+              step "Compose"
+          }
+      }`,
   },
 };
 

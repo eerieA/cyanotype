@@ -20,6 +20,10 @@
 // `labelDoc`, and an optional label's `labelDefault` is filled in the same way
 // as a prop's `default:`.
 //
+// An entry whose use needs context to show (what it sits in, or what its
+// children write) carries an `example`: a whole document that uses it, which
+// docs-gen prints and checks compiles.
+//
 // `childProps` are props a node takes because of its parent rather than its
 // type: `span:` on any child of `columns`, `anchor:` on any child of `screen`.
 // The parent declares them, so no child entry knows they exist. A child prop's
@@ -185,6 +189,17 @@ const registry = {
     label: "none",
     children: true,
     props: STACK_PROPS,
+    example: `
+      columns gap:16 {
+          sidebar span:1 {
+              tab "Orders" active
+              tab "Settings"
+          }
+          column span:3 {
+              heading "Orders"
+              text "Nothing to ship today."
+          }
+      }`,
     childProps: {
       // flex-basis 0 makes flex-grow divide the whole row by ratio, so no
       // child needs to know the others' spans. The wrapper is a one-cell grid
