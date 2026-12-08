@@ -6,65 +6,84 @@
 // Every entry's role is "flow", which validate.js reads to refuse x:. Each node
 // is named by its label (component-scope.md §4.1), and a copy would repeat it.
 
+// The props every node of the flow's grid takes: a step, a decision or a
+// terminal.
+const CAPTION = {
+  type: "string",
+  doc: "Text drawn in place of the node's name, where the two must differ: two nodes may draw the same text, "
+    + "but no two share a name.",
+  unset: "the name",
+};
+const ROW = {
+  type: "number",
+  doc: "The row of its column the node sits in, counted from 1. Nodes given one row stack in source order.",
+  unset: "the row after the column's previous node",
+};
+
 const vocabulary = {
   flow: {
     role: "flow",
+    doc: "A screen-flow diagram: how the file's screens lead to one another. "
+      + "Its `stage`s are its columns, drawn left to right.",
     label: "optional",
+    labelDoc: "The flow's title. Unwritten, no title.",
     children: ["stage"],
     props: {},
   },
 
-  // A column of the flow's grid, headed by its label and `id:` when it has
-  // either. Its decisions stack in the gap before it.
   stage: {
     role: "flow",
+    doc: "One column of the flow: its steps and terminals stack down it, and its decisions in the gap before it.",
     label: "optional",
+    labelDoc: "The column's heading. Unwritten, with no `id:` either, the column has no heading.",
     children: ["step", "decision", "terminal"],
     props: {
-      id: { type: "string" },
+      id: { type: "string", doc: "A number or code drawn before the heading.", unset: "no id" },
     },
   },
 
-  // A screen in the flow, named by the screen's label. `id:` is drawn as its
-  // badge, and `caption:` in place of its name where the two differ. `row:`
-  // places it in a row of its column other than the next.
   step: {
     role: "flow",
+    doc: "A screen in the flow, drawn as the screen itself with its caption and notes beneath it.",
     label: "required",
+    labelDoc: "The label of the screen it shows, which is also the step's name for a `to`.",
     children: ["to", "note"],
     props: {
-      id: { type: "string" },
-      caption: { type: "string" },
-      row: { type: "number" },
+      id: { type: "string", doc: "A badge drawn before the caption, such as 1A.", unset: "no badge" },
+      caption: CAPTION,
+      row: ROW,
     },
   },
 
-  // A branch point, drawn as a diamond with its name, or its caption, inside.
   decision: {
     role: "flow",
+    doc: "A branch point, drawn as a diamond with its name inside. Its `to`s are the options.",
     label: "required",
+    labelDoc: "Its name, which a `to` leads to it by.",
     children: ["to"],
     props: {
-      caption: { type: "string" },
-      row: { type: "number" },
+      caption: CAPTION,
+      row: ROW,
     },
   },
 
-  // Where the flow leaves the system. Nothing leads out of it.
   terminal: {
     role: "flow",
+    doc: "Where the flow leaves the system, such as to an outside site. Nothing leads out of it.",
     label: "required",
+    labelDoc: "Its name, which a `to` leads to it by.",
     children: false,
     props: {
-      caption: { type: "string" },
-      row: { type: "number" },
+      caption: CAPTION,
+      row: ROW,
     },
   },
 
-  // One line of prose under its node, in source order.
   note: {
     role: "flow",
+    doc: "One line of prose under its step, in source order: the reasoning the diagram carries.",
     label: "required",
+    labelDoc: "The line.",
     children: false,
     props: {},
   },

@@ -1,5 +1,8 @@
 // docs-gen: the vocabulary -> the author's reference, docs/dsl-reference.md.
 //
+//   node src/docs-gen.js           writes the reference
+//   node src/docs-gen.js --check   exits 1 if the committed one is out of date
+//
 // Everything printed comes from the registry (Layer 1), the flow vocabulary
 // (Layer 2) and the icon glyph table: an entry's `doc`, label and children,
 // and each prop's `doc`, value and what happens when it is not written. Screen
@@ -18,6 +21,8 @@
 // with a hyphen (`flex-end`) or not backticked. A `#anchor` link must name a
 // heading on the page.
 
+const fs = require("fs");
+const path = require("path");
 const { registry, STATE_FLAGS, sharedProps } = require("./components/registry");
 const { vocabulary } = require("./flow/vocabulary");
 const { GLYPHS } = require("./components/style");
@@ -79,12 +84,9 @@ const SYNTAX = [
 
 function generate(errors) {
   const names = knownNames();
-  const linkable = new Set([...documented(registry), ...documented(vocabulary)].map(([type]) => type));
-  const prose = (text, where) => checkedProse(text, where, names, linkable, errors);
+  const prose = (text, where) => checkedProse(text, where, names, errors);
 
-  const page = [
-    HEADER,
-    "# Cyanotype language reference",
+  const body = [
     "## Syntax",
     ...SYNTAX.map((part) => syntaxPart(part, prose, errors)),
     ...ROLES.flatMap(([role, heading]) => roleSection(role, heading, prose, errors)),
@@ -94,35 +96,29 @@ function generate(errors) {
     `### State flags\n\n${flagTable(prose, errors)}`,
     `### Icon names\n\n${iconNames()}`,
     "## Flows",
-    ...documented(vocabulary).map(([type, entry]) => entrySection(type, entry, prose, errors)),
-  ].join("\n\n") + "\n";
+    ...Object.entries(vocabulary).map(([type, entry]) => entrySection(type, entry, prose, errors)),
+  ].join("\n\n");
+  const page = [HEADER, "# Cyanotype language reference", contents(body), body].join("\n\n") + "\n";
 
   checkAnchors(page, errors);
   return page;
 }
 
-// Scaffolding while the entries are documented in batches: an entry with no
-// `doc` is left off the page, and the CLI names it on stderr so the gap stays
-// visible. Remove both, and let a missing `doc` be an error, once every entry
-// has one.
-const documented = (table) => Object.entries(table).filter(([, entry]) => entry.doc);
-const undocumented = () =>
-  [registry, vocabulary].flatMap((table) => Object.keys(table).filter((type) => !table[type].doc));
-
 function roleSection(role, heading, prose, errors) {
-  const entries = documented(registry).filter(([, entry]) => entry.role === role);
+  const entries = Object.entries(registry).filter(([, entry]) => entry.role === role);
   if (entries.length === 0) return [];
   return [`## ${heading}`, ...entries.map(([type, entry]) => entrySection(type, entry, prose, errors))];
 }
 
 function entrySection(type, entry, prose, errors) {
+  if (!entry.doc) errors.push(`${type}: has no doc`);
   for (const flag of entry.flags ?? [])
     if (!STATE_FLAGS[flag]) errors.push(`${type}: state flag '${flag}' is not in STATE_FLAGS`);
   const shared = Object.entries(sharedProps).filter(([, set]) => takesSet(entry, set));
   const own = ownProps(entry, shared.map(([, set]) => set));
   const parts = [
     `### \`${type}\``,
-    prose(entry.doc, type),
+    prose(entry.doc ?? "", type),
     codeBlock(synopsis(type, entry)),
   ];
   if (entry.label !== "none") parts.push(labelLine(type, entry, prose, errors));
@@ -138,6 +134,18 @@ function entrySection(type, entry, prose, errors) {
 function syntaxPart(part, prose, errors) {
   if (part.prose) return prose(part.prose, "syntax");
   return part.uses ? exampleBlock(part.code, part.uses, "syntax", errors) : codeBlock(part.code);
+}
+
+// One line per section, linking it and then each heading under it. Read off
+// the page, so it lists exactly the headings the page has.
+function contents(body) {
+  const sections = [];
+  for (const [, level, heading] of body.matchAll(/^(##|###) (.+)$/gm)) {
+    const item = `[${heading}](#${anchor(heading)})`;
+    if (level === "##") sections.push({ item, under: [] });
+    else sections[sections.length - 1].under.push(item);
+  }
+  return sections.map(({ item, under }) => `- ${item}${under.length ? `: ${under.join(", ")}` : ""}`).join("\n");
 }
 
 // The entry as an author writes it, in the notation SYNTAX's last part
@@ -267,19 +275,18 @@ function knownNames() {
 // A backticked bare word, optionally written as a prop (`gap:`, `span:1`).
 const NAME_REF = /`([a-z]+)(:[^`]*)?`/g;
 
-// Checks each backticked name in `text` and links those that are documented
-// types (a prop is never linked: it has no section of its own).
-function checkedProse(text, where, names, linkable, errors) {
+// Checks each backticked name in `text` and links those that are types (a
+// prop is never linked: it has no section of its own).
+function checkedProse(text, where, names, errors) {
   return text.replace(NAME_REF, (whole, name, asProp) => {
     if (!names.has(name)) {
       errors.push(`${where}: \`${name}\` in its doc names nothing in the language`);
       return whole;
     }
-    return !asProp && linkable.has(name) && registryOrFlowType(name) ? `[${whole}](#${name})` : whole;
+    const isType = name in registry || name in vocabulary;
+    return !asProp && isType ? `[${whole}](#${name})` : whole;
   });
 }
-
-const registryOrFlowType = (name) => name in registry || name in vocabulary;
 
 function checkAnchors(page, errors) {
   const headings = new Set([...page.matchAll(/^#+ (.+)$/gm)].map(([, h]) => anchor(h)));
@@ -287,16 +294,29 @@ function checkAnchors(page, errors) {
     if (!headings.has(target)) errors.push(`a link points at #${target}, which is no heading on the page`);
 }
 
+const REFERENCE = path.join(__dirname, "..", "docs", "dsl-reference.md");
+
+// Git may check the committed reference out with CRLF line ends, so the
+// comparison is of the text, not the bytes.
+function isCurrent(page) {
+  if (!fs.existsSync(REFERENCE)) return false;
+  return fs.readFileSync(REFERENCE, "utf8").replace(/\r\n/g, "\n") === page;
+}
+
 if (require.main === module) {
   const errors = [];
   const page = generate(errors);
-  const skipped = undocumented();
-  if (skipped.length) console.error(`docs-gen: left off the page, no doc yet: ${skipped.join(", ")}`);
   if (errors.length) {
     for (const e of errors) console.error(`docs-gen: ${e}`);
     process.exit(1);
   }
-  process.stdout.write(page);
+  if (process.argv.includes("--check")) {
+    if (isCurrent(page)) process.exit(0);
+    console.error("docs-gen: docs/dsl-reference.md is out of date; run node src/docs-gen.js");
+    process.exit(1);
+  }
+  fs.writeFileSync(REFERENCE, page);
+  console.error("docs-gen: wrote docs/dsl-reference.md");
 }
 
 module.exports = { generate };
