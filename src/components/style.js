@@ -1,4 +1,4 @@
-// Shared style helpers for the per-type emitters, and the stylesheet values
+// Shared style helpers for the registry's entries, and the stylesheet values
 // they share with the renderer's stylesheets, which interpolate them.
 
 // --- Type --------------------------------------------------------------------

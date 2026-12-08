@@ -170,7 +170,7 @@ See §6 and `component-scope.md` §5.
 Every component is one entry. This is the shape the whole architecture pivots on:
 
 ```js
-// components/registry.js  (illustrative - not yet implemented)
+// components/registry.js, simplified
 button: {
   role: 'control',
   doc: 'An action the user takes, such as submitting a form. Use `link` for ...',
@@ -192,7 +192,7 @@ button: {
 
 - `role` + `children` + `label` → the validator's structural rules.
 - `props` → per-prop validation (unknown prop caught; enum checked).
-- `render` → what the renderer calls (replaces today's `emitters` table entry).
+- `render` → what the renderer calls to draw a node.
 - `doc` → the prose that docs-gen emits: what the type is for, and when to choose it
   over its neighbour. Every prop carries a `doc` too, and an entry that takes a label
   carries `labelDoc`, what its label is, because a label is drawn text on one type
@@ -271,19 +271,18 @@ entry takes a label and which children it takes. A shared prop set, the state fl
 and the icon names (`components/style.js`'s glyph table) are each printed once, under
 their own heading, and referred to from the entries that use them.
 
-## 4. Target module layout
+## 4. Module layout
 
 ```
 src/
-  parser.js            # unchanged: text -> AST (syntax only)
-  validate.js          # NEW: AST + registry -> diagnostics; fills defaults
-  renderer.js          # SLIMMED: walks AST, delegates per-node to registry.render
-  cli.js               # wires parse -> validate -> render; prints diagnostics
+  parser.js            # text -> AST (syntax only)
+  validate.js          # AST + vocabulary -> diagnostics; never changes the tree
+  renderer.js          # walks the AST, fills defaults, calls each entry's render; holds the stops' stylesheets
+  cli.js               # wires parse -> validate -> render, or hands a flow file to flow/; prints diagnostics
   components/
-    registry.js        # NEW: the vocabulary. one entry per component.
-    style.js           # NEW: shared style helpers (containerStyle, SIZE_TO_FONT, esc) and the stylesheet geometry other code reads
-    theme.css.js       # NEW: the wireframe stylesheet (moved out of renderer)
-  docs-gen.js          # NEW: registry -> docs/dsl-reference.md
+    registry.js        # the vocabulary: one entry per component
+    style.js           # shared style helpers (containerStyle, SIZE_TO_FONT, esc), the stylesheet geometry other code reads, the icon glyphs
+  docs-gen.js          # registry + flow vocabulary -> docs/dsl-reference.md; --check compares
   flow/                # Layer 2: a file holding a flow -> one flow page
     vocabulary.js      # its node types, in the registry's shape
     validate.js        # checks screens and flows, then resolves every name a flow uses
@@ -292,6 +291,7 @@ src/
 docs/
   engineering/
     architecture.md      # this file
+    architecture-decisions.md  # the ADRs in full
     component-scope.md   # what the DSL must express, traced to the corpus
     build-plan.md        # what gets built in what order, and why that order
   references/            # the reference corpus
@@ -305,8 +305,9 @@ against the registry; `renderScreen()`, a screen's markup as it renders alone; a
 the stops' stylesheets. A flow page holds each screen's markup unchanged, inside a
 cell that is the flow's own markup.
 
-Each new file above exists because a stage needs it; `style.js`/`theme.css.js`
-just relocate code that already lives (tangled) inside `renderer.js`.
+Each file above exists because a stage needs it. The stops' stylesheets are the one
+part still inside `renderer.js`. Moving them to a `components/theme.css.js` of their
+own would change no output, and nothing needs it yet.
 
 ## 5. Architecture Decision Records
 
@@ -350,7 +351,7 @@ Recording these so they aren't silently designed-in later:
 |---|---|
 | Registry `render` closures grow into tangled HTML-in-JS again | Keep shared markup/style helpers in `style.js`; a registry entry should be a few lines, not a template engine. |
 | Validator and renderer read the registry differently and diverge | Single import, single shape; a smoke test compiles every example *through validate* so the two agree on every shipped component. |
-| Generated docs drift from code | docs-gen runs in the smoke test; a stale `dsl-reference.md` fails CI. Header says GENERATED. |
+| Generated docs drift from code | `node src/docs-gen.js --check` fails on a stale `dsl-reference.md`, and the smoke test runs it. Header says GENERATED. |
 | Scope creep into theming/responsive/motion | §6 is the contract; new scope needs a new ADR. |
 | Vocabulary grows by anecdote - every new reference adds types until the registry is a UI-kit catalogue | `component-scope.md`'s two-sighting rule: a construct enters only when two *independent* references show it. It is what keeps the inventory falsifiable rather than a matter of taste, and it has already been applied retrospectively. |
 | **Layer-2 positioning has no box-model answer.** Arrows between arbitrary boxes need absolute positions and routed paths - the one genuinely new engineering problem in ADR-004. | v1 uses an **author-placed grid**: the author declares stages and rows, the renderer places screens and routes orthogonal arrows. Deterministic, no layout engine, and it matches the corpus - all three flow references are built on a visible column grid. Auto-layout is deferred, not assumed. |

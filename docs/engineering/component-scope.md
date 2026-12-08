@@ -119,9 +119,10 @@ mixed-device flow entering the corpus reopens this under the two-sighting rule.
 
 ## 3. Layer 1 inventory - screen components
 
-Shipped today (`src/renderer.js` `emitters`): `screen`, `column`, `row`, `box`,
-`text`, `button`, `input`, `image`. Eight types. Everything below is measured against
-that baseline - including `screen` itself, which ships but has no canvas props yet.
+The inventory started from the eight types the first renderer drew: `screen`,
+`column`, `row`, `box`, `text`, `button`, `input` and `image`. The tables below say
+"shipped" for those, where the other types cite the corpus. The vocabulary as built is
+`src/components/registry.js`, and `docs/dsl-reference.md` documents it.
 
 ### 3.0 `screen` - the root
 
