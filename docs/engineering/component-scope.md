@@ -23,7 +23,7 @@ evidence in the others (§3.9):
 
 **Genre B - screen-flow diagrams.** A graph whose nodes are screens and whose edges
 are user transitions. `mobile-app-ux-journey` (6 named stages, phones as nodes,
-labeled diamond/pill transitions), `HealthMes` (two flows: "Notification" and
+labeled diamond and circle transitions), `HealthMes` (two flows: "Notification" and
 "Screen Map"), `sitemap-by-ed-moss` (hierarchy layout, numbered `1.0`/`2.1.1`
 addressing, a legend).
 
@@ -351,7 +351,7 @@ grows with the screens written, and is render-stage data, not vocabulary.
 | `select` | `modern-wireframe-design` "Yearly ⌄"/"Monthly ⌄"; `Accountability-buddy` sign-up dropdowns; `ecommerce/03` filter dropdowns ("Tea type ⌄"); `blogger-finance-dashboard` "Month View ⌄" |
 | `checkbox` | `low-fidelity-wireframe-flow` task lists; `Accountability-buddy` feedback form; `ecommerce/03` "Caffeinated"/"Decaffeinated"; `ecommerce/05` gift/newsletter opt-ins - the latter shows one checked and one unchecked, so a `checked` flag is required |
 | `radio` | `Accountability-buddy` feedback ("Very Satisfied" …); `ecommerce/06purchase` shipping method + payment option, each a filled dot in a bordered full-width row |
-| `toggle` | `mobile-app-ux-journey` transition pills read as toggles; `Accountability-buddy` settings |
+| `toggle` | `mobile-app-ux-journey`'s toggle switches, drawn in its yellow circles; `Accountability-buddy` settings |
 | `link` | `Restaurant/Menu` "Read more"; `modern-wireframe-design` "Sell all"; `iPad mini 8.3` footer nav; `ecommerce/*` footer columns; `pet-sitting/03` "View all"; `pet-sitting/04` "View more" |
 | `chip` | `ecommerce/02`,`03` tea-type filter row (one selected); `pet-sitting/04`,`05` pet-type row (one selected); `pet-sitting/06`,`07` attribute tags ("Junior", "Loves company"); `ecommerce/04` variant selector ("Loose leaf tea" / "Tea bags", one selected). Four independent references and the corpus's most common selection control after `button` - needs a `selected` flag |
 | `stepper` | `ecommerce/04product-details` "− 1 +" quantity; `ecommerce/05shopping-basket` "Quantity: − +". Second sighting promotes it out of the excluded list |
@@ -788,10 +788,19 @@ Six node/edge kinds and a screen reference. That is the whole layer.
 | `flow` | all three Genre B refs | the root of a flow document; `HealthMes` has two in one file, so a file holds ≥1 |
 | `stage` | `mobile-app-ux-journey`'s 6 numbered columns ("Onboarding Page", "Primary Stage", … "Post-Planning"); `sitemap`'s "PRIMARY NAVIGATION" / "SECONDARY NAVIGATION" bands | a named, ordered group of steps - also the v1 layout primitive (§6) |
 | `step` | every phone/watch/page node in all three refs | references a Layer-1 screen by name; carries an id (`1A`, `2B`, `5.6`) and an optional note |
-| `decision` | `mobile-app-ux-journey` diamonds ("SELECT RAIL STATION"); its circles ("TOGGLE BY LINES OR STATIONS", "SEARCH TRAIN LINES") | a branch point; edges out are the labeled options. The circles are in-screen actions with an icon, a distinct shape at one sighting, so they are written and drawn as decisions |
+| `decision` | `mobile-app-ux-journey` diamonds ("SELECT RAIL STATION"); its circles ("TOGGLE BY LINES OR STATIONS", "SEARCH TRAIN LINES") | a branch point; edges out are the labeled options. The circles are decisions too (below) |
 | `terminal` | `sitemap` "External Site" dashed boxes; `mobile-app-ux-journey` "PASS / PAYMENT PORTAL" | flow leaves the system |
 | `note` | the numbered bullet annotations under every node in `mobile-app-ux-journey` and `HealthMes`; `sitemap`'s "Includes: • Campaign • Calendar" and "ACCESSIBLE AFTER TASK HAS BEEN PUBLISHED" | prose attached to a step or an edge. Load-bearing: in `mobile-app-ux-journey` the notes carry most of the actual UX reasoning |
 | edge | all three | written `to` (below). Needs: a label (`"BUY / USE PASS"`), a style distinction for the `sitemap`'s dashed "accessible after" vs. solid navigation, and bidirectional (`sitemap` between Dashboard and Campaign). The last two wait for `sitemap`: neither verification target (§6) draws them |
+
+**The circles are decisions, at one sighting.** `mobile-app-ux-journey`'s circles mark
+a user action that changes the screen in place: a toggle between views, a search over
+the list. Its diamonds mark the choice that navigates. A reader needs that difference,
+but here each circle's label already carries it ("TOGGLE BY …", "SEARCH …"), as the
+labels carry the edge colours' mode (§4.1), and no other reference draws it. So a
+circle is written and drawn as a `decision`. A second reference that marks an in-place
+action apart from navigation reopens this. How that reference attaches the action, as
+a node, on the screen or as an edge back to it, decides the syntax.
 
 Two further facts the corpus forces:
 

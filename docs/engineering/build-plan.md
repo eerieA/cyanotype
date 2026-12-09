@@ -542,7 +542,7 @@ and from screen 4 up and down to the stacked pair.
 ### 7.4 `mobile-app-ux-journey` (fourth) - done
 
 The second target adds what the first does not have: named, numbered `stage`s with
-several screens each, `decision`s (diamonds and pills), `terminal`s, notes under every
+several screens each, `decision`s (diamonds and circles), `terminal`s, notes under every
 step, edges into and out of flow nodes rather than screens, and long edges that cross
 several stages. That last is `component-scope.md` §7's open question on routing
 quality, which is answered here, by what the render shows, and closed or restated
@@ -643,12 +643,11 @@ Three things the flow targets showed and Step 5 did not build. They come before 
 because two of them can change a target's source or its diagnostics, which Step 8
 measures.
 
-### 9.1 Pills (first)
+### 9.1 Circles (first)
 
-7.4 names `mobile-app-ux-journey`'s decisions as "diamonds and pills", and every
-decision is drawn as a diamond. Which of the reference's nodes are pills, and whether
-a pill is a different thing from a diamond or the same decision drawn another way, is
-decided against `component-scope.md` §2, as content or as appearance, the question 7.1
+7.4 names `mobile-app-ux-journey`'s decisions as "diamonds and circles", and every
+decision is drawn as a diamond. Whether a circle is a different thing from a diamond
+or the same decision drawn another way is decided against `component-scope.md` §2, as content or as appearance, the question 7.1
 asked of the edge colours. If it is content, the decision is recorded in
 `component-scope.md` §4 first and the acceptance file follows.
 
@@ -670,7 +669,7 @@ both targets' `wire` renders.
 
 **Done when:**
 
-- `mobile-app-ux-journey`'s pills are drawn as the reference draws them, or the
+- `mobile-app-ux-journey`'s circles are drawn as the reference draws them, or the
   decision that they are diamonds is recorded in `component-scope.md` §4 and 7.4's text
   follows it.
 - Two nodes drawing the same text produce a warning with a line number, and both
