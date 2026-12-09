@@ -73,7 +73,7 @@ flow "Notification" {
         }
     }
     stage {
-        step "Long Look Reply" id:4 caption:"Custom Long Look Notifications" {
+        step "Long Look Reply" id:4 caption:"Custom Long Look Notifications" like:"Long Look" {
             note "User can swipe down and reply or dismiss"
             to "Voice Message" from:"Reply with voice"
             to "Templates" from:"Reply with template"

@@ -633,7 +633,7 @@ stage ["<label>"] [id:<text>] [{ step | decision | terminal … }]
 A screen in the flow, drawn as the screen itself with its caption and notes beneath it.
 
 ```
-step "<label>" [id:<text>] [caption:<text>] [row:<number>] [{ to | note … }]
+step "<label>" [id:<text>] [caption:<text>] [like:<text>] [row:<number>] [{ to | note … }]
 ```
 
 **Label:** The label of the screen it shows, which is also the step's name for a [`to`](#to).
@@ -642,6 +642,7 @@ step "<label>" [id:<text>] [caption:<text>] [row:<number>] [{ to | note … }]
 |---|---|---|---|
 | `id:` | text | no badge | A badge drawn before the caption, such as 1A. |
 | `caption:` | text | the name | Text drawn in place of the node's name, where the two must differ: two nodes may draw the same text, but no two share a name. |
+| `like:` | text | a node drawing an earlier node's text gets a warning asking whether they are one node | The name of another node that draws the same text, to say the two are different nodes meant to look alike. |
 | `row:` | number | the row after the column's previous node | The row of its column the node sits in, counted from 1. Nodes given one row stack in source order. |
 
 ### `decision`
@@ -649,7 +650,7 @@ step "<label>" [id:<text>] [caption:<text>] [row:<number>] [{ to | note … }]
 A branch point, drawn as a diamond with its name inside. Its [`to`](#to)s are the options.
 
 ```
-decision "<label>" [caption:<text>] [row:<number>] [{ to … }]
+decision "<label>" [caption:<text>] [like:<text>] [row:<number>] [{ to … }]
 ```
 
 **Label:** Its name, which a [`to`](#to) leads to it by.
@@ -657,6 +658,7 @@ decision "<label>" [caption:<text>] [row:<number>] [{ to … }]
 | Prop | Takes | Unwritten | |
 |---|---|---|---|
 | `caption:` | text | the name | Text drawn in place of the node's name, where the two must differ: two nodes may draw the same text, but no two share a name. |
+| `like:` | text | a node drawing an earlier node's text gets a warning asking whether they are one node | The name of another node that draws the same text, to say the two are different nodes meant to look alike. |
 | `row:` | number | the row after the column's previous node | The row of its column the node sits in, counted from 1. Nodes given one row stack in source order. |
 
 ### `terminal`
@@ -664,7 +666,7 @@ decision "<label>" [caption:<text>] [row:<number>] [{ to … }]
 Where the flow leaves the system, such as to an outside site. Nothing leads out of it.
 
 ```
-terminal "<label>" [caption:<text>] [row:<number>]
+terminal "<label>" [caption:<text>] [like:<text>] [row:<number>]
 ```
 
 **Label:** Its name, which a [`to`](#to) leads to it by.
@@ -672,6 +674,7 @@ terminal "<label>" [caption:<text>] [row:<number>]
 | Prop | Takes | Unwritten | |
 |---|---|---|---|
 | `caption:` | text | the name | Text drawn in place of the node's name, where the two must differ: two nodes may draw the same text, but no two share a name. |
+| `like:` | text | a node drawing an earlier node's text gets a warning asking whether they are one node | The name of another node that draws the same text, to say the two are different nodes meant to look alike. |
 | `row:` | number | the row after the column's previous node | The row of its column the node sits in, counted from 1. Nodes given one row stack in source order. |
 
 ### `note`

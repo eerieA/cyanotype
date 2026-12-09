@@ -550,7 +550,7 @@ with what was found.
 
 **Done when, for each target (7.3, 7.4):**
 
-- The acceptance file validates with no diagnostics and renders, without a line of it
+- The acceptance file validates with no errors and renders, without a line of it
   edited. If it has to change, the change goes into `component-scope.md` first and
   the file follows.
 - Its render is checked against the reference image at `lofi`, and renders at `wire`.

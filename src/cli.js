@@ -46,10 +46,9 @@ function main() {
   const ast = parse(source);
   const flow = isFlowFile(ast);
   const diagnostics = flow ? validateFlowFile(ast) : validate(ast);
-  if (diagnostics.length > 0) {
-    for (const d of diagnostics) console.error(`${inPath}: Line ${d.line}: ${d.message}`);
-    process.exit(1);
-  }
+  for (const d of diagnostics)
+    console.error(`${inPath}: Line ${d.line}: ${d.warning ? "warning: " : ""}${d.message}`);
+  if (diagnostics.some((d) => !d.warning)) process.exit(1);
   const html = flow ? renderFlowPage(ast, fidelity) : render(ast, fidelity);
 
   if (outPath) {

@@ -873,7 +873,8 @@ text where the name has to differ. Both targets need it: `HealthMes`'s screens 3
 are different screens captioned alike, and `mobile-app-ux-journey` draws "SEARCH TRAIN
 LINES" on two decisions that lead to different places. So some names are drawn
 nowhere. ADR-006 rejected that for screen containers, because there it puts a flow
-concern into a screen; here the name lives in the flow.
+concern into a screen; here the name lives in the flow. `like:` names the other node,
+to say the two are meant to look alike (§7).
 
 **The grid is the stages, and rows are counted per column.** A `stage` is a column,
 drawn with its label and `id:` as a header, or with none when it has neither
@@ -984,9 +985,12 @@ first, then `mobile-app-ux-journey`.
   the one node drawn where the author wants it, as `sitemap` draws its circle
   ("ACCESS VIA 1.0 Dashboard, 4.0 Calendar"). Distinct nodes drawing the same text are
   a different case and stay legal (`mobile-app-ux-journey`'s two "SEARCH TRAIN LINES"
-  lead to different places); a validator warning on equal drawn text asks whether they
-  are one node, and also catches a copy error such as that reference's second "FIND
-  LOCAL OFFERS". Asking authors to think in graphs is in keeping with a language that
+  lead to different places). The validator warns on a node that draws an earlier
+  node's text, asking whether they are one node, unless its `like:` names a node that
+  draws the same text. The intended pairs carry `like:`, so the warnings left on
+  `mobile-app-ux-journey` are its copy errors: the second "FIND LOCAL OFFERS", and
+  screens 5A and 5B captioned "Rail Mode Landing" like 2A. The reference mark is not
+  built. Asking authors to think in graphs is in keeping with a language that
   already rejects their colours, and it pays for itself in §8's objective: "what leads
   to Trip Details?" has an answer only where each node exists once.
 - **Edges that skip a column.** `mobile-app-ux-journey`'s long edges turned out long

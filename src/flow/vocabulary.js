@@ -14,6 +14,14 @@ const CAPTION = {
     + "but no two share a name.",
   unset: "the name",
 };
+// Names are unique, so two nodes draw the same text only through caption:.
+// That is why caption: alone cannot say the likeness is meant, and like: does.
+const LIKE = {
+  type: "string",
+  doc: "The name of another node that draws the same text, to say the two are different nodes "
+    + "meant to look alike.",
+  unset: "a node drawing an earlier node's text gets a warning asking whether they are one node",
+};
 const ROW = {
   type: "number",
   doc: "The row of its column the node sits in, counted from 1. Nodes given one row stack in source order.",
@@ -51,6 +59,7 @@ const vocabulary = {
     props: {
       id: { type: "string", doc: "A badge drawn before the caption, such as 1A.", unset: "no badge" },
       caption: CAPTION,
+      like: LIKE,
       row: ROW,
     },
   },
@@ -63,6 +72,7 @@ const vocabulary = {
     children: ["to"],
     props: {
       caption: CAPTION,
+      like: LIKE,
       row: ROW,
     },
   },
@@ -75,6 +85,7 @@ const vocabulary = {
     children: false,
     props: {
       caption: CAPTION,
+      like: LIKE,
       row: ROW,
     },
   },

@@ -76,7 +76,7 @@ A node is its type, then on the same line its label, props and flags, then its c
 The language makes some choices for you, and writing against one is an error. Each is listed with its reason; [component-scope.md](docs/engineering/component-scope.md) §2 makes the full case.
 
 - **Elements say what they are.** There are no styling props such as colour or font. A `button variant:primary` is the main action on its screen, and how it is drawn is the renderer's job.
-- **A flow is a graph.** Each node exists once in a flow, under a name no other node has. A screen reached from three places is one node with three edges into it. That way, the source answers "what leads here?" with one list. Two different nodes may still draw the same text, with `caption:`.
+- **A flow is a graph.** Each node exists once in a flow, under a name no other node has. A screen reached from three places is one node with three edges into it. That way, the source answers "what leads here?" with one list. Two different nodes may still draw the same text, with `caption:`. The validator then warns that they may be one node, unless one names the other with `like:`.
 - **Flows are made of screens.** A flow's nodes are screens, decisions and terminals. Swimlanes and data stores belong to a flowchart tool.
 - **Static.** A screen shows one state. Two states of one screen are two screens differing by a flag, such as `open` or `selected`.
 - **Placeholders.** `x:3` means "and more like these", and `varies` makes each copy show a different example value. A chart is a schematic shape whose text an author writes.

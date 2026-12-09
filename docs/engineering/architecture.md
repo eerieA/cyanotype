@@ -146,6 +146,9 @@ flowchart LR
 | **render** | AST + fidelity stop → HTML | registry (`.render` per type), styling | grammar, source text |
 | **docs-gen** | registry → markdown | registry, flow vocabulary, icon glyph table | source text, HTML output |
 
+A diagnostic is an error, which stops the compile, or a warning, which is printed with
+its line and does not.
+
 The parser's ignorance of the vocabulary is deliberate, not an oversight: it means
 you can add a component or rename a prop without touching parsing, and you can swap
 the surface syntax without touching the vocabulary. Each half has exactly one

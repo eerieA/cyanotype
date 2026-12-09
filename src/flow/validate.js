@@ -15,6 +15,7 @@ const isFlowFile = (ast) => rootsOf(ast).some((r) => r.type === "flow");
 function validateFlowFile(ast) {
   const diagnostics = [];
   const report = (node, message) => diagnostics.push({ line: node.line, message });
+  const warn = (node, message) => diagnostics.push({ line: node.line, message, warning: true });
 
   const screens = new Map();
   for (const root of rootsOf(ast)) {
@@ -30,7 +31,7 @@ function validateFlowFile(ast) {
   }
 
   for (const root of rootsOf(ast))
-    if (root.type === "flow") resolveFlow(root, screens, report);
+    if (root.type === "flow") resolveFlow(root, screens, report, warn);
 
   return diagnostics.sort((a, b) => a.line - b.line);
 }
@@ -39,7 +40,7 @@ function validateFlowFile(ast) {
 // validate() has already reported, is skipped here rather than resolved.
 const NODE_TYPES = ["step", "decision", "terminal"];
 
-function resolveFlow(flow, screens, report) {
+function resolveFlow(flow, screens, report, warn) {
   const all = flow.children
     .filter((c) => c.type === "stage")
     .flatMap((stage) => stage.children.filter((c) => NODE_TYPES.includes(c.type) && c.label !== null));
@@ -54,6 +55,7 @@ function resolveFlow(flow, screens, report) {
     if (typeof row === "number" && !(Number.isInteger(row) && row >= 1))
       report(node, `row must be a whole number from 1`);
   }
+  checkDrawnText(all, nodes, report, warn);
 
   for (const node of all)
     for (const edge of node.children.filter((c) => c.type === "to" && c.label !== null)) {
@@ -67,6 +69,29 @@ function resolveFlow(flow, screens, report) {
       const problem = screen && sourceProblem(screen, edge.props.from);
       if (problem) report(edge, problem);
     }
+}
+
+// component-scope.md §7: two nodes drawing the same text may be one node drawn
+// twice, so the later one is warned about unless its like: names a node that
+// draws the same text. A warning does not stop the compile.
+const drawnText = (node) => node.props.caption ?? node.label;
+
+function checkDrawnText(all, nodes, report, warn) {
+  const firstDrawing = new Map();
+  for (const node of all) {
+    const text = drawnText(node);
+    const like = node.props.like;
+    if (typeof like === "string") {
+      const twin = nodes.get(like);
+      if (!twin || twin === node) report(node, `like: names no other node in this flow: '${like}'`);
+      else if (drawnText(twin) !== text) report(node, `like: names '${like}', which draws "${drawnText(twin)}", not "${text}"`);
+    }
+    const first = firstDrawing.get(text);
+    if (!first) firstDrawing.set(text, node);
+    else if (typeof like !== "string")
+      warn(node, `'${first.label}' on line ${first.line} also draws "${text}"; `
+        + `if they are one node, write it once, and if not, add like:"${first.label}"`);
+  }
 }
 
 // ADR-006: the quoted label must name exactly one element the author wrote in

@@ -177,7 +177,7 @@ flow "Wayfinding Application" {
         decision "SELECT RAIL STATION" row:1 {
             to "Rail Station Details"
         }
-        decision "SEARCH TRAIN LINES (bus)" caption:"SEARCH TRAIN LINES" {
+        decision "SEARCH TRAIN LINES (bus)" caption:"SEARCH TRAIN LINES" like:"SEARCH TRAIN LINES" {
             to "SELECT BUS STATION"
         }
         decision "SELECT BUS STATION" row:2 {
@@ -206,7 +206,7 @@ flow "Wayfinding Application" {
         decision "SELECT RAILTRIP" row:1 {
             to "Rail Route Details"
         }
-        decision "TOGGLE BY NOW OR FULL SCHEDULE (bus)" caption:"TOGGLE BY NOW OR FULL SCHEDULE" {
+        decision "TOGGLE BY NOW OR FULL SCHEDULE (bus)" caption:"TOGGLE BY NOW OR FULL SCHEDULE" like:"TOGGLE BY NOW OR FULL SCHEDULE" {
             to "SELECT BUS TRIP"
         }
         decision "SELECT BUS TRIP" row:2 {
@@ -235,7 +235,7 @@ flow "Wayfinding Application" {
         decision "CONFIRM TRIP" row:1 {
             to "Trip Details"
         }
-        decision "TOGGLE BY LINE VIEW AND STATUS (bus)" caption:"TOGGLE BY LINE VIEW AND STATUS" {
+        decision "TOGGLE BY LINE VIEW AND STATUS (bus)" caption:"TOGGLE BY LINE VIEW AND STATUS" like:"TOGGLE BY LINE VIEW AND STATUS" {
             to "CONFIRM TRIP"
         }
         step "Trip Details" id:6A {
