@@ -63,10 +63,18 @@ const FLOW_CSS = `
 // flow's text keeps its size. zoom, not a transform, so the grid and the
 // script both see the screen's smaller box. The caption keeps a width of its
 // own, which a thumbnail is too narrow to wrap it at.
+//
+// The fraction is per frame: preset. A watch's canvas is half a phone's, so it
+// is drawn at twice the scale, as wide as a phone's thumbnail and its caption,
+// as HealthMes draws it. Its bezel is drawn half as thick, so that zoomed it
+// weighs what a phone's does. Tablet and desktop keep the default until a flow
+// drawn with one shows what it needs.
 const FLOW_STOPS = {
   lofi: "",
   wire: `
   .flow-node > .frame, .flow-node > .screen { zoom: 0.4; }
+  .flow-node > .frame:has(> .frame-watch) { zoom: 0.8; }
+  .flow-node > .frame > .frame-watch { box-shadow: 0 0 0 4px #333; }
   .flow-node .flow-caption { min-width: 200px; }
   .flow-grid { column-gap: 72px; }
 `,

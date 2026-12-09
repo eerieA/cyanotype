@@ -911,7 +911,7 @@ stylesheet at the render stage. It never appears in the AST and never adds vocab
 
 | Stop | Corpus anchor | Rendering |
 |---|---|---|
-| `wire` | `sitemap-by-ed-moss`'s node screens | grey boxes, no real text - labels become bars; the one accent kept, as the sitemap keeps its publish pill. In a flow, screens are drawn as thumbnails while the flow's own text (stage headers, captions, notes, node names) stays real text at full size, as the sitemap's node names do |
+| `wire` | `sitemap-by-ed-moss`'s node screens | grey boxes, no real text - labels become bars; the one accent kept, as the sitemap keeps its publish pill. In a flow, screens are drawn as thumbnails while the flow's own text (stage headers, captions, notes, node names) stays real text at full size, as the sitemap's node names do. A thumbnail's scale is per `frame:` preset: a watch, whose canvas is half a phone's, is drawn at twice a phone's scale, as wide as its caption as `HealthMes` draws it. Tablet and desktop take a phone's scale until a flow drawn with one shows what it needs |
 | `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu`; `ecommerce/*`, `pet-sitting/*` for images | real text, grey fills, image boxes as plain grey fills naming their content, a single unbranded accent; a red suit's red is content, not accent |
 | `mid` | `modern-wireframe-design` | type scale, spacing scale (the padding `padded` and each component stand for; a written `gap:` or `pad:` is the author's and stays), restrained palette, schematic charts |
 

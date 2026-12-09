@@ -555,7 +555,7 @@ with what was found.
   the file follows.
 - Its render is checked against the reference image at `lofi`, and renders at `wire`.
 
-## 8. Step 6 - the reference an author reads
+## 8. Step 6 - the reference an author reads - done
 
 Everything the plan specified is now built except one module of `architecture.md` §4:
 `docs-gen.js`, which turns the vocabulary into `docs/dsl-reference.md`. Until it exists,
@@ -637,7 +637,7 @@ built, so the reference mark that would give back a copy's layout is not promise
   `smoke` runs it.
 - The README lists no vocabulary, and every command in it runs as written.
 
-## 9. Step 7 - what the targets left
+## 9. Step 7 - what the targets left - done
 
 Three things the flow targets showed and Step 5 did not build. They come before Step 8
 because two of them can change a target's source or its diagnostics, which Step 8
