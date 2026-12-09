@@ -1,0 +1,48 @@
+{
+  "edge-forward": {
+    "The \"Voice Message\" screen (step 5).": true,
+    "Voice Message (screen 5)": true,
+    "It leads to the \"Voice Message\" screen (step 5).": true,
+    "Screen 5, \"Voice Message\" (reply on message with voice)": true
+  },
+  "edge-back": {
+    "The \"Reply with template\" button on the Long Look Reply screen.": true,
+    "The \"Reply with template\" button on the \"Long Look Reply\" screen.": true,
+    "\"Reply with template\" on screen 4 (Custom Long Look Notifications: User can swipe down and reply or dismiss)": true,
+    "The \"Reply with template\" control, on screen 4 (Custom Long Look Notifications: user can swipe down and reply or dismiss).": true,
+    "The \"Reply with template\" control, on screen 4 (Custom Long Look Notifications: User can swipe down and reply or dismiss).": true
+  },
+  "edge-label": {
+    "Swipe up": true
+  },
+  "dead-end": {
+    "Dismiss": true,
+    "Screen 4 is \"Long Look Reply\" (step id:4), which has the buttons \"Reply with voice\", \"Reply with template\", and \"Dismiss\". Arrows from it go from \"Reply with voice\" and \"Reply with template\", so the button with no arrow is \"Dismiss\".\n\n**Dismiss**": true,
+    "Screen with id 4 is \"Long Look Reply\", with buttons \"Reply with voice\", \"Reply with template\", and \"Dismiss\". Arrows leave from \"Reply with voice\" and \"Reply with template\", so \"Dismiss\" has none.\n\n**Dismiss**": true,
+    "Screen 4 is \"Long Look Reply\" (step id:4). Its arrows start from \"Reply with voice\" and \"Reply with template\", so the button with no arrow is:\n\nDismiss": true,
+    "Screen 4 (id:4) is \"Long Look Reply\". Its arrows leave from \"Reply with voice\" and \"Reply with template\", so the button with no arrow is \"Dismiss\".\n\n**Dismiss**": true
+  },
+  "membership": {
+    "Voice Message": false,
+    "Screens 5 (Voice Message) and 6 (Templates)": true,
+    "Screen 5 (Voice Message) and Screen 6 (Templates)": true
+  },
+  "contents": {
+    "Cancel, Done": true,
+    "Cancel and Done": true
+  },
+  "state": {
+    "Reply with voice": true
+  },
+  "count": {
+    "6": true
+  },
+  "caption": {
+    "\"Long Look\" and \"Long Look Reply\" share the caption \"Custom Long Look Notifications\".": true,
+    "Screens 3 and 4 share the caption \"Custom Long Look Notifications\" (their descriptions differ).": true,
+    "Screens 3 and 4 share the caption \"Custom Long Look Notifications\".": true
+  },
+  "note": {
+    "User create tempates on iPhone": true
+  }
+}

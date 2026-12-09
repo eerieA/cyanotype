@@ -1,0 +1,64 @@
+# Legibility measurement
+
+How legible a design is to an agent, format by format: each item is written in several
+formats, an agent answers fixed questions about each version, and each version gets an
+accuracy beside its token cost. `docs/engineering/component-scope.md` §8 holds the
+results and says how a token cost is measured.
+
+## The set
+
+| Item | Version in Cyanotype | Why it is in the set |
+|---|---|---|
+| `healthmes-notification` | `examples/acceptance/healthmes-notification.ui` | Flow target, small |
+| `mobile-app-ux-journey` | `examples/acceptance/mobile-app-ux-journey.ui` | Flow target, large, with decisions |
+| `pet-sitters-list` | `examples/acceptance/pet-sitters-list.ui` | Dense screen, the one over the §8 budget |
+| `card-phase-03` | `examples/acceptance/card-phase-03.ui` | Sparse screen, the lowest §8 ratio |
+
+Each item's folder holds its questions, its grades and every version but the Cyanotype
+one, which stays in `examples/acceptance/`.
+
+## Questions
+
+`questions.json` lists ten questions per item, each with its answer (`a`). An answer
+that is a list is a set, and every member is needed. The questions and answers were
+written from the reference images, not from any version, so no question is fitted to
+one format. Where the reference and a version disagree, the reference is the answer,
+including the reference's own copy errors.
+
+## Asking
+
+```bash
+node measure/legibility/ask.mjs <version file> measure/legibility/<item>/questions.json
+```
+
+Each question is asked five times, by Sonnet, in a fresh session with no tools, in an
+empty directory, with the version on standard input and nothing else: no description
+of the format. The raw answers go to `build/legibility/<item>/<version>.json`.
+
+## Scoring
+
+```bash
+node measure/legibility/score.mjs <item> <version file name>
+```
+
+An answer is right when it names the same things as the key, under whatever name the
+version gives them. "Long Look Reply" is the reference's screen 4, and extra
+explanation around a right answer costs nothing. That takes judgment, which a string
+match cannot do, so a person grades each distinct answer once in the item's
+`grades.json`, and the script counts. Answers repeat across the five asks, so the
+distinct ones are few.
+
+A set answer is all or nothing. On `healthmes-notification`, "which screens have a
+Cancel control?" was answered "Voice Message" five times from the `.ui`, because
+Templates writes its Cancel as `text`. Partial credit would hide the miss the question
+exists to catch.
+
+"Not shown" is wrong, and is counted apart from the other wrong answers. A format that
+leaves a fact out and one that misleads score the same, but are not the same failure.
+
+## What each version leaves out
+
+| Item | Version | Left out |
+|---|---|---|
+| `healthmes-notification` | Cyanotype | The swipe glyph between screens 3 and 4, as an edge label |
+| `healthmes-notification` | Mermaid | The watch frame; the layout inside each screen; the swipe glyph, as an edge label |

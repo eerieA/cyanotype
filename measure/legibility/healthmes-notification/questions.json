@@ -1,0 +1,12 @@
+[
+  { "id": "edge-forward", "q": "Where does \"Reply with voice\" on screen 4 lead?", "a": "Voice Message (screen 5)" },
+  { "id": "edge-back", "q": "Which control leads to the Templates screen, and on which screen is it?", "a": "Reply with template, on screen 4" },
+  { "id": "edge-label", "q": "What does the user do to get from screen 3 to screen 4?", "a": "Swipe up" },
+  { "id": "dead-end", "q": "Which button on screen 4 has no arrow leading from it?", "a": "Dismiss" },
+  { "id": "membership", "q": "Which screens have a Cancel control?", "a": ["Voice Message", "Templates"] },
+  { "id": "contents", "q": "What buttons does the Voice Message screen have?", "a": ["Cancel", "Done"] },
+  { "id": "state", "q": "Which button on the Templates screen is emphasised over the others?", "a": "Reply with voice" },
+  { "id": "count", "q": "How many screens does the Notification flow have?", "a": "6" },
+  { "id": "caption", "q": "Which two screens share a caption, and what is it?", "a": "Screens 3 and 4, Custom Long Look Notifications" },
+  { "id": "note", "q": "What does the note under the Templates screen say?", "a": "User create tempates on iPhone" }
+]

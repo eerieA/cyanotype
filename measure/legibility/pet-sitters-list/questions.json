@@ -1,0 +1,12 @@
+[
+  { "id": "count", "q": "How many pet sitters are listed?", "a": "9" },
+  { "id": "sections", "q": "What sections are the sitters grouped into?", "a": ["Top rated", "In your area", "New pet sitters"] },
+  { "id": "lookup", "q": "Which section is Alice in?", "a": "In your area" },
+  { "id": "compare", "q": "Which rated sitter has the lowest rating?", "a": "Paul (3.9)" },
+  { "id": "absence", "q": "Which sitter has no rating?", "a": "Anders" },
+  { "id": "value", "q": "How many reviews does Alice have?", "a": "1,504" },
+  { "id": "position", "q": "Which sitter is to the right of Anu?", "a": "Brett" },
+  { "id": "state", "q": "Which tab in the bottom navigation is selected?", "a": "HOME" },
+  { "id": "label", "q": "What is the placeholder text in the search field?", "a": "Enter your location" },
+  { "id": "action", "q": "What does the button in the banner at the bottom say?", "a": "Join!" }
+]

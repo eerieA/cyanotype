@@ -1,0 +1,41 @@
+flowchart LR
+    subgraph s1["1 Home Screen: Screen with all applications"]
+        s1apps["Grid of app icons"]
+    end
+    subgraph s2["2 Short Look Notifications: Here we show icon and app name"]
+        s2icon["App icon"]
+        s2title["Title string"]
+        s2app["APP NAME"]
+    end
+    subgraph s3["3 Custom Long Look Notifications: Details screen"]
+        s3avatar["Avatar"]
+        s3app["APP NAME"]
+        s3sender["Sender"]
+        s3message["Message text"]
+    end
+    subgraph s4["4 Custom Long Look Notifications: User can swipe down and reply or dismiss"]
+        s4voice["Reply with voice"]
+        s4template["Reply with template"]
+        s4dismiss["Dismiss"]
+    end
+    subgraph s5["5 Voice Message: Reply on message with voice"]
+        s5message["Message text"]
+        s5wave["Voice waveform"]
+        s5cancel["Cancel"]
+        s5done["Done"]
+    end
+    subgraph s6["6 Templates: User create tempates on iPhone"]
+        s6cancel["Cancel"]
+        s6one["Template 1"]
+        s6two["Template 2"]
+        s6voice["Reply with voice"]
+    end
+
+    s1 --> s2
+    s2 --> s3
+    s3 -- "Swipe up" --> s4
+    s4voice --> s5
+    s4template --> s6
+
+    classDef primary stroke-width:3px
+    class s4dismiss,s5done,s6voice primary

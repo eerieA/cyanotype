@@ -1,0 +1,12 @@
+[
+  { "id": "edge-forward", "q": "Where does the SEARCH button on Start Page lead?", "a": ["SEARCH TRAIN LINES", "SEARCH BY DESTINATION ADDRESS"] },
+  { "id": "edge-back", "q": "What leads directly to Trip Details?", "a": "The CONFIRM TRIP decision" },
+  { "id": "edge-control", "q": "Which row on Rail Mode Landing (2A) leads to SELECT RAIL STATION?", "a": "RAIL STATION / LINE #2" },
+  { "id": "reach", "q": "From which screens can a user reach Bus Station Details through SELECT BUS STATION?", "a": ["Bus Mode Landing (2B)", "Mixed Search Results (3B)"] },
+  { "id": "membership", "q": "Which screens have a CONFIRM TRIP button?", "a": ["5A", "5B"] },
+  { "id": "control-to-decision", "q": "Which control on Trip Details leads to RESPOND TO OFFERS?", "a": "OFFERS" },
+  { "id": "stage", "q": "Which stage is Rail Station Details in?", "a": "Station / Stop Details" },
+  { "id": "caption", "q": "Which screens are captioned \"Rail Mode Landing\"?", "a": ["2A", "5A", "5B"] },
+  { "id": "endpoint", "q": "Where does EXPLORE LOCAL AREA lead?", "a": "FIND LOCAL OFFERS" },
+  { "id": "note", "q": "According to its notes, what can the user determine on Mixed Search Results?", "a": "Which mode is best to get to their destination" }
+]
