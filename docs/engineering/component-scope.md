@@ -802,6 +802,19 @@ circle is written and drawn as a `decision`. A second reference that marks an in
 action apart from navigation reopens this. How that reference attaches the action, as
 a node, on the screen or as an edge back to it, decides the syntax.
 
+**A second sighting, of the meaning only.** `ever-accountable-sign-up` is a Figma
+prototype, its edges read from the file's prototype data. Its in-place actions (a
+radio button, the plan toggle, a tap on a field) each open a state of the same screen,
+a frame named "Screen | State". Figma draws those edges as it draws navigation. So the
+difference shows only in the frame names, and three frames reuse another frame's name
+exactly. It agrees with `mobile-app-ux-journey` that an in-place action is not
+navigation. It disagrees on where the action attaches, to a state of the screen rather
+than to a node between screens. It also shows the cost of states as nodes. The gender
+screen's radio buttons take 11 edges between its states, each state repeats the
+screen's back edge, and one state has no edge into it. So this reopens nothing yet. If
+a construct follows, the evidence points at a step with named states reached from its
+own controls, not at an `action` node.
+
 Two further facts the corpus forces:
 
 **Edges may target an element inside a screen, not just the screen.** In

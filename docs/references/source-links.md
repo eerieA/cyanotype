@@ -8,6 +8,12 @@ https://www.behance.net/gallery/113094173/Accountability-buddy-Productivity-App
 Restaurant-ui-ux/
 https://www.figma.com/design/kwv3fqvvssmcpYojB0yson/Restaurant-ui-ux-case-study-wireframe---low-fidelity---high-fidelity--Community-?node-id=0-1&p=f&t=3NRp2srEYgLBcG6I-0
 
+ever-accountable-sign-up/
+by Garrett Hammonds on Behance
+https://www.behance.net/gallery/140593455/Sign-Up-Flow-Mockup-Ever-Accountable?tracking_source=search_projects|ux+design+flow&l=688
+Figma prototype preview
+https://www.figma.com/proto/fWGum4Y8QsD8yKaG78H1ee/Ever-Accountable-Sign-up-Flow-Mockup?page-id=0%253A1&node-id=2%253A20&viewport=469%252C48%252C1&scaling=scale-down&starting-point-node-id=2%253A20
+
 Ecommerce website wireframe.pdf
 ecommerce-website-wireframe/   (screens extracted from the PDF as images)
 https://miro.com/templates/ecommerce-website-wireframe/
