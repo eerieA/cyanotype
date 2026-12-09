@@ -46,7 +46,7 @@ screen "Voice Message" frame:watch {
 
 screen "Templates" frame:watch {
     column gap:6 {
-        text "Cancel"
+        button "Cancel"
         button "Template 1"
         button "Template 2"
         button "Reply with voice" variant:primary

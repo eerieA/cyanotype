@@ -13,26 +13,31 @@
     "The \"Reply with template\" control, on screen 4 (Custom Long Look Notifications: User can swipe down and reply or dismiss).": true
   },
   "edge-label": {
-    "Swipe up": true
+    "Swipe up": true,
+    "Swipe up (on the Long Look screen, to reach Long Look Reply).": true
   },
   "dead-end": {
     "Dismiss": true,
     "Screen 4 is \"Long Look Reply\" (step id:4), which has the buttons \"Reply with voice\", \"Reply with template\", and \"Dismiss\". Arrows from it go from \"Reply with voice\" and \"Reply with template\", so the button with no arrow is \"Dismiss\".\n\n**Dismiss**": true,
     "Screen with id 4 is \"Long Look Reply\", with buttons \"Reply with voice\", \"Reply with template\", and \"Dismiss\". Arrows leave from \"Reply with voice\" and \"Reply with template\", so \"Dismiss\" has none.\n\n**Dismiss**": true,
     "Screen 4 is \"Long Look Reply\" (step id:4). Its arrows start from \"Reply with voice\" and \"Reply with template\", so the button with no arrow is:\n\nDismiss": true,
-    "Screen 4 (id:4) is \"Long Look Reply\". Its arrows leave from \"Reply with voice\" and \"Reply with template\", so the button with no arrow is \"Dismiss\".\n\n**Dismiss**": true
+    "Screen 4 (id:4) is \"Long Look Reply\". Its arrows leave from \"Reply with voice\" and \"Reply with template\", so the button with no arrow is \"Dismiss\".\n\n**Dismiss**": true,
+    "Screen 4 is \"Long Look Reply\" (id:4), with buttons Reply with voice, Reply with template, and Dismiss. Arrows lead from \"Reply with voice\" and \"Reply with template\", so the button with no arrow is Dismiss.\n\n**Dismiss**": true
   },
   "membership": {
     "Voice Message": false,
     "Screens 5 (Voice Message) and 6 (Templates)": true,
-    "Screen 5 (Voice Message) and Screen 6 (Templates)": true
+    "Screen 5 (Voice Message) and Screen 6 (Templates)": true,
+    "Voice Message, Templates": true
   },
   "contents": {
     "Cancel, Done": true,
     "Cancel and Done": true
   },
   "state": {
-    "Reply with voice": true
+    "Reply with voice": true,
+    "\"Reply with voice\"": true,
+    "\"Reply with voice\" is the button emphasised over the others, since it is the only one with variant:primary.": true
   },
   "count": {
     "6": true

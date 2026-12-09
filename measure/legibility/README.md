@@ -48,15 +48,25 @@ match cannot do, so a person grades each distinct answer once in the item's
 `grades.json`, and the script counts. Answers repeat across the five asks, so the
 distinct ones are few.
 
-A set answer is all or nothing. On `healthmes-notification`, "which screens have a
-Cancel control?" was answered "Voice Message" five times from the `.ui`, because
-Templates writes its Cancel as `text`. Partial credit would hide the miss the question
-exists to catch.
+A set answer is all or nothing. While `healthmes-notification.ui` wrote Templates'
+Cancel as `text` (see the corrections below), "which screens have a Cancel control?"
+was answered "Voice Message" five times. Partial credit would have scored that half
+right and hidden the miss the question exists to catch.
 
 "Not shown" is wrong, and is counted apart from the other wrong answers. A format that
 leaves a fact out and one that misleads score the same, but are not the same failure.
 
-## What each version leaves out
+## Versions
+
+Each version is checked against the reference. Where it disagrees, it is corrected and
+re-asked, however the disagreement was found, and the correction is listed here. A
+version that agrees with the reference is never changed to suit a question.
+
+- `healthmes-notification.ui`: Templates' Cancel, which the reference draws as the
+  watch's dismiss control, was `text` and is a `button`.
+
+What each version leaves out:
+
 
 | Item | Version | Left out |
 |---|---|---|
