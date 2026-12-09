@@ -793,27 +793,23 @@ Six node/edge kinds and a screen reference. That is the whole layer.
 | `note` | the numbered bullet annotations under every node in `mobile-app-ux-journey` and `HealthMes`; `sitemap`'s "Includes: • Campaign • Calendar" and "ACCESSIBLE AFTER TASK HAS BEEN PUBLISHED" | prose attached to a step or an edge. Load-bearing: in `mobile-app-ux-journey` the notes carry most of the actual UX reasoning |
 | edge | all three | written `to` (below). Needs: a label (`"BUY / USE PASS"`), a style distinction for the `sitemap`'s dashed "accessible after" vs. solid navigation, and bidirectional (`sitemap` between Dashboard and Campaign). `siteflow-player-veronika-nagy` sights both. Its legend names three edge kinds, primary, secondary and menu flow, and its dashed secondary edges are the conditional ones ("if b"). Its edges are mostly unlabelled, so the line style alone carries the kind, which makes it content (§2), but the two references disagree on what the kinds are. Its bidirectional edges join Home Page and Gateway, and Queue (empty) and Queue (full). The last two needs wait for a verification target: neither (§6) draws them |
 
-**The circles are decisions, at one sighting.** `mobile-app-ux-journey`'s circles mark
-a user action that changes the screen in place: a toggle between views, a search over
-the list. Its diamonds mark the choice that navigates. A reader needs that difference,
-but here each circle's label already carries it ("TOGGLE BY …", "SEARCH …"), as the
-labels carry the edge colours' mode (§4.1), and no other reference draws it. So a
-circle is written and drawn as a `decision`. A second reference that marks an in-place
-action apart from navigation reopens this. How that reference attaches the action, as
-a node, on the screen or as an edge back to it, decides the syntax.
-
-**A second sighting, of the meaning only.** `ever-accountable-sign-up` is a Figma
-prototype, its edges read from the file's prototype data. Its in-place actions (a
-radio button, the plan toggle, a tap on a field) each open a state of the same screen,
-a frame named "Screen | State". Figma draws those edges as it draws navigation. So the
-difference shows only in the frame names, and three frames reuse another frame's name
-exactly. It agrees with `mobile-app-ux-journey` that an in-place action is not
-navigation. It disagrees on where the action attaches, to a state of the screen rather
-than to a node between screens. It also shows the cost of states as nodes. The gender
-screen's radio buttons take 11 edges between its states, each state repeats the
-screen's back edge, and one state has no edge into it. So this reopens nothing yet. If
-a construct follows, the evidence points at a step with named states reached from its
-own controls, not at an `action` node.
+**In-place actions attach to states of a screen.** `mobile-app-ux-journey`'s circles
+mark a user action that changes the screen in place, a toggle between views or a search
+over the list, and its diamonds mark the choice that navigates. Each circle's label
+already carries that difference ("TOGGLE BY …", "SEARCH …"), as the labels carry the
+edge colours' mode (§4.1). It draws no state for a circle to lead to, so a circle is
+written and drawn as a `decision`. Two other references draw the action as a change to
+a state of the same screen. `site-flows-jason-kreider` badges each Dashboard with its
+state (NORMAL, INCIDENT), and an "End Incident" pill sits on the edge from INCIDENT back
+to NORMAL. `ever-accountable-sign-up` is a Figma prototype, its edges read from the
+file's prototype data. Its radio button, plan toggle and field taps each lead to a frame
+named "Screen | State". Neither marks the action itself apart from navigation:
+`site-flows-jason-kreider` draws the same pill on "Edit member", which leads to another
+screen. The target marks it, another state of the same screen. So if a construct
+follows, it is a step with named states and an edge to a state `from:` its control, not
+an `action` node. `ever-accountable-sign-up` also shows the cost of drawing each state
+as a node. The gender screen's radio buttons take 11 edges between its states, each
+state repeats the screen's back edge, and one state has no edge into it.
 
 Two further facts the corpus forces:
 
