@@ -1,0 +1,75 @@
+@startsalt
+{
+  {+
+    { {+ Name } | {+ Preferences } }
+    Target FP
+    <size:40>232  /800
+    { Hands | <size:20>1/3 | . | Discards | <size:20>2/4 }
+    { Extra Goal: | . | [X] Do something }
+    { Clues: | . | Extra Clue: | {+ . } }
+  } | {
+    . | <&media-record> | .
+    <&media-record> | . | <&media-record>
+    {
+      {+
+        [ ] <size:20>9
+        <color:red>♦
+        .
+        .
+      } | {+
+        [X] <size:20>10
+        ♥
+        .
+        .
+      } | {+
+        [X] <size:20>K
+        ♥
+        .
+        .
+      }
+    } | * | *
+  } | {+
+    <color:gray><size:18>Customer
+    .
+    .
+    .
+    .
+  }
+  . | . | {
+    <color:#12A4FF>• Tallying 232 FP !
+    <color:#12A4FF>• Opt cond <b><i>[play one face card]</i></b> for <b><i>[clue2]</i></b> met!
+    <color:#12A4FF>• Pref cond <b><i>[metallic]</i></b> is hit! Extra clue ++
+  }
+  {+
+    {
+      {+
+        <size:20>J
+        ♣
+        .
+        .
+      } | {+
+        <size:20>A
+        ♠
+        .
+        .
+      } | {+
+        <size:20>3
+        ♥
+        .
+        .
+      } | {+
+        <size:20>6
+        ♥
+        .
+        .
+      }
+    }
+  } | * | {
+    {+
+      <size:20>[Cookware 03] +10 FP
+      <size:20>[Cookware01] +5 FP
+    }
+    . | [Deck]
+  }
+}
+@endsalt

@@ -1,0 +1,81 @@
+@startsalt
+{
+  {
+    10:31 | . | <&signal> <&wifi> <&battery-full>
+  }
+  {
+    <&arrow-left> | . | <size:28><b>Pet-sit</b>
+  }
+  {+
+    "Enter your location              " | <&map-marker>
+  }
+  {
+    <size:20><b>Top rated</b> | . | View all
+  }
+  {
+    {+
+      <&person>
+      <b>Nela</b>
+      <&star> 4.9/5
+      (1,204 reviews)
+    } | {+
+      <&person>
+      <b>Anu</b>
+      <&star> 4.9/5
+      (1,204 reviews)
+    } | {+
+      <&person>
+      <b>Brett</b>
+      <&star> 4.9/5
+      (1,204 reviews)
+    }
+  }
+  {
+    <size:20><b>In your area</b> | . | View all
+  }
+  {
+    {+
+      <&person>
+      <b>Cindy</b>
+      <&star> 4.9/5
+      (1,204 reviews)
+    } | {+
+      <&person>
+      <b>Paul</b>
+      <&star> 3.9/5
+      (1000 reviews)
+    } | {+
+      <&person>
+      Alice
+      <&star> 4.9/5
+      (1,504 reviews)
+    }
+  }
+  {
+    <size:20><b>New pet sitters</b> | . | View all
+  }
+  {
+    {+
+      <&person>
+      <b>Anders</b>
+      <&star> no rating
+      0 reviews
+    } | {+
+      <&person>
+      <b>Polly</b>
+      <&star> 4.4/5
+      (1,204 reviews)
+    } | {+
+      <&person>
+      Chris
+      <&star> 4.1/5
+      (1,204 reviews)
+    }
+  }
+  {+
+    Want to become pet sitter? | [Join!]
+    Join our gang! | .
+  }
+  {/ <b><&home> HOME</b> | PETS | SITTERS | <&cog> SETTINGS }
+}
+@endsalt

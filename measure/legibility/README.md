@@ -14,8 +14,9 @@ results and says how a token cost is measured.
 | `pet-sitters-list` | `examples/acceptance/pet-sitters-list.ui` | Dense screen, the one over the §8 budget |
 | `card-phase-03` | `examples/acceptance/card-phase-03.ui` | Sparse screen, the lowest §8 ratio |
 
-Each item's folder holds its questions, its grades and every version but the Cyanotype
-one, which stays in `examples/acceptance/`.
+Each item's folder holds its questions, its grades and every version but two: the Cyanotype
+one, which stays in `examples/acceptance/`, and the Figma export, which stays with the
+reference images in `docs/references/`.
 
 ## Questions
 
@@ -72,3 +73,13 @@ What each version leaves out:
 |---|---|---|
 | `healthmes-notification` | Cyanotype | The swipe glyph between screens 3 and 4, as an edge label |
 | `healthmes-notification` | Mermaid | The watch frame; the layout inside each screen; the swipe glyph, as an edge label |
+| `healthmes-notification` | Excalidraw, draw.io | Nothing |
+| `mobile-app-ux-journey` | Cyanotype | The phones' navigation dots; the maps' pins and routes; the colours that tell rail from bus |
+| `mobile-app-ux-journey` | Mermaid | The phone frames; the layout inside each screen; the navigation dots; the maps' contents; the colours |
+| `mobile-app-ux-journey` | Excalidraw, draw.io | The phones' navigation dots; the maps' pins and routes |
+| `pet-sitters-list` | Cyanotype | The tiles' two fills; the names' two weights |
+| `pet-sitters-list` | PlantUML Salt | The tiles' two fills; the PETS and SITTERS icons |
+| `pet-sitters-list` | Excalidraw, draw.io | The avatar rings' shades |
+| `card-phase-03` | Cyanotype | The hand's tilt; the messages' bold italic |
+| `card-phase-03` | PlantUML Salt | The table and the dish; the hand's tilt and overlap; the selection outline, as checkboxes |
+| `card-phase-03` | Excalidraw, draw.io | The hand's tilt; the messages' bold italic; the toast's shadow |
