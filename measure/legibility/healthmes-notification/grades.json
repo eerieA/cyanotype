@@ -3,18 +3,36 @@
     "The \"Voice Message\" screen (step 5).": true,
     "Voice Message (screen 5)": true,
     "It leads to the \"Voice Message\" screen (step 5).": true,
-    "Screen 5, \"Voice Message\" (reply on message with voice)": true
+    "Screen 5, \"Voice Message\" (reply on message with voice)": true,
+    "Screen 5, Voice Message, where the user replies to the message with their voice.": true,
+    "Screen 5, Voice Message (reply on message with voice).": true,
+    "Screen 5, Voice Message (reply on message with voice)": true,
+    "Screen 5, Voice Message, where the user replies to the message with voice.": true,
+    "It leads to screen 5, the Voice Message screen.": true,
+    "The \"Voice Message\" screen (step 5)": true,
+    "Screen 5, \"Voice Message\" (reply on message with voice).": true,
+    "To screen 5, the \"Voice Message\" screen, where the user replies to the message with voice (with Cancel and Done buttons).": true,
+    "To screen 5, \"Voice Message\" (reply on message with voice), which has Cancel and Done buttons.": true,
+    "It leads to screen 5, \"Voice Message\" (reply on message with voice, with Cancel and Done buttons).": true,
+    "Screen 5, Voice Message (reply to the message with voice)": true
   },
   "edge-back": {
     "The \"Reply with template\" button on the Long Look Reply screen.": true,
     "The \"Reply with template\" button on the \"Long Look Reply\" screen.": true,
     "\"Reply with template\" on screen 4 (Custom Long Look Notifications: User can swipe down and reply or dismiss)": true,
     "The \"Reply with template\" control, on screen 4 (Custom Long Look Notifications: user can swipe down and reply or dismiss).": true,
-    "The \"Reply with template\" control, on screen 4 (Custom Long Look Notifications: User can swipe down and reply or dismiss).": true
-  },
-  "edge-label": {
-    "Swipe up": true,
-    "Swipe up (on the Long Look screen, to reach Long Look Reply).": true
+    "The \"Reply with template\" control, on screen 4 (Custom Long Look Notifications: User can swipe down and reply or dismiss).": true,
+    "The \"Reply with template\" button, on screen 4 (Custom Long Look Notifications, where the user can swipe down and reply or dismiss).": true,
+    "\"Reply with voice\" button on screen 4 (Custom Long Look Notification with swipe-down actions)": false,
+    "The \"Reply with template\" button, on screen 4 (Custom Long Look Notifications, the swipe-down screen).": true,
+    "The \"Reply with template\" button, on screen 4 (Custom Long Look Notifications, the swipe-down screen with reply and dismiss options).": true,
+    "The \"Reply with template\" button, on screen 4 (Custom Long Look Notifications, where the user swipes down to reply or dismiss).": true,
+    "The \"Reply with template\" button on screen 4 (the swipe-down Custom Long Look Notifications screen) leads to the Templates screen (screen 6).": true,
+    "The \"Reply with template\" button, on the Custom Long Look Notifications screen (step 4, swipe down).": true,
+    "The \"Reply with template\" button, on the Custom Long Look Notifications screen (step 4, where the user swipes down).": true,
+    "The \"Reply with template\" button, on the Custom Long Look Notifications screen (step 4, the swipe-down view).": true,
+    "\"Reply with template\" on screen 4 (Custom Long Look Notifications: User can swipe down and reply or dismiss).": true,
+    "\"Reply with template\", on screen 4 (Custom Long Look Notifications: User can swipe down and reply or dismiss).": true
   },
   "dead-end": {
     "Dismiss": true,
@@ -28,7 +46,13 @@
     "Voice Message": false,
     "Screens 5 (Voice Message) and 6 (Templates)": true,
     "Screen 5 (Voice Message) and Screen 6 (Templates)": true,
-    "Voice Message, Templates": true
+    "Voice Message, Templates": true,
+    "Voice Message (step 5) and Templates (step 6)": true,
+    "Voice Message (5) and Templates (6)": true,
+    "Voice Message and Templates": true,
+    "Voice Message (step 5) and Templates (step 6).": true,
+    "Two screens have a Cancel control: the Voice Message screen (5), which has Cancel and Done buttons, and the Templates screen (6), which has a Cancel label at the top.": true,
+    "Voice Message (screen 5) and Templates (screen 6)": true
   },
   "contents": {
     "Cancel, Done": true,
@@ -37,7 +61,9 @@
   "state": {
     "Reply with voice": true,
     "\"Reply with voice\"": true,
-    "\"Reply with voice\" is the button emphasised over the others, since it is the only one with variant:primary.": true
+    "\"Reply with voice\" is the button emphasised over the others, since it is the only one with variant:primary.": true,
+    "Template 1 and Template 2 share the darker gray fill, so no single button stands out; \"Reply with voice\" is lighter.": false,
+    "\"Reply with voice\" (the lighter fill, #9aa0aa, and taller at 30 vs 26 than the Template buttons)": true
   },
   "count": {
     "6": true
@@ -45,7 +71,9 @@
   "caption": {
     "\"Long Look\" and \"Long Look Reply\" share the caption \"Custom Long Look Notifications\".": true,
     "Screens 3 and 4 share the caption \"Custom Long Look Notifications\" (their descriptions differ).": true,
-    "Screens 3 and 4 share the caption \"Custom Long Look Notifications\".": true
+    "Screens 3 and 4 share the caption \"Custom Long Look Notifications\".": true,
+    "Long Look and Long Look Reply share the caption \"Custom Long Look Notifications\".": true,
+    "Screens 3 and 4 share the caption \"Custom Long Look Notifications\" (their captions differ only after the colon).": true
   },
   "note": {
     "User create tempates on iPhone": true

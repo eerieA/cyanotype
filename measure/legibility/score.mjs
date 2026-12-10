@@ -23,7 +23,9 @@ const ungraded = [];
 let right = 0;
 let notShown = 0;
 let total = 0;
-for (const { id, answers } of record) {
+// A question dropped from questions.json after it was asked is not scored.
+const asked = new Set(JSON.parse(readFileSync(join('measure', 'legibility', item, 'questions.json'), 'utf8')).map((q) => q.id));
+for (const { id, answers } of record.filter((r) => asked.has(r.id))) {
   for (const answer of answers) {
     total++;
     const grade = grades[id]?.[answer];

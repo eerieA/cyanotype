@@ -3,19 +3,16 @@
 //
 //   node measure/legibility/ask.mjs <version file> <questions.json> [--times 5] [--model sonnet]
 //
-// The agent runs in an empty directory with no tools, so the document on standard
-// input is all it can read. A .ui file is sent with its comment lines removed, as
-// component-scope.md §8 measures a source.
+// A version is a text file or a .png image; claude.mjs says how each is sent.
 
-import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { call, readVersion } from './claude.mjs';
 
-const SYSTEM = 'You are given a document describing a user interface on standard input. ' +
-  'Answer the question using only that document. Reply with the answer alone, on one line. ' +
-  'If the document does not say, reply "not shown".';
-const PARALLEL = 4;
+const SYSTEM = 'You are given a user interface, as a document or an image, and a question about it. ' +
+  'Answer the question using only what you are given. Reply with the answer alone, on one line. ' +
+  'If it does not say, reply "not shown".';
+const PARALLEL = 8;
 
 function parseArgs(argv) {
   const [version, questions, ...rest] = argv;
@@ -30,31 +27,12 @@ function parseArgs(argv) {
   return { version, questions, times: Number(flag('times', 5)), model: flag('model', 'sonnet') };
 }
 
-function readDocument(path) {
-  const text = readFileSync(path, 'utf8');
-  if (!path.endsWith('.ui')) return text;
-  return text.split(/\r?\n/).filter((line) => !line.trimStart().startsWith('#')).join('\n');
-}
-
-function ask(document, question, model, cwd) {
-  const args = ['-p', question, '--model', model, '--tools', '', '--strict-mcp-config',
-    '--system-prompt', SYSTEM, '--no-session-persistence', '--output-format', 'json'];
-  return new Promise((resolve, reject) => {
-    const child = spawn('claude', args, { cwd });
-    let out = '';
-    child.stdout.on('data', (chunk) => { out += chunk; });
-    child.on('error', reject);
-    child.on('close', (code) => {
-      if (code !== 0) return reject(new Error(`claude exited ${code}: ${out}`));
-      resolve(JSON.parse(out).result.trim());
-    });
-    child.stdin.end(document);
-  });
-}
-
+// The first call runs alone so that it caches the version, and the rest read the
+// cache instead of each paying to write it.
 async function runAll(jobs) {
   const results = new Array(jobs.length);
-  let next = 0;
+  results[0] = await jobs[0]();
+  let next = 1;
   const worker = async () => {
     while (next < jobs.length) {
       const i = next++;
@@ -66,12 +44,11 @@ async function runAll(jobs) {
 }
 
 const { version, questions, times, model } = parseArgs(process.argv.slice(2));
-const document = readDocument(version);
+const content = readVersion(version);
 const list = JSON.parse(readFileSync(questions, 'utf8'));
-const cwd = mkdtempSync(join(tmpdir(), 'legibility-'));
 
-const jobs = list.flatMap((item) =>
-  Array.from({ length: times }, () => () => ask(document, item.q, model, cwd)));
+const jobs = list.flatMap((item) => Array.from({ length: times }, () => async () =>
+  (await call({ version: content, prompt: item.q, system: SYSTEM, model })).reply));
 const answers = await runAll(jobs);
 
 const record = list.map((item, i) => ({ ...item, answers: answers.slice(i * times, (i + 1) * times) }));

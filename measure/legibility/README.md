@@ -20,11 +20,17 @@ reference images in `docs/references/`.
 
 ## Questions
 
-`questions.json` lists ten questions per item, each with its answer (`a`). An answer
+`questions.json` lists the questions for each item, ten at first, each with its answer (`a`). An answer
 that is a list is a set, and every member is needed. The questions and answers were
 written from the reference images, not from any version, so no question is fitted to
 one format. Where the reference and a version disagree, the reference is the answer,
 including the reference's own copy errors.
+
+A question the reference contradicts itself on is dropped rather than replaced, and
+`score.mjs` skips its answers. HealthMes's "what does the user do to get from screen 3
+to screen 4?" is dropped: the reference draws a swipe up between the two, and screen 4's
+note says "User can swipe down". Every version that drew the glyph was read as a swipe
+down, the reference image included.
 
 ## Asking
 
@@ -33,8 +39,24 @@ node measure/legibility/ask.mjs <version file> measure/legibility/<item>/questio
 ```
 
 Each question is asked five times, by Sonnet, in a fresh session with no tools, in an
-empty directory, with the version on standard input and nothing else: no description
-of the format. The raw answers go to `build/legibility/<item>/<version>.json`.
+empty directory, with the version and nothing else: no description of the format. A
+`.png` version is sent as an image. The raw answers go to
+`build/legibility/<item>/<version>.json`.
+
+To save usage, some versions were asked once each (`--times 1`) instead of five times.
+An accuracy over one ask is noisier, so §8 gives each accuracy with its number of asks.
+
+```bash
+node measure/legibility/cost.mjs <version file>
+```
+
+prints a version's token cost, measured as `docs/engineering/component-scope.md` §8
+measures a source, for an image as for text.
+
+The images are the reference images at the size §8 prices them: the flows' regions at
+0.2 (HealthMes) and 0.5 (the journey) of the reference, and the screens at their
+`frame:` width. They are made from `docs/references/` and kept in
+`build/legibility/images/`, so they are never committed.
 
 ## Scoring
 
@@ -65,6 +87,11 @@ version that agrees with the reference is never changed to suit a question.
 
 - `healthmes-notification.ui`: Templates' Cancel, which the reference draws as the
   watch's dismiss control, was `text` and is a `button`.
+- HealthMes's Figma SVG, before it was asked: Templates' Cancel, the swipe glyph and the
+  watch frames were missing, and "Title string", "tempates" and the "Notification"
+  heading differed from the reference. All were redrawn to match.
+- `pet-sitters-list`'s Figma SVG, before it was asked: Anders read "(0 reviews)" and
+  "☆ no rating /5", where the reference has "0 reviews" and no "/5".
 
 What each version leaves out:
 
