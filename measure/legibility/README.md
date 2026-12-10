@@ -14,14 +14,14 @@ results and says how a token cost is measured.
 | `pet-sitters-list` | `examples/acceptance/pet-sitters-list.ui` | Dense screen, the one over the §8 budget |
 | `card-phase-03` | `examples/acceptance/card-phase-03.ui` | Sparse screen, the lowest §8 ratio |
 
-Each item's folder holds its questions, its grades and every version but two: the Cyanotype
-one, which stays in `examples/acceptance/`, and the Figma export, which stays with the
-reference images in `docs/references/`.
+Each item's folder holds its questions, its grades and every version but two: the
+Cyanotype one, which stays in `examples/acceptance/`, and the Figma export, which stays
+with the reference images in `docs/references/`.
 
 ## Questions
 
-`questions.json` lists the questions for each item, ten at first, each with its answer (`a`). An answer
-that is a list is a set, and every member is needed. The questions and answers were
+`questions.json` lists the questions for each item, ten at first, each with its answer
+(`a`). An answer that is a list is a set, and every member is needed. The questions and answers were
 written from the reference images, not from any version, so no question is fitted to
 one format. Where the reference and a version disagree, the reference is the answer,
 including the reference's own copy errors.
@@ -95,18 +95,25 @@ version that agrees with the reference is never changed to suit a question.
 
 What each version leaves out:
 
-
 | Item | Version | Left out |
 |---|---|---|
 | `healthmes-notification` | Cyanotype | The swipe glyph between screens 3 and 4, as an edge label |
 | `healthmes-notification` | Mermaid | The watch frame; the layout inside each screen; the swipe glyph, as an edge label |
 | `healthmes-notification` | Excalidraw, draw.io | Nothing |
+| `healthmes-notification` | Figma SVG | The watches' crowns |
+| `healthmes-notification` | Image | Nothing |
 | `mobile-app-ux-journey` | Cyanotype | The phones' navigation dots; the maps' pins and routes; the colours that tell rail from bus |
 | `mobile-app-ux-journey` | Mermaid | The phone frames; the layout inside each screen; the navigation dots; the maps' contents; the colours |
 | `mobile-app-ux-journey` | Excalidraw, draw.io | The phones' navigation dots; the maps' pins and routes |
+| `mobile-app-ux-journey` | Figma SVG | The colours that tell rail from bus; the title |
+| `mobile-app-ux-journey` | Image | Nothing |
 | `pet-sitters-list` | Cyanotype | The tiles' two fills; the names' two weights |
 | `pet-sitters-list` | PlantUML Salt | The tiles' two fills; the PETS and SITTERS icons |
 | `pet-sitters-list` | Excalidraw, draw.io | The avatar rings' shades |
+| `pet-sitters-list` | Figma SVG | The tiles' two fills; the names' two weights; the avatar rings' shades |
+| `pet-sitters-list` | Image | Nothing |
 | `card-phase-03` | Cyanotype | The hand's tilt; the messages' bold italic |
 | `card-phase-03` | PlantUML Salt | The table and the dish; the hand's tilt and overlap; the selection outline, as checkboxes |
 | `card-phase-03` | Excalidraw, draw.io | The hand's tilt; the messages' bold italic; the toast's shadow |
+| `card-phase-03` | Figma SVG | The messages' bullets and bold |
+| `card-phase-03` | Image | Nothing |

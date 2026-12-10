@@ -1022,19 +1022,11 @@ first, then `mobile-app-ux-journey`.
   §8's readability half. `pet-sitting/03` is the only screen to fail the budget (§8),
   and naming would not save it: its nine cards differ in content, so each reference
   would still carry its own name and rating.
-- **Measuring against other diagram formats.** §8 measures a source against a
-  screenshot, and against one vector export. The fuller claim is a balance of three
-  things, structure, legibility to an agent, and token cost, and it holds only against
-  the formats an agent is otherwise handed as text. The direction, to run once the
-  vocabulary is mostly built: a small fixed set (the two flow targets and a few corpus
-  screens), each also written in formats that can beat Cyanotype on some axis: Mermaid
-  for flows, PlantUML Salt for screens, Excalidraw JSON and draw.io XML for editable
-  canvases, and Figma SVG exports with text kept as text. Every version carries the same
-  screens, edges and notes, and records what it leaves out. Legibility is measured, not
-  assumed: an agent given each version answers fixed questions with known answers
-  ("where does Reply with voice lead?"), so each format gets an accuracy beside its
-  token cost. The images take the same questions, which tests how often they are
-  misread instead of asserting it.
+- **A caption that is a step's name is not read as one.** A `step` shows its name as
+  its caption unless `caption:` gives another, and §8's legibility measurement found a
+  reader counting only the explicit ones: asked which journey screens are captioned
+  "Rail Mode Landing", it named 5A and 5B and missed 2A. Whether the source should say
+  more, or the reader is expected to know the default, is open.
 
 ## 8. The machine-workflow objective, and its budget
 
@@ -1108,14 +1100,41 @@ cost 680, where the image prints the same sentences in small type priced by area
 journey's image cannot go cheaper: at the API's 1.15 megapixel cap (~1,530) its notes no
 longer read.
 
-**Against a vector export.** The image is not the only thing a source competes with:
-the formats an agent can otherwise be handed as text are drawing exports and other
-diagram languages. HealthMes "Notification", redrawn in Figma and exported as SVG with
-text kept as text (`docs/references/HealthMes-by-marian-mota.svg`), cut to the
-Notification section, costs 8,298 tokens against the `.ui` file's 774, about 11 times.
-The 32 text elements cost 2,487 of that, about 78 each, because each carries its font,
-size, spacing and position; the frames, buttons, circles and arrows cost 5,811. The SVG
-is measured the same way as the source, fed through standard input.
+**Against other formats.** The image is not the only thing a source competes with: an
+agent can also be handed drawing exports and other diagram languages as text. Four items
+were each written in the formats that can beat Cyanotype on some axis, and each version
+was asked ten questions with known answers; `measure/legibility/README.md` holds the
+method, the questions, the grades, and what each version leaves out. Tokens are counted
+by Sonnet, which also answered, so they differ from the counts above by a few. Each
+cell is tokens, then right answers out of those asked:
+
+| Format | HealthMes "Notification" | `mobile-app-ux-journey` | `pet-sitting/03` | `card-phase-03` |
+|---|---|---|---|---|
+| Cyanotype | 782, 45/45 | 4,167, 45/50 | 739, 10/10 * | 548, 10/10 * |
+| Mermaid (flows), Salt (screens) | 543, 45/45 | 3,622, 50/50 | 682, 10/10 * | 608, 10/10 * |
+| draw.io XML | 12,818, 45/45 | 34,112, 49/50 | 10,150, 10/10 * | 7,002, 10/10 * |
+| Excalidraw JSON | 38,727, 45/45 | 123,229, 48/50 | 28,378, 10/10 * | 19,339, 10/10 * |
+| Figma SVG, text kept as text | 9,440, 7/9 * | 56,200, 8/10 * | 10,340, 10/10 * | 8,393, 10/10 * |
+| Reference image | 380, 45/45 | 1,805, 8/10 * | 507, 9/10 * | 1,771, 10/10 * |
+
+Each question was asked five times, except in the cells marked *, asked once to save
+usage. HealthMes has nine questions: a tenth, on the gesture between screens 3 and 4, was
+dropped because the reference contradicts itself there.
+
+Three things the table says. **The text languages are cheap and read well, and these
+questions do not separate them.** Cyanotype, Mermaid and Salt cost within a third of each
+other on the same item and score at or near full marks; Mermaid is the cheapest for
+flows, since it draws no screen layout, which no flow question asked about. **The drawing
+formats cost 8 to 50 times the Cyanotype source and buy no accuracy.** draw.io runs 8 to
+16 times, Figma SVG 12 to 15, Excalidraw 30 to 50, because each element carries its
+position, size and style whether or not it means anything; their misses are misread
+arrows, rows and captions. **The image is the cheapest version and misreads flows:** the journey's
+image missed one of SEARCH's two targets and read the wrong row on 2A.
+
+Cyanotype's one miss is the journey's "which screens are captioned 'Rail Mode Landing'?",
+wrong five times of five: the answer named 5A and 5B, which carry `caption:`, and left
+out 2A, whose caption is its step name. Mermaid, which prints each caption as a subgraph
+title, scored five of five. §7 holds the question it raises.
 
 **What earns the margin.** Not terse syntax - abbreviating keywords or adding
 punctuation-dense forms trades away the readability that lets an agent write the
