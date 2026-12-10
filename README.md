@@ -99,6 +99,21 @@ The AST shape is the contract between the stages. That is how the syntax could c
 
 For the design and the decisions behind it, read [docs/engineering/architecture.md](docs/engineering/architecture.md).
 
+## Reading cost for agents
+
+A Cyanotype file is meant to be cheap for an LLM agent to read, and read correctly. It costs about what Mermaid and PlantUML Salt cost, and like them it scores at or near full marks on fixed questions about the design. That was measured on two flows and two screens from the reference set, each also written in the other formats. draw.io, Excalidraw and Figma SVG exports cost 8 to 50 times as much and score no better. Mermaid and Salt are cheaper on some items. Mermaid draws no screens, though, and Salt joins screens into a flow only inside another PlantUML diagram, whose edges leave a screen rather than a control. The method and the full results are in [`docs/engineering/component-scope.md` §8](docs/engineering/component-scope.md) and [`measure/legibility/`](measure/legibility/).
+
+Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.ui), drawn in six formats. One example proves little, so the measured claim is the one above. Its token costs are counted the way §8 counts them.
+
+| Format | Tokens | Source | Render |
+|---|---|---|---|
+| Cyanotype | 402 | [`.ui`](examples/password-reset.ui) | <a href="docs/format-comparison/password-reset.cyanotype.png"><img src="docs/format-comparison/password-reset.cyanotype.png" width="360"></a> |
+| Mermaid | 339 | [`.mmd`](docs/format-comparison/password-reset.mmd) | <a href="docs/format-comparison/password-reset.mermaid.png"><img src="docs/format-comparison/password-reset.mermaid.png" width="360"></a> |
+| PlantUML, Salt screens in an activity diagram | 298 | [`.puml`](docs/format-comparison/password-reset.puml) | <a href="docs/format-comparison/password-reset.plantuml.png"><img src="docs/format-comparison/password-reset.plantuml.png" width="360"></a> |
+| draw.io | 3,788 | [`.drawio`](docs/format-comparison/password-reset.drawio) | <a href="docs/format-comparison/password-reset.drawio.png"><img src="docs/format-comparison/password-reset.drawio.png" width="360"></a> |
+| Excalidraw | 13,311 | [`.excalidraw`](docs/format-comparison/password-reset.excalidraw) | <a href="docs/format-comparison/password-reset.excalidraw.png"><img src="docs/format-comparison/password-reset.excalidraw.png" width="360"></a> |
+| Figma, exported as SVG with text kept as text | 2,912 | [`.svg`](docs/format-comparison/password-reset.figma.svg) | <a href="docs/format-comparison/password-reset.figma.png"><img src="docs/format-comparison/password-reset.figma.png" width="360"></a> |
+
 ## Layout
 
 | Path | Contents |
