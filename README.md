@@ -26,6 +26,8 @@ compiles to a phone-width login card, with its two buttons aligned right and "Si
 
 Requires [Node](https://nodejs.org) (tested on v24). There are no dependencies, so there is no `npm install`.
 
+Cyanotype is not on npm since I am not expecting other users. But I'd be happy to publish it on npm if anyone else needed it. In such cases, [open an issue](https://github.com/eerieA/cyanotype/issues) and I will consider publishing it on npm.
+
 ```bash
 mkdir -p build
 
@@ -126,3 +128,7 @@ Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.u
 | `docs/engineering/` | `architecture.md`, `architecture-decisions.md`, `component-scope.md`, `build-plan.md` |
 | `docs/references/` | `source-links.md`, links to the reference corpus. That file explains why the third-party images themselves are not redistributed. |
 | `build/` | Compiler output (git-ignored). |
+
+## License
+
+[MIT](LICENSE)
