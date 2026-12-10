@@ -3,11 +3,11 @@
 //
 //   node measure/legibility/ask.mjs <version file> <questions.json> [--times 5] [--model sonnet]
 //
-// A version is a text file or a .png image; claude.mjs says how each is sent.
+// A version is a text file or a .png image; ../claude.mjs says how each is sent.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { call, readVersion } from './claude.mjs';
+import { call, readVersion } from '../claude.mjs';
 
 const SYSTEM = 'You are given a user interface, as a document or an image, and a question about it. ' +
   'Answer the question using only what you are given. Reply with the answer alone, on one line. ' +

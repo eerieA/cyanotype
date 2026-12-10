@@ -1,6 +1,6 @@
-// One call to Claude about one version of an item: the version, as text or as an
+// One call to Claude about one file: the file, as text or as an
 // image, then a prompt. The call runs in an empty directory with no tools, so the
-// version is all the agent can read.
+// file is all the agent can read.
 
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';

@@ -47,7 +47,7 @@ To save usage, some versions were asked once each (`--times 1`) instead of five 
 An accuracy over one ask is noisier, so §8 gives each accuracy with its number of asks.
 
 ```bash
-node measure/legibility/cost.mjs <version file>
+node measure/cost.mjs <file>
 ```
 
 prints a version's token cost, measured as `docs/engineering/component-scope.md` §8
