@@ -18,7 +18,7 @@
 //   { node, from, error }             a control the script could not find
 //
 // Boxes are in pixels from the flow section's top left. A DOM dump of the page
-// prints the table, which is how the driver's smoke test reads it.
+// prints the table, which is how test/smoke.mjs reads it.
 
 const { renderScreen } = require("../renderer");
 const { STOPS } = require("../components/theme.css");

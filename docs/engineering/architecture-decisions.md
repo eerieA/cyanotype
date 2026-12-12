@@ -272,7 +272,7 @@ geometry.
 
 The script also writes what it measured into the page: the anchor table, each
 anchor's name and rect. The measurement stays visible rather than consumed: a DOM
-dump of the page (the run-cyanotype driver already takes one) prints it, and a test
+dump of the page (the smoke test already takes one) prints it, and a test
 can assert on it.
 
 **Alternatives considered:**

@@ -5,10 +5,11 @@
 //
 //   node src/cli.js [--fidelity wire|lofi|mid] <input.ui> [output.html]
 //
-// With no output path, the HTML goes to stdout so it can be piped. The
-// fidelity stop defaults to lofi.
+// With no output path, the HTML goes to stdout so it can be piped; an output
+// path's missing folders are created. The fidelity stop defaults to lofi.
 
 const fs = require("fs");
+const path = require("path");
 const { parse } = require("./parser");
 const { validate } = require("./validate");
 const { render } = require("./renderer");
@@ -53,6 +54,7 @@ function main() {
   const html = flow ? renderFlowPage(ast, fidelity) : render(ast, fidelity);
 
   if (outPath) {
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, html);
     console.error(`wrote ${outPath}`);
   } else {

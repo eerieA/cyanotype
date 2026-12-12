@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+// The smoke test: compile every example at every fidelity stop, hold login's
+// markup to its baseline, check each flow page in a headless browser, confirm
+// broken sources fail with their line, and confirm the committed reference is
+// current. Run with `npm test`.
+
+import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { join, basename } from "node:path";
+import { createRequire } from "node:module";
+import { ROOT, CLI, BUILD, findBrowser, outName, compile, body } from "../scripts/driver.mjs";
+
+const require = createRequire(import.meta.url);
+const { render } = require(join(ROOT, "src", "renderer.js"));
+const { STOPS } = require(join(ROOT, "src", "components", "theme.css.js"));
+const { parse } = require(join(ROOT, "src", "parser.js"));
+
+// Compile every example, assert the output is non-trivial HTML, and confirm a
+// deliberately-broken source fails loudly.
+function smoke() {
+  const exDir = join(ROOT, "examples");
+  const examples = readdirSync(exDir).filter((f) => f.endsWith(".ui"));
+  if (examples.length === 0) throw new Error("no examples/*.ui found");
+
+  // login's markup is frozen at examples/login.body.html, at
+  // every stop: only the stylesheet may differ, so compare <body> alone.
+  const baseline = readFileSync(join(exDir, "login.body.html"), "utf8");
+  for (const stop of Object.keys(STOPS)) {
+    for (const ex of examples) {
+      const out = compile(join(exDir, ex), undefined, stop);
+      const html = readFileSync(out, "utf8");
+      if (!html.includes("<!doctype html>") || !/class="screen[ "]/.test(html))
+        throw new Error(`${ex} at ${stop}: output missing expected wireframe markup`);
+      console.log(`  ok  ${ex} at ${stop} -> ${out} (${html.length} bytes)`);
+    }
+    if (body(readFileSync(outName("login.ui", stop, ".html"), "utf8")) !== baseline)
+      throw new Error(`login.ui at ${stop}: <body> differs from examples/login.body.html`);
+    console.log(`  ok  login.ui <body> at ${stop} matches examples/login.body.html`);
+  }
+
+  for (const ex of examples) {
+    const source = readFileSync(join(exDir, ex), "utf8");
+    if (!/^flow\b/m.test(source)) continue;
+    for (const stop of Object.keys(STOPS)) checkFlowPage(ex, source, stop);
+  }
+
+  // Negative case: unbalanced brace must be rejected with a non-zero exit.
+  const bad = join(BUILD, "_bad.ui");
+  mkdirSync(BUILD, { recursive: true });
+  writeFileSync(bad, 'screen "X" {');
+  const r = spawnSync("node", [CLI, bad], { encoding: "utf8" });
+  if (r.status === 0) throw new Error("expected parse error on unbalanced brace, got exit 0");
+  console.log(`  ok  rejects malformed input (exit ${r.status})`);
+
+  // An edge's from: must name exactly one control the author wrote (ADR-006),
+  // and a name that does not is reported at compile time with its line.
+  const misnamed = {
+    "a label the screen does not have": ['button "Stop"', "no element"],
+    "a label the screen has twice": ['button "Go"\n    text "Go"', "more than one element"],
+    "a label only in x: copies": ['button "Go" x:3', "only in x: copies"],
+  };
+  for (const [what, [controls, expected]] of Object.entries(misnamed)) {
+    const src = `screen "A" {\n    ${controls}\n}\nscreen "B"\n`
+      + `flow {\n  stage {\n    step "A" {\n      to "B" from:"Go"\n    }\n  }\n  stage {\n    step "B"\n  }\n}\n`;
+    const line = src.split("\n").findIndex((l) => l.includes("from:")) + 1;
+    writeFileSync(bad, src);
+    const r = spawnSync("node", [CLI, bad], { encoding: "utf8" });
+    if (r.status === 0 || !r.stderr.includes(`Line ${line}: `) || !r.stderr.includes(expected))
+      throw new Error(`expected a line-${line} "${expected}" error for ${what}, got:\n${r.stderr}`);
+    console.log(`  ok  rejects an edge from ${what}: ${r.stderr.trim().split(": ").slice(1).join(": ")}`);
+  }
+
+  // Only a step has controls, so an edge out of a decision cannot name one.
+  writeFileSync(bad, `screen "B"\nflow {\n  stage {\n    decision "D" {\n      to "B" from:"Go"\n    }\n    step "B"\n  }\n}\n`);
+  const d = spawnSync("node", [CLI, bad], { encoding: "utf8" });
+  if (d.status === 0 || !d.stderr.includes("Line 5: ") || !d.stderr.includes("only a step has controls"))
+    throw new Error(`expected a line-5 error for from: on a decision's edge, got:\n${d.stderr}`);
+  console.log(`  ok  rejects from: on an edge out of a decision`);
+
+  // The committed reference must be what docs-gen makes of the vocabulary now.
+  const docs = spawnSync("node", [join(ROOT, "src", "docs-gen.js"), "--check"], { encoding: "utf8" });
+  if (docs.status !== 0) throw new Error(`docs-gen --check failed:\n${docs.stderr}`);
+  console.log(`  ok  docs/dsl-reference.md is current`);
+
+  console.log("smoke: PASS");
+}
+
+// A flow page at one stop: each screen's markup is the same as rendered alone,
+// and the anchor table the page's script writes (src/flow/page.js) holds every
+// addressed control at the box the browser gives it. The box is checked
+// against one found another way, a probe that looks up the control (a button
+// or a link) by its markup rather than by the script's text search, after the
+// script has run.
+function checkFlowPage(ex, source, stop) {
+  const html = readFileSync(outName(ex, stop, ".html"), "utf8");
+  const ast = parse(source);
+  for (const screen of (ast.type === "__root__" ? ast.children : [ast]).filter((r) => r.type === "screen"))
+    if (!html.includes(body(render(screen, stop))))
+      throw new Error(`${ex} at ${stop}: screen '${screen.label}' is drawn differently in the flow`);
+
+  const probe = join(BUILD, `_probe_${basename(ex, ".ui")}.${stop}.html`);
+  writeFileSync(probe, html.replace("</body>", `<script>${PROBE}</script></body>`));
+  const dump = spawnSync(findBrowser(),
+    ["--headless=new", "--disable-gpu", "--no-sandbox", "--virtual-time-budget=2000", "--dump-dom", pathToFileURL(probe).href],
+    { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 }).stdout;
+  const found = /PROBE(.*?)<\/title>/s.exec(dump);
+  if (!found) throw new Error(`${ex} at ${stop}: no probe result in the DOM dump`);
+  const rows = JSON.parse(found[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"));
+
+  const controls = rows.filter((r) => r.from !== undefined);
+  if (controls.length === 0) throw new Error(`${ex} at ${stop}: the anchor table has no control`);
+  for (const r of controls) {
+    if (r.error) throw new Error(`${ex} at ${stop}: '${r.node}' / "${r.from}": ${r.error}`);
+    if (r.buttons.length !== 1) throw new Error(`${ex} at ${stop}: the probe found ${r.buttons.length} controls "${r.from}"`);
+    const b = r.buttons[0];
+    if (["x", "y", "w", "h"].some((k) => Math.abs(r[k] - b[k]) > 0.5))
+      throw new Error(`${ex} at ${stop}: anchor ${JSON.stringify(r)} is not the control's box ${JSON.stringify(b)}`);
+    console.log(`  ok  ${ex} at ${stop}: anchor "${r.from}" matches its control (${b.x},${b.y} ${b.w}x${b.h})`);
+  }
+}
+
+// Runs after the page's own load handler, so the anchor table is filled.
+const PROBE = `window.addEventListener("load", () => {
+  const rows = [];
+  for (const flow of document.querySelectorAll(".flow")) {
+    const o = flow.getBoundingClientRect();
+    const cells = new Map([...flow.querySelectorAll(".flow-node")].map((n) => [n.dataset.node, n]));
+    for (const row of JSON.parse(flow.querySelector(".flow-anchors").textContent)) {
+      if (row.from !== undefined)
+        row.buttons = [...cells.get(row.node).querySelectorAll("button, .link")]
+          .filter((b) => b.textContent === row.from)
+          .map((b) => { const r = b.getBoundingClientRect();
+            const q = (n) => Math.round(n * 100) / 100;
+            return { x: q(r.left - o.left), y: q(r.top - o.top), w: q(r.width), h: q(r.height) }; });
+      rows.push(row);
+    }
+  }
+  document.title = "PROBE" + JSON.stringify(rows);
+});`;
+
+try {
+  smoke();
+} catch (e) {
+  console.error("smoke error:", e.message);
+  process.exit(1);
+}

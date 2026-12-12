@@ -8,6 +8,9 @@
     "type": "git",
     "url": "git+https://github.com/eerieA/cyanotype.git"
   },
+  "scripts": {
+    "test": "node test/smoke.mjs"
+  },
   "bin": {
     "cyanotype": "src/cli.js"
   },

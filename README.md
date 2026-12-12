@@ -123,6 +123,21 @@ Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.u
 | Excalidraw | 13,311 | [`.excalidraw`](docs/format-comparison/password-reset.excalidraw) | <a href="docs/format-comparison/password-reset.excalidraw.png"><img src="docs/format-comparison/password-reset.excalidraw.png" width="360"></a> |
 | Figma, exported as SVG with text kept as text | 2,912 | [`.svg`](docs/format-comparison/password-reset.figma.svg) | <a href="docs/format-comparison/password-reset.figma.png"><img src="docs/format-comparison/password-reset.figma.png" width="360"></a> |
 
+## Development
+
+`npm test` runs the smoke test, `test/smoke.mjs`. It compiles every example at every fidelity stop, holds `examples/login.ui`'s markup to `examples/login.body.html`, checks each flow page's edges in a headless browser, confirms that broken sources fail with their line, and checks that `docs/dsl-reference.md` is current.
+
+The flow checks and the screenshot command need Chrome or Edge. The scripts look in the usual install locations; if yours is elsewhere, set `CYANOTYPE_BROWSER` to its path.
+
+`scripts/driver.mjs` compiles a source into `build/`, and can screenshot the result:
+
+```bash
+node scripts/driver.mjs compile examples/login.ui   # build/login.html
+node scripts/driver.mjs shot examples/login.ui      # build/login.png
+```
+
+Both take `--fidelity` as the CLI does. A flow's screens sit side by side, so give a flow page a wider window: `shot --size 700x450 examples/reply-with-voice.ui`.
+
 ## Layout
 
 | Path | Contents |
@@ -130,6 +145,8 @@ Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.u
 | `src/` | `cli.js`, `parser.js`, `validate.js`, `renderer.js`, `docs-gen.js` |
 | `src/components/` | `registry.js` (the vocabulary), `style.js`, `theme.css.js` |
 | `src/flow/` | `vocabulary.js`, `validate.js`, `page.js`, `draw.js` |
+| `scripts/` | `driver.mjs`, to compile and screenshot a source |
+| `test/` | `smoke.mjs`, run by `npm test` |
 | `examples/` | Sample sources. `acceptance/` holds screens and flows written from the reference corpus. |
 | `docs/dsl-reference.md` | The language reference (generated). |
 | `docs/engineering/` | `architecture.md`, `architecture-decisions.md`, `component-scope.md` |
