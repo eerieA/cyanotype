@@ -11,7 +11,8 @@
 const fs = require("fs");
 const { parse } = require("./parser");
 const { validate } = require("./validate");
-const { render, STOPS } = require("./renderer");
+const { render } = require("./renderer");
+const { STOPS } = require("./components/theme.css");
 const { isFlowFile, validateFlowFile } = require("./flow/validate");
 const { renderFlowPage } = require("./flow/page");
 

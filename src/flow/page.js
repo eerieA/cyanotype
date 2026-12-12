@@ -20,7 +20,8 @@
 // Boxes are in pixels from the flow section's top left. A DOM dump of the page
 // prints the table, which is how the driver's smoke test reads it.
 
-const { renderScreen, STOPS } = require("../renderer");
+const { renderScreen } = require("../renderer");
+const { STOPS } = require("../components/theme.css");
 const { esc } = require("../components/style");
 const { drawFlows } = require("./draw");
 
@@ -58,8 +59,8 @@ const FLOW_CSS = `
 `;
 
 // What each stop changes in the flow's own drawing, after the screens' stop
-// (renderer.js STOPS). At wire a flow is drawn small, as its anchor draws
-// one: each screen at a fraction of its size, its labels bars, while the
+// (components/theme.css.js STOPS). At wire a flow is drawn small, as its
+// anchor draws one: each screen at a fraction of its size, its labels bars, while the
 // flow's text keeps its size. zoom, not a transform, so the grid and the
 // script both see the screen's smaller box. The caption keeps a width of its
 // own, which a thumbnail is too narrow to wrap it at.

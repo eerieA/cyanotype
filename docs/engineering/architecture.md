@@ -213,7 +213,8 @@ button: {
   prop's optional `style(value)` is applied by the renderer to a wrapper around the
   child, because `render(node, kids, ctx)` cannot see a parent. This keeps both
   `render` and `ctx` parent-blind: positional rules live either in the stylesheet
-  or in the parent's grant.
+  or in the parent's grant. A button in a `fill` row narrows its padding by the
+  stylesheet's `.stack-fill > .btn`, not by `button` learning its parent.
 
 - `example` (optional) → a whole document using the type, for an entry whose use
   needs context to show (`span:` on a child of `columns`, `to` between two screens).
@@ -255,6 +256,23 @@ map of independent schemas cannot say that. Either an entry grows a
 the validator. Prefer the declarative field only if a second component needs it;
 one instance does not justify a mini-language. Unresolved.
 
+`row fill` with `justify:` is not a second instance. A filled row's children divide
+it evenly, which leaves `justify:` nothing to distribute, but the two props do not
+contradict each other:
+
+- `fill` hides `justify:`'s effect only while every child is flex-sized. A row holding
+  a fixed-width child has free space again, and `justify:` acts on it, so a warning
+  would fire on a correct wireframe.
+- `frame:` and `size:` set one thing to two values; `fill` subsumes `justify:`.
+  Encoding both would need a second kind of rule, two fields or two hand-written
+  checks, to catch a redundancy rather than an error: the template-engine drift §7
+  names as the first risk.
+- The author sees evenly divided children instead of right-aligned ones in the render
+  they were going to look at anyway.
+
+If a later type gives `fill` a genuine contradiction, that is the sighting that
+reopens this.
+
 *Flags shared across types.* `selected`, `checked`, `active`, `open`, and
 `disabled` (`component-scope.md` §3.6) apply to whole groups of components rather
 than to one each. Declaring them per entry repeats them; hoisting them to the role
@@ -280,11 +298,12 @@ their own heading, and referred to from the entries that use them.
 src/
   parser.js            # text -> AST (syntax only)
   validate.js          # AST + vocabulary -> diagnostics; never changes the tree
-  renderer.js          # walks the AST, fills defaults, calls each entry's render; holds the stops' stylesheets
+  renderer.js          # walks the AST, fills defaults, calls each entry's render
   cli.js               # wires parse -> validate -> render, or hands a flow file to flow/; prints diagnostics
   components/
     registry.js        # the vocabulary: one entry per component
     style.js           # shared style helpers (containerStyle, SIZE_TO_FONT, esc), the stylesheet geometry other code reads, the icon glyphs
+    theme.css.js       # the stylesheet of each fidelity stop (STOPS)
   docs-gen.js          # registry + flow vocabulary -> docs/dsl-reference.md; --check compares
   flow/                # Layer 2: a file holding a flow -> one flow page
     vocabulary.js      # its node types, in the registry's shape
@@ -296,7 +315,6 @@ docs/
     architecture.md      # this file
     architecture-decisions.md  # the ADRs in full
     component-scope.md   # what the DSL must express, traced to the corpus
-    build-plan.md        # what gets built in what order, and why that order
   references/            # the reference corpus
   dsl-reference.md       # GENERATED - do not hand-edit
 examples/*.ui
@@ -307,10 +325,6 @@ which checks a flow's nodes against Layer 2's vocabulary as it checks a screen
 against the registry; `renderScreen()`, a screen's markup as it renders alone; and
 the stops' stylesheets. A flow page holds each screen's markup unchanged, inside a
 cell that is the flow's own markup.
-
-Each file above exists because a stage needs it. The stops' stylesheets are the one
-part still inside `renderer.js`. Moving them to a `components/theme.css.js` of their
-own would change no output, and nothing needs it yet.
 
 ## 5. Architecture Decision Records
 
@@ -358,5 +372,5 @@ Recording these so they aren't silently designed-in later:
 | Scope creep into theming/responsive/motion | §6 is the contract; new scope needs a new ADR. |
 | Vocabulary grows by anecdote - every new reference adds types until the registry is a UI-kit catalogue | `component-scope.md`'s two-sighting rule: a construct enters only when two *independent* references show it. It is what keeps the inventory falsifiable rather than a matter of taste, and it has already been applied retrospectively. |
 | **Layer-2 positioning has no box-model answer.** Arrows between arbitrary boxes need absolute positions and routed paths - the one genuinely new engineering problem in ADR-004. | v1 uses an **author-placed grid**: the author declares stages and rows, the renderer places screens and routes orthogonal arrows. Deterministic, no layout engine, and it matches the corpus - all three flow references are built on a visible column grid. Auto-layout is deferred, not assumed. |
-| The registry and Layer-2 routing are independent unknowns, and building them together entangles them - a `flow` entry in the registry, a `render` closure on a `step` - which is ADR-004's leak arriving through the build order rather than through the language. | Keep them in separate files with no import between them: routing work consumes *rendered* screen output only. That separation doubles as the test of ADR-004's opacity claim - see `build-plan.md` §3.1. |
+| The registry and Layer-2 routing are independent unknowns, and building them together entangles them - a `flow` entry in the registry, a `render` closure on a `step` - which is ADR-004's leak arriving through the build order rather than through the language. | Keep them in separate files with no import between them: routing work consumes *rendered* screen output only. That separation doubles as the test of ADR-004's opacity claim. |
 ```

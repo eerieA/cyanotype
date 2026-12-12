@@ -99,7 +99,7 @@ The language makes some choices for you, and writing against one is an error. Ea
 - **`src/parser.js`** - tokenizes and parses the brace grammar into an AST (`{ type, label, props, children }`). It handles syntax only. Which types and props are valid is left to the validator.
 - **`src/components/registry.js`** - one entry per type. An entry says what the type takes and how it renders, and carries its documentation. The stages after the parser read it, and so does docs-gen.
 - **`src/validate.js`** - checks the AST against the registry, catching problems such as an unknown prop or a bad value, and reports each one with its source line.
-- **`src/renderer.js`** - walks the AST and emits a standalone HTML document. Containers become flexbox or grid. That way, the browser does the layout. The fidelity stop selects the stylesheet, and the markup is the same for any stop. `src/components/style.js` holds the helpers and values the entries and stylesheets share.
+- **`src/renderer.js`** - walks the AST and emits a standalone HTML document. Containers become flexbox or grid. That way, the browser does the layout. The fidelity stop selects the stylesheet, and the markup is the same for any stop. The stops' stylesheets are in `src/components/theme.css.js`, and `src/components/style.js` holds the helpers and values the entries and stylesheets share.
 - **`src/flow/`** - flows. `vocabulary.js` holds the flow's node types, which the same validator checks. `validate.js` resolves the names, such as the screen a step shows and the node an edge leads to. `page.js` lays the flow out as a grid of rendered screens. `draw.js` runs in the browser, finds where each control landed and draws the edges.
 - **`src/docs-gen.js`** - writes `docs/dsl-reference.md` from the registry and the flow vocabulary. `node src/docs-gen.js --check` exits non-zero when the committed reference is out of date.
 - **`src/cli.js`** - the entry point wiring them together.
@@ -128,11 +128,11 @@ Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.u
 | Path | Contents |
 |---|---|
 | `src/` | `cli.js`, `parser.js`, `validate.js`, `renderer.js`, `docs-gen.js` |
-| `src/components/` | `registry.js` (the vocabulary), `style.js` |
+| `src/components/` | `registry.js` (the vocabulary), `style.js`, `theme.css.js` |
 | `src/flow/` | `vocabulary.js`, `validate.js`, `page.js`, `draw.js` |
 | `examples/` | Sample sources. `acceptance/` holds screens and flows written from the reference corpus. |
 | `docs/dsl-reference.md` | The language reference (generated). |
-| `docs/engineering/` | `architecture.md`, `architecture-decisions.md`, `component-scope.md`, `build-plan.md` |
+| `docs/engineering/` | `architecture.md`, `architecture-decisions.md`, `component-scope.md` |
 | `docs/references/` | `source-links.md`, links to the reference corpus. That file explains why the third-party images themselves are not redistributed. |
 | `build/` | Compiler output (git-ignored). |
 

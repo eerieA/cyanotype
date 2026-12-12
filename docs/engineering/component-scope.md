@@ -957,8 +957,7 @@ Sequencing follows from the one-way dependency: **finish Layer 1 first.** Layer 
 cheap *only because* screens are self-contained. Designing both at once is how flow
 concerns leak into the screen tree and that cheapness is lost.
 
-The build order itself lives in `build-plan.md`, which owns what gets built when and
-what counts as done for each step. Two things this section supplies to it:
+Two things this section supplies to the build:
 
 **The four acceptance screens.** `ecommerce/03tea-selection-w-filter` (accordion state
 + chips + grid + repetition), `pet-sitting/03pet-sitters-list` (appbar + statusbar +

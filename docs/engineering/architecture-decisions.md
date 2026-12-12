@@ -300,8 +300,8 @@ can assert on it.
   deepest where a wrapper's text is the same. A screen can also draw text that no
   label wrote (a placeholder, the status bar's time), which the compiler does not
   see; if that makes a second match, the edge is not drawn, and the anchor table
-  says why. (Amended: this was left to be settled by building it, which
-  `build-plan.md` §7.2 did.)
+  says why. (Amended: this was left to be settled by building it, which the
+  first flow page did.)
 
 ### ADR-008: A registry entry documents itself, and its defaults are filled at render
 
