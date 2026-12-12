@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 // The smoke test: compile every example at every fidelity stop, hold login's
-// markup to its baseline, check each flow page in a headless browser, confirm
-// broken sources fail with their line, and confirm the committed reference is
-// current. Run with `npm test`.
+// markup to its baseline, check each flow page in a headless browser, hold the
+// playground's bundle to the CLI, confirm broken sources fail with their line,
+// and confirm the committed reference is current. Run with `npm test`.
 
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { join, basename } from "node:path";
 import { createRequire } from "node:module";
+import vm from "node:vm";
 import { ROOT, CLI, BUILD, findBrowser, outName, compile, body } from "../scripts/driver.mjs";
+import { buildPlayground } from "../scripts/build-playground.mjs";
 
 const require = createRequire(import.meta.url);
 const { render } = require(join(ROOT, "src", "renderer.js"));
@@ -45,6 +47,22 @@ function smoke() {
     for (const stop of Object.keys(STOPS)) checkFlowPage(ex, source, stop);
   }
 
+  // The playground compiles every example as the CLI does: the same HTML byte
+  // for byte, and the same diagnostics.
+  const playground = loadPlayground();
+  for (const [name, source] of Object.entries(playground.examples)) {
+    const file = join(exDir, name);
+    for (const stop of Object.keys(STOPS)) {
+      const cli = spawnSync("node", [CLI, "--fidelity", stop, file], { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 });
+      const { html, diagnostics } = playground.compile(source, stop);
+      const stderr = diagnostics
+        .map((d) => `${file}: Line ${d.line}: ${d.warning ? "warning: " : ""}${d.message}\n`).join("");
+      if (html !== (cli.status === 0 ? cli.stdout : null) || stderr !== cli.stderr)
+        throw new Error(`${name} at ${stop}: the playground's output differs from the CLI's`);
+    }
+    console.log(`  ok  ${name}: the playground matches the CLI at every stop`);
+  }
+
   // Negative case: unbalanced brace must be rejected with a non-zero exit.
   const bad = join(BUILD, "_bad.ui");
   mkdirSync(BUILD, { recursive: true });
@@ -69,6 +87,10 @@ function smoke() {
     try { parse(src); } catch (e) { error = e; }
     if (error?.line !== line || !error.message.startsWith(`Line ${line}: `))
       throw new Error(`expected ${what} to throw at line ${line}, got: ${error?.message} (line ${error?.line})`);
+    const { html, diagnostics } = playground.compile(src);
+    if (html !== null || diagnostics.length !== 1 || diagnostics[0].line !== line
+        || `Line ${line}: ${diagnostics[0].message}` !== error.message)
+      throw new Error(`expected the playground to report ${what} at line ${line}, got: ${JSON.stringify(diagnostics)}`);
     console.log(`  ok  ${what} throws with line ${line}: ${error.message}`);
   }
 
@@ -103,6 +125,14 @@ function smoke() {
   console.log(`  ok  docs/dsl-reference.md is current`);
 
   console.log("smoke: PASS");
+}
+
+// The playground's bundle, built fresh and run in a context with no Node
+// globals, as a page would run it.
+function loadPlayground() {
+  const context = vm.createContext({});
+  vm.runInContext(readFileSync(join(buildPlayground(), "cyanotype.js"), "utf8"), context);
+  return context.cyanotype;
 }
 
 // A flow page at one stop: each screen's markup is the same as rendered alone,
