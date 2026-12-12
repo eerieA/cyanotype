@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyanotype playground</title>
+<link rel="stylesheet" href="playground.css">
+</head>
+<body>
+<header class="toolbar">
+  <h1>Cyanotype <span>playground</span></h1>
+  <div class="stops" role="radiogroup" aria-labelledby="stops-label">
+    <span id="stops-label">Fidelity</span>
+    <label><input type="radio" name="fidelity" value="wire"><span>wire</span></label>
+    <label><input type="radio" name="fidelity" value="lofi" checked><span>lofi</span></label>
+    <label><input type="radio" name="fidelity" value="mid"><span>mid</span></label>
+  </div>
+</header>
+<main class="panes">
+  <section class="editor-pane">
+    <div class="editor">
+      <div class="gutter" aria-hidden="true"></div>
+      <textarea id="source" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"
+                aria-label="Cyanotype source" aria-describedby="editor-keys"></textarea>
+    </div>
+    <p id="editor-keys" class="hint">Tab indents. To leave the editor, press Esc, then Tab.</p>
+  </section>
+  <iframe id="preview" title="Compiled wireframe"></iframe>
+</main>
+<script src="cyanotype.js"></script>
+<script src="playground.js"></script>
+</body>
+</html>

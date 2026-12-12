@@ -1,0 +1,64 @@
+:root {
+  --ink: #16324f; /* cyanotype blue, the page's one accent */
+  --ink-soft: #3b6a96;
+  --paper: #fbfaf7;
+  --rule: #d9dee5;
+  --muted: #5b6673;
+  --code: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; display: flex; flex-direction: column;
+       font: 14px/1.4 system-ui, sans-serif; color: #1d232b; background: var(--paper); }
+
+/* --- Toolbar ------------------------------------------------------------- */
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+           padding: 8px 16px; background: var(--ink); color: #fff; }
+.toolbar h1 { margin: 0; font-size: 16px; font-weight: 600; }
+.toolbar h1 span { font-weight: 400; opacity: 0.75; }
+
+/* A segmented switch. Each radio stays in place, transparent over its label,
+   so it keeps its own focus, click, and arrow-key behaviour. */
+.stops { display: flex; align-items: center; }
+#stops-label { margin-right: 8px; opacity: 0.75; }
+.stops label { position: relative; }
+.stops input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.stops label span { display: block; padding: 3px 12px; border: 1px solid rgb(255 255 255 / 0.45); }
+.stops label + label span { margin-left: -1px; }
+.stops label:first-of-type span { border-radius: 4px 0 0 4px; }
+.stops label:last-of-type span { border-radius: 0 4px 4px 0; }
+.stops input:checked + span { background: #fff; color: var(--ink); }
+.stops input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* --- Panes --------------------------------------------------------------- */
+
+.panes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 2fr) 3fr; }
+.editor-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0;
+               border-right: 1px solid var(--rule); }
+
+/* The gutter and the textarea share font, line height, and top padding, so
+   line N of each sits at the same height. The gutter's extra bottom padding
+   lets it scroll as far as the textarea, whose horizontal scrollbar takes
+   height the gutter does not have. */
+.editor { flex: 1; min-height: 0; display: flex; background: #fff; }
+.editor:focus-within { box-shadow: inset 0 0 0 2px var(--ink-soft); }
+.gutter, #source { font: 14px/21px var(--code); }
+.gutter { flex: none; overflow: hidden; padding: 12px 8px 40px 12px; text-align: right;
+          white-space: pre; user-select: none; color: #9aa3ad; background: #f3f5f8;
+          border-right: 1px solid var(--rule); }
+#source { flex: 1; min-width: 0; margin: 0; padding: 12px; border: 0; outline: none; resize: none;
+          white-space: pre; overflow: auto; tab-size: 4; color: inherit; background: transparent; }
+
+.hint { margin: 0; padding: 6px 12px; font-size: 12px; color: var(--muted);
+        border-top: 1px solid var(--rule); }
+
+#preview { display: block; width: 100%; height: 100%; border: 0; background: #f0f0f0; }
+
+/* Narrow screens: the panes stack, and the page scrolls between them. */
+@media (max-width: 760px) {
+  .panes { display: block; overflow: auto; }
+  .editor-pane { height: 50vh; border-right: 0; border-bottom: 1px solid var(--rule); }
+  #preview { height: 75vh; }
+}
