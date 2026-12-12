@@ -50,8 +50,27 @@ function smoke() {
   mkdirSync(BUILD, { recursive: true });
   writeFileSync(bad, 'screen "X" {');
   const r = spawnSync("node", [CLI, bad], { encoding: "utf8" });
-  if (r.status === 0) throw new Error("expected parse error on unbalanced brace, got exit 0");
-  console.log(`  ok  rejects malformed input (exit ${r.status})`);
+  if (r.status === 0 || r.stderr.trim() !== `${bad}: Line 1: missing '}'`)
+    throw new Error(`expected a line-1 "missing '}'" error on an unbalanced brace, got:\n${r.stderr}`);
+  console.log(`  ok  rejects malformed input: ${r.stderr.trim()}`);
+
+  // Each syntax error carries its line as a property too, for callers that
+  // point at the line rather than print the message.
+  const syntaxErrors = {
+    "an unterminated string": ['screen "X\n', 2],
+    "x:0": ['screen "X" {\n  row x:0\n}\n', 2],
+    "two labels": ['screen "X" "Y"\n', 1],
+    "a brace where a type belongs": ['screen "X" {\n  {\n}\n', 2],
+    "a missing brace": ['screen "X" {\n', 2],
+    "an unexpected brace": ['screen "X"\n}\n', 2],
+  };
+  for (const [what, [src, line]] of Object.entries(syntaxErrors)) {
+    let error;
+    try { parse(src); } catch (e) { error = e; }
+    if (error?.line !== line || !error.message.startsWith(`Line ${line}: `))
+      throw new Error(`expected ${what} to throw at line ${line}, got: ${error?.message} (line ${error?.line})`);
+    console.log(`  ok  ${what} throws with line ${line}: ${error.message}`);
+  }
 
   // An edge's from: must name exactly one control the author wrote (ADR-006),
   // and a name that does not is reported at compile time with its line.

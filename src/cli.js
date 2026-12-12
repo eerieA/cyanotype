@@ -45,7 +45,13 @@ function main() {
   }
 
   const source = fs.readFileSync(inPath, "utf8");
-  const ast = parse(source);
+  let ast;
+  try {
+    ast = parse(source);
+  } catch (e) {
+    console.error(`${inPath}: ${e.message}`);
+    process.exit(1);
+  }
   const flow = isFlowFile(ast);
   const diagnostics = flow ? validateFlowFile(ast) : validate(ast);
   for (const d of diagnostics)

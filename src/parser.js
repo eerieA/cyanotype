@@ -11,6 +11,16 @@
 // by", and leaf elements (text/input/button) need no braces. Whitespace and
 // indentation are insignificant.
 
+// --- Errors ------------------------------------------------------------------
+// A syntax error carries its source line as `line` as well as in its message, so
+// a caller can point at the line without reading the number back out of the text.
+
+function syntaxError(line, message) {
+  const error = new Error(`Line ${line}: ${message}`);
+  error.line = line;
+  return error;
+}
+
 // --- Tokenizer ---------------------------------------------------------------
 // A flat token stream. Structural chars `{` `}` are their own tokens; quoted
 // strings are one token (quotes kept, stripped later by parseValue); everything
@@ -52,7 +62,7 @@ function tokenize(source) {
       word += c;
       i++;
     }
-    if (inQuote) throw new Error(`Line ${line}: unterminated string`);
+    if (inQuote) throw syntaxError(line, "unterminated string");
     tokens.push({ kind: "word", value: word, line });
   }
 
@@ -77,11 +87,11 @@ function applyWord(node, word, line) {
   if (word.startsWith("x:")) {
     const count = word.slice(2);
     if (!/^[1-9]\d*$/.test(count))
-      throw new Error(`Line ${line}: x: takes a whole number of copies, got '${count}'`);
+      throw syntaxError(line, `x: takes a whole number of copies, got '${count}'`);
     node.repeat = Number(count);
   } else if (word.startsWith('"')) {
     if (node.label !== null)
-      throw new Error(`Line ${line}: multiple labels on one node`);
+      throw syntaxError(line, "multiple labels on one node");
     node.label = parseValue(word);
   } else if (word.includes(":")) {
     const idx = word.indexOf(":");
@@ -105,7 +115,7 @@ function parse(source) {
   function parseNode() {
     const head = next();
     if (head.kind !== "word")
-      throw new Error(`Line ${head.line}: expected a node type, got '${head.kind}'`);
+      throw syntaxError(head.line, `expected a node type, got '${head.kind}'`);
 
     const node = { type: head.value, label: null, props: {}, children: [], line: head.line, repeat: 1 };
 
@@ -121,7 +131,7 @@ function parse(source) {
       next(); // consume {
       while (peek().kind !== "}") {
         if (peek().kind === "eof")
-          throw new Error(`Line ${peek().line}: missing '}'`);
+          throw syntaxError(peek().line, "missing '}'");
         node.children.push(parseNode());
       }
       next(); // consume }
@@ -133,7 +143,7 @@ function parse(source) {
   const roots = [];
   while (peek().kind !== "eof") {
     if (peek().kind === "}")
-      throw new Error(`Line ${peek().line}: unexpected '}'`);
+      throw syntaxError(peek().line, "unexpected '}'");
     roots.push(parseNode());
   }
 
