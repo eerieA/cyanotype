@@ -51,10 +51,26 @@ body { margin: 0; display: flex; flex-direction: column;
 #source { flex: 1; min-width: 0; margin: 0; padding: 12px; border: 0; outline: none; resize: none;
           white-space: pre; overflow: auto; tab-size: 4; color: inherit; background: transparent; }
 
+/* Hidden while empty, and scrolls rather than squeezing the editor. */
+#diagnostics { max-height: 30%; overflow: auto; margin: 0; padding: 4px 0; list-style: none;
+               border-top: 1px solid var(--rule); background: #fff; }
+#diagnostics:empty { display: none; }
+#diagnostics li > * { display: flex; gap: 8px; align-items: baseline; width: 100%;
+                      padding: 3px 12px; border: 0; background: none; font: inherit; text-align: left; }
+#diagnostics button { cursor: pointer; }
+#diagnostics button:hover { background: #f3f5f8; }
+#diagnostics button:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: -2px; }
+.kind { flex: none; width: 5.5em; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.error .kind { color: #b42318; }
+.warning .kind { color: #8a5a00; }
+.where { flex: none; color: var(--muted); font-family: var(--code); font-size: 12px; }
+
 .hint { margin: 0; padding: 6px 12px; font-size: 12px; color: var(--muted);
         border-top: 1px solid var(--rule); }
 
-#preview { display: block; width: 100%; height: 100%; border: 0; background: #f0f0f0; }
+#preview { display: block; width: 100%; height: 100%; border: 0; background: #f0f0f0;
+           transition: opacity 0.15s; }
+#preview.stale { opacity: 0.4; }
 
 /* Narrow screens: the panes stack, and the page scrolls between them. */
 @media (max-width: 760px) {
