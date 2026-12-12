@@ -26,7 +26,7 @@ compiles to a phone-width login card, with its two buttons aligned right and "Si
 
 Requires [Node](https://nodejs.org) (tested on v24). There are no dependencies, so a clone needs no `npm install`.
 
-Cyanotype is not on npm since I am not expecting other users. But I'd be happy to publish it on npm if anyone else needed it. In such cases, [open an issue](https://github.com/eerieA/cyanotype/issues) and I will consider publishing it on npm.
+Cyanotype is not on npm yet. If you would rather install it from there, [open an issue](https://github.com/eerieA/cyanotype/issues) and I will publish it.
 
 Until then, another project can install it from GitHub, pinned to a release tag:
 
