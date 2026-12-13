@@ -16,6 +16,7 @@ const INDENT = "    "; // the indent the examples use
 const DELAY = 300; // ms after the last keystroke before the preview recompiles
 const SAVE_KEY = "cyanotype-playground-source";
 const DEFAULT_EXAMPLE = "login.ui";
+const LABEL_MAX = 16;
 
 let fidelity = document.querySelector('input[name="fidelity"]:checked').value;
 let timer;
@@ -236,7 +237,16 @@ function show(text) {
 
 // --- Start -------------------------------------------------------------------
 
-for (const name of Object.keys(examples)) picker.add(new Option(name, name));
+// A label is the file name, without its folder or ".ui", cut to LABEL_MAX
+// characters so the longest one does not set the picker's width. The option's
+// title holds the full path.
+for (const name of Object.keys(examples)) {
+  const file = name.split("/").pop().replace(/\.ui$/, "");
+  const label = file.length > LABEL_MAX ? file.slice(0, LABEL_MAX) + "…" : file;
+  const option = new Option(label, name);
+  option.title = name;
+  picker.add(option);
+}
 
 // A link wins over the autosaved source, which wins over the default example,
 // so a shared link always shows what its sender meant.
