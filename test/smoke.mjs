@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // The smoke test: compile every example at every fidelity stop, hold login's
 // markup to its baseline, check each flow page in a headless browser, hold the
-// playground's bundle to the CLI, confirm broken sources fail with their line,
-// and confirm the committed reference is current. Run with `npm test`.
+// playground's bundle and built page to the CLI, confirm broken sources fail
+// with their line, and confirm the committed reference is current. Run with
+// `npm test`.
 
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -10,8 +11,9 @@ import { pathToFileURL } from "node:url";
 import { join, basename } from "node:path";
 import { createRequire } from "node:module";
 import vm from "node:vm";
+import { deflateRawSync } from "node:zlib";
 import { ROOT, CLI, BUILD, findBrowser, outName, compile, body } from "../scripts/driver.mjs";
-import { buildPlayground } from "../scripts/build-playground.mjs";
+import { OUT, buildPlayground } from "../scripts/build-playground.mjs";
 
 const require = createRequire(import.meta.url);
 const { render } = require(join(ROOT, "src", "renderer.js"));
@@ -61,6 +63,17 @@ function smoke() {
         throw new Error(`${name} at ${stop}: the playground's output differs from the CLI's`);
     }
     console.log(`  ok  ${name}: the playground matches the CLI at every stop`);
+  }
+
+  // The built page itself, opened on share links: a screen and a flow render
+  // as the CLI writes them, at the link's stop rather than the page's default.
+  for (const [name, stop] of [["login.ui", "mid"], ["password-reset.ui", "wire"]]) {
+    const file = join(exDir, name);
+    const page = openPlayground(readFileSync(file, "utf8"), stop);
+    const cli = spawnSync("node", [CLI, "--fidelity", stop, file], { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 });
+    if (page.srcdoc !== cli.stdout || page.stale || page.problems.length !== 0)
+      throw new Error(`${name} at ${stop}: the playground page does not show what the CLI writes`);
+    console.log(`  ok  the playground page renders ${name} at ${stop} as the CLI does`);
   }
 
   // Negative case: unbalanced brace must be rejected with a non-zero exit.
@@ -119,6 +132,24 @@ function smoke() {
     throw new Error(`expected a line-5 error for from: on a decision's edge, got:\n${d.stderr}`);
   console.log(`  ok  rejects from: on an edge out of a decision`);
 
+  // The playground page lists a broken source's errors as the CLI prints them,
+  // and dims the preview: a syntax error, then an error the validator finds.
+  const broken = {
+    "a missing brace": syntaxErrors["a missing brace"][0],
+    "a misnamed from:": `screen "A" {\n    button "Stop"\n}\nscreen "B"\n`
+      + `flow {\n  stage {\n    step "A" {\n      to "B" from:"Go"\n    }\n  }\n  stage {\n    step "B"\n  }\n}\n`,
+  };
+  for (const [what, src] of Object.entries(broken)) {
+    writeFileSync(bad, src);
+    const cli = spawnSync("node", [CLI, bad], { encoding: "utf8" }).stderr
+      .split("\n").filter(Boolean).map((l) => l.slice(`${bad}: `.length));
+    const page = openPlayground(src, "lofi");
+    if (cli.length === 0 || JSON.stringify(page.problems) !== JSON.stringify(cli) || !page.stale)
+      throw new Error(`${what}: the playground page lists ${JSON.stringify(page.problems)}, `
+        + `the CLI ${JSON.stringify(cli)}${page.stale ? "" : ", and the preview is not dimmed"}`);
+    console.log(`  ok  the playground page lists ${what} as the CLI does: ${page.problems.join("; ")}`);
+  }
+
   // The committed reference must be what docs-gen makes of the vocabulary now.
   const docs = spawnSync("node", [join(ROOT, "src", "docs-gen.js"), "--check"], { encoding: "utf8" });
   if (docs.status !== 0) throw new Error(`docs-gen --check failed:\n${docs.stderr}`);
@@ -133,6 +164,35 @@ function loadPlayground() {
   const context = vm.createContext({});
   vm.runInContext(readFileSync(join(buildPlayground(), "cyanotype.js"), "utf8"), context);
   return context.cyanotype;
+}
+
+// The built playground page, opened on a share link for `source` at `stop`
+// (a #stop/ hash with the source deflated and base64url-encoded, the format
+// playground/playground.js reads). The preview's srcdoc and the diagnostics
+// list are both in the dumped parent document, so no probe script is needed.
+function openPlayground(source, stop) {
+  const url = `${pathToFileURL(join(OUT, "index.html")).href}#${stop}/${deflateRawSync(source).toString("base64url")}`;
+  const dump = spawnSync(findBrowser(),
+    ["--headless=new", "--disable-gpu", "--no-sandbox", "--virtual-time-budget=5000", "--dump-dom", url],
+    { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 }).stdout
+    .replace(/\r\n/g, "\n"); // a Windows browser writes its dump with CRLF line ends
+  const frame = /<iframe id="preview"(.*?)><\/iframe>/s.exec(dump);
+  const list = /<ul id="diagnostics"[^>]*>(.*?)<\/ul>/s.exec(dump);
+  if (!frame || !list) throw new Error(`the playground page did not load: ${url}`);
+  const problems = [...list[1].matchAll(/<span class="kind">(\w+)<\/span>(?:<span class="where">(Line \d+)<\/span>)?(.*?)<\/(?:button|div)>/gs)]
+    .map(([, kind, where, message]) =>
+      [where, kind === "warning" ? "warning" : undefined, unescapeHtml(message)].filter(Boolean).join(": "));
+  return {
+    srcdoc: unescapeHtml(/ srcdoc="([^"]*)"/.exec(frame[1])?.[1] ?? ""),
+    stale: / class="[^"]*\bstale\b/.test(frame[1]),
+    problems,
+  };
+}
+
+// Undoes the escaping the DOM serializer applies to text and attribute values.
+function unescapeHtml(text) {
+  const named = { quot: '"', lt: "<", gt: ">", nbsp: " ", amp: "&" };
+  return text.replace(/&(quot|lt|gt|nbsp|amp);/g, (_, name) => named[name]);
 }
 
 // A flow page at one stop: each screen's markup is the same as rendered alone,
