@@ -32,6 +32,16 @@ body { margin: 0; display: flex; flex-direction: column;
 .stops input:checked + span { background: #fff; color: var(--ink); }
 .stops input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
 
+.toolbar select, .toolbar button { padding: 3px 12px; border: 1px solid rgb(255 255 255 / 0.45);
+                                   border-radius: 4px; font: inherit; color: #fff;
+                                   background: transparent; cursor: pointer; }
+.toolbar option { color: #1d232b; background: #fff; }
+.toolbar select:hover, .toolbar button:hover:enabled { background: rgb(255 255 255 / 0.12); }
+.toolbar select:focus-visible, .toolbar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.toolbar button:disabled { opacity: 0.5; cursor: default; }
+.actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+#notice { font-size: 12px; opacity: 0.85; }
+
 /* --- Panes --------------------------------------------------------------- */
 
 .panes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 2fr) 3fr; }

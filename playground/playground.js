@@ -1,5 +1,5 @@
-// The playground page: the editor with its line gutter, the fidelity switch,
-// the diagnostics list, and the preview. cyanotype.js, loaded first, defines globalThis.cyanotype
+// The playground page: the editor with its line gutter, the toolbar, the
+// diagnostics list, and the preview. cyanotype.js, loaded first, defines globalThis.cyanotype
 // (scripts/build-playground.mjs).
 
 const { compile, examples } = globalThis.cyanotype;
@@ -7,9 +7,15 @@ const source = document.getElementById("source");
 const gutter = document.querySelector(".gutter");
 const preview = document.getElementById("preview");
 const problems = document.getElementById("diagnostics");
+const picker = document.getElementById("examples");
+const notice = document.getElementById("notice");
+const downloadButton = document.getElementById("download");
+const radios = [...document.querySelectorAll('input[name="fidelity"]')];
 
 const INDENT = "    "; // the indent the examples use
 const DELAY = 300; // ms after the last keystroke before the preview recompiles
+const SAVE_KEY = "cyanotype-playground-source";
+const DEFAULT_EXAMPLE = "login.ui";
 
 let fidelity = document.querySelector('input[name="fidelity"]:checked').value;
 let timer;
@@ -21,6 +27,7 @@ function renderPreview() {
   const { html, diagnostics } = compile(source.value, fidelity);
   showDiagnostics(diagnostics);
   preview.classList.toggle("stale", html === null);
+  downloadButton.disabled = html === null;
   if (html === null || html === preview.srcdoc) return;
   const { scrollX, scrollY } = preview.contentWindow;
   preview.addEventListener("load", () => preview.contentWindow.scrollTo(scrollX, scrollY), { once: true });
@@ -96,19 +103,145 @@ source.addEventListener("keydown", (e) => {
 });
 source.addEventListener("blur", () => (escaped = false));
 
+// --- Share links -------------------------------------------------------------
+
+// A link's hash is "#<stop>/<source>", the source deflated and then
+// base64url-encoded so it survives in a URL.
+async function linkFor(text, stop) {
+  const bytes = await transform(new TextEncoder().encode(text), new CompressionStream("deflate-raw"));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  const data = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `${location.href.split("#")[0]}#${stop}/${data}`;
+}
+
+// Throws on a hash that is not a link this page wrote.
+async function readLink(hash) {
+  const [, stop, data] = hash.match(/^#(\w+)\/([\w-]+)$/) ?? [];
+  if (!radios.some((radio) => radio.value === stop)) throw new Error(`not a link: ${hash}`);
+  const binary = atob(data.replace(/-/g, "+").replace(/_/g, "/"));
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  const text = new TextDecoder("utf-8", { fatal: true })
+    .decode(await transform(bytes, new DecompressionStream("deflate-raw")));
+  return { stop, text };
+}
+
+async function transform(bytes, stream) {
+  const piped = new Blob([bytes]).stream().pipeThrough(stream);
+  return new Uint8Array(await new Response(piped).arrayBuffer());
+}
+
+async function openLink() {
+  try {
+    const { stop, text } = await readLink(location.hash);
+    fidelity = stop;
+    radios.find((radio) => radio.value === stop).checked = true;
+    show(text);
+    return true;
+  } catch {
+    say("This link is damaged, so it could not be opened.");
+    return false;
+  }
+}
+
+// A source opened from a link stays in the address bar until the page changes,
+// so a reload shows the link again. The first change makes the source the
+// visitor's own: the link leaves the address bar and the source is autosaved.
+function claim() {
+  if (location.hash) history.replaceState(null, "", location.href.split("#")[0]);
+  try {
+    localStorage.setItem(SAVE_KEY, source.value);
+  } catch {
+    // Storage can be off (private windows, blocked site data); the page works without it.
+  }
+}
+
+function saved() {
+  try {
+    return localStorage.getItem(SAVE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+let noticeTimer;
+function say(text) {
+  notice.textContent = text;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => (notice.textContent = ""), 5000);
+}
+
+// --- Toolbar -----------------------------------------------------------------
+
+document.getElementById("copy-link").addEventListener("click", async () => {
+  const url = await linkFor(source.value, fidelity);
+  try {
+    await navigator.clipboard.writeText(url);
+    say("Link copied.");
+  } catch {
+    // No clipboard access (an insecure origin, or permission refused).
+    history.replaceState(null, "", url);
+    say("Could not copy. The link is in the address bar.");
+  }
+});
+
+// Downloads exactly what the CLI would write for this source and stop.
+downloadButton.addEventListener("click", () => {
+  clearTimeout(timer);
+  renderPreview(); // the source may have changed since the last render
+  if (downloadButton.disabled) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([preview.srcdoc], { type: "text/html" }));
+  a.download = "cyanotype.html";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href));
+});
+
+// Selecting all and inserting keeps the replaced source on the undo stack, so
+// Ctrl+Z brings it back.
+picker.addEventListener("change", () => {
+  if (!picker.value) return;
+  source.focus();
+  source.select();
+  insert(examples[picker.value]);
+  source.setSelectionRange(0, 0);
+  source.scrollTop = 0;
+  picker.value = "";
+  clearTimeout(timer);
+  renderPreview();
+});
+
+for (const radio of radios)
+  radio.addEventListener("change", () => {
+    fidelity = radio.value;
+    claim();
+    renderPreview();
+  });
+
+// --- Editor ------------------------------------------------------------------
+
 source.addEventListener("input", () => {
   updateGutter();
+  claim();
   clearTimeout(timer);
   timer = setTimeout(renderPreview, DELAY);
 });
 source.addEventListener("scroll", () => (gutter.scrollTop = source.scrollTop));
 
-for (const radio of document.querySelectorAll('input[name="fidelity"]'))
-  radio.addEventListener("change", () => {
-    fidelity = radio.value;
-    renderPreview();
-  });
+function show(text) {
+  source.value = text;
+  updateGutter();
+  renderPreview();
+}
 
-source.value = examples["login.ui"];
-updateGutter();
-renderPreview();
+// --- Start -------------------------------------------------------------------
+
+for (const name of Object.keys(examples)) picker.add(new Option(name, name));
+
+// A link wins over the autosaved source, which wins over the default example,
+// so a shared link always shows what its sender meant.
+(async () => {
+  if (location.hash && (await openLink())) return;
+  show(saved() ?? examples[DEFAULT_EXAMPLE]);
+})();
+window.addEventListener("hashchange", () => location.hash && openLink());
