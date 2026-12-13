@@ -1,0 +1,5 @@
+# Check out text files with LF on every OS. The CLI copies source text into its
+# output (src/flow/page.js inlines drawFlows from src/flow/draw.js), so CRLF in
+# a checkout would make the same source compile to different bytes on
+# different machines.
+* text=auto eol=lf
