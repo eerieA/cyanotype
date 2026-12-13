@@ -1,0 +1,47 @@
+# Builds the playground and publishes it to GitHub Pages on each push to main.
+# A failing smoke test stops the deploy, so the public page never runs a
+# broken build. Needs the repo's Pages source set to "GitHub Actions".
+name: Playground
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push waits rather than cancelling one midway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # scripts/build-playground.mjs reads directories with
+      # readdirSync({ recursive: true }) and Dirent.parentPath, which need
+      # Node 20.12 or later.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The smoke test finds Chrome at /usr/bin/google-chrome on the runner.
+      - run: npm test
+      - run: node scripts/build-playground.mjs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/playground
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
