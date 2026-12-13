@@ -22,9 +22,11 @@ screen "Login" {
 
 compiles to a phone-width login card, with its two buttons aligned right and "Sign in" as the primary action.
 
+To try it without installing anything, open the [playground](https://eeriea.github.io/cyanotype/). It compiles the source as you type, and Copy link turns a source into a URL you can paste into an issue or a chat.
+
 ## Quick start
 
-Requires [Node](https://nodejs.org) (tested on v24). There are no dependencies, so a clone needs no `npm install`.
+Requires [Node](https://nodejs.org) (tested on v24). There are no dependencies, needing no `npm install`.
 
 Cyanotype is not on npm yet. If you would rather install it from there, [open an issue](https://github.com/eerieA/cyanotype/issues) and I will publish it.
 
@@ -82,12 +84,12 @@ A node is its type, then on the same line its label, props and flags, then its c
 
 ## What Cyanotype asks of you
 
-The language makes some choices for you, and writing against one is an error. Each is listed with its reason; [component-scope.md](docs/engineering/component-scope.md) §2 makes the full case.
+The language makes some choices for you, and raise errors if you write against them. Each is listed with its reason; for more, see [component-scope.md](docs/engineering/component-scope.md) §2.
 
-- **Elements say what they are.** There are no styling props such as colour or font. A `button variant:primary` is the main action on its screen, and how it is drawn is the renderer's job.
-- **A flow is a graph.** Each node exists once in a flow, under a name no other node has. A screen reached from three places is one node with three edges into it. That way, the source answers "what leads here?" with one list. Two different nodes may still draw the same text, with `caption:`. The validator then warns that they may be one node, unless one names the other with `like:`.
+- **Elements say what they are.** There are no styling props such as colour or font. It focuses on elements and actions, such as `button variant:primary` as the main action on a screen.
+- **A flow is a graph.** Each node exists once in a flow, under a unique name. A screen reached from three places is one node with three edges into it. Two different nodes may still draw the same text, with `caption:`. The validator then warns that they may be one node, unless one names the other with `like:`.
 - **Flows are made of screens.** A flow's nodes are screens, decisions and terminals. Swimlanes and data stores belong to a flowchart tool.
-- **Static.** A screen shows one state. Two states of one screen are two screens differing by a flag, such as `open` or `selected`.
+- **Static.** Each screen shows one state. Two states of one screen are two screens differing by a flag, such as `open` or `selected`.
 - **Placeholders.** `x:3` means "and more like these", and `varies` makes each copy show a different example value. A chart is a schematic shape whose text an author writes.
 
 ## How it works
@@ -104,15 +106,15 @@ The language makes some choices for you, and writing against one is an error. Ea
 - **`src/docs-gen.js`** - writes `docs/dsl-reference.md` from the registry and the flow vocabulary. `node src/docs-gen.js --check` exits non-zero when the committed reference is out of date.
 - **`src/cli.js`** - the entry point wiring them together.
 
-The AST shape is the contract between the stages. That is how the syntax could change from indentation-based to brace-based without touching the renderer.
+The AST shape is the contract between the stages.
 
 For the design and the decisions behind it, read [docs/engineering/architecture.md](docs/engineering/architecture.md).
 
 ## Reading cost for agents
 
-A Cyanotype file is meant to be cheap for an LLM agent to read, and read correctly. It costs about what Mermaid and PlantUML Salt cost, and like them it scores at or near full marks on fixed questions about the design. That was measured on two flows and two screens from the reference set, each also written in the other formats. draw.io, Excalidraw and Figma SVG exports cost 8 to 50 times as much and score no better. Mermaid and Salt are cheaper on some items. Mermaid draws no screens, though, and Salt joins screens into a flow only inside another PlantUML diagram, whose edges leave a screen rather than a control. The method and the full results are in [`docs/engineering/component-scope.md` §8](docs/engineering/component-scope.md) and [`measure/legibility/`](measure/legibility/).
+A Cyanotype file is meant to be cheap for an LLM agent to read, and read correctly. It costs about what Mermaid and PlantUML Salt cost, and like them it scores at or near full marks on fixed questions about the design. That was measured on two flows and two screens from the reference set, each also written in the other formats. draw.io, Excalidraw and Figma SVG exports cost 8 to 50 times as much and score no better. Mermaid and Salt are cheaper on some items. The method and the full results are in [`docs/engineering/component-scope.md` §8](docs/engineering/component-scope.md) and [`measure/legibility/`](measure/legibility/).
 
-Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.ui), drawn in six formats. One example proves little, so the measured claim is the one above. Its token costs are counted the way §8 counts them.
+Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.ui), drawn in six formats. This is just for a quick glance. For full comparison we still recommend reading the measure report mentioned above.
 
 | Format | Tokens | Source | Render |
 |---|---|---|---|
@@ -125,9 +127,9 @@ Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.u
 
 ## Development
 
-`npm test` runs the smoke test, `test/smoke.mjs`. It compiles every example at every fidelity stop, holds `examples/login.ui`'s markup to `examples/login.body.html`, checks each flow page's edges in a headless browser, confirms that broken sources fail with their line, and checks that `docs/dsl-reference.md` is current.
+`npm test` runs the smoke test, `test/smoke.mjs`. It compiles examples at every fidelity stop, holds `examples/login.ui`'s markup to `examples/login.body.html`, checks each flow page's edges in a headless browser, holds the playground to the CLI's output, confirms that broken sources fail with their line, and checks that `docs/dsl-reference.md` is current.
 
-The flow checks and the screenshot command need Chrome or Edge. The scripts look in the usual install locations; if yours is elsewhere, set `CYANOTYPE_BROWSER` to its path.
+The flow and playground checks and the screenshot command need Chrome or Edge. The scripts look in the usual install locations; if yours is elsewhere, set `CYANOTYPE_BROWSER` to its path.
 
 `scripts/driver.mjs` compiles a source into `build/`, and can screenshot the result:
 
@@ -138,6 +140,14 @@ node scripts/driver.mjs shot examples/login.ui      # build/login.png
 
 Both take `--fidelity` as the CLI does. A flow's screens sit side by side, so give a flow page a wider window: `shot --size 700x450 examples/reply-with-voice.ui`.
 
+`scripts/build-playground.mjs` builds the playground into `build/playground/`. It bundles the compiler and the examples into one `cyanotype.js`, with no bundler dependency, and copies the page's files from `playground/`. It needs Node 20.12 or later.
+
+```bash
+node scripts/build-playground.mjs   # then open build/playground/index.html
+```
+
+On each push to `main`, `.github/workflows/playground.yml` runs `npm test`, builds the playground, and publishes it to GitHub Pages. A failing test stops the deploy.
+
 ## Layout
 
 | Path | Contents |
@@ -145,13 +155,14 @@ Both take `--fidelity` as the CLI does. A flow's screens sit side by side, so gi
 | `src/` | `cli.js`, `parser.js`, `validate.js`, `renderer.js`, `docs-gen.js` |
 | `src/components/` | `registry.js` (the vocabulary), `style.js`, `theme.css.js` |
 | `src/flow/` | `vocabulary.js`, `validate.js`, `page.js`, `draw.js` |
-| `scripts/` | `driver.mjs`, to compile and screenshot a source |
+| `scripts/` | `driver.mjs`, to compile and screenshot a source. `build-playground.mjs`, to build the playground. |
+| `playground/` | The playground's page: `index.html`, `playground.css`, `playground.js`, and `compile.js`, the entry point its bundle exposes. |
 | `test/` | `smoke.mjs`, run by `npm test` |
 | `examples/` | Sample sources. `acceptance/` holds screens and flows written from the reference corpus. |
 | `docs/dsl-reference.md` | The language reference (generated). |
-| `docs/engineering/` | `architecture.md`, `architecture-decisions.md`, `component-scope.md` |
+| `docs/engineering/` | `architecture.md`, `architecture-decisions.md`, `component-scope.md`, `deferred-features.md` |
 | `docs/references/` | `source-links.md`, links to the reference corpus. That file explains why the third-party images themselves are not redistributed. |
-| `build/` | Compiler output (git-ignored). |
+| `build/` | Compiler output, and the built playground in `build/playground/` (git-ignored). |
 
 ## License
 

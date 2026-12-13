@@ -310,11 +310,13 @@ src/
     validate.js        # checks screens and flows, then resolves every name a flow uses
     page.js            # the screens on the grid, the edge list, the empty anchor table
     draw.js            # the page's script: measures the anchors, draws the edges
+playground/            # the browser playground (The playground, below)
 docs/
   engineering/
     architecture.md      # this file
     architecture-decisions.md  # the ADRs in full
     component-scope.md   # what the DSL must express, traced to the corpus
+    deferred-features.md # features considered and left for later
   references/            # the reference corpus
   dsl-reference.md       # GENERATED - do not hand-edit
 examples/*.ui
@@ -325,6 +327,41 @@ which checks a flow's nodes against Layer 2's vocabulary as it checks a screen
 against the registry; `renderScreen()`, a screen's markup as it renders alone; and
 the stops' stylesheets. A flow page holds each screen's markup unchanged, inside a
 cell that is the flow's own markup.
+
+### The playground
+
+`playground/` is a browser page that compiles source as it is typed, so someone can
+try the language before installing it, and an author can share a source as a link.
+It is a tool on top of the pipeline, not part of it: `playground/compile.js` calls
+the same stages `src/cli.js` calls, in the same order, and returns
+`{ html, diagnostics }`, with `html` null whenever the CLI would refuse to render.
+The smoke test holds its output to the CLI's byte for byte. Out of its scope:
+direct manipulation of the preview, PNG or SVG export (the browser's own screenshot
+and print cover it), accounts, server-side saving, and collaboration.
+
+- **Same repo.** The playground must track the language exactly. A separate repo
+  would pin some older version of the core and need a second step on every
+  language change, and here `npm test` catches a core change that breaks the
+  playground. The `files` list in `package.json` keeps it out of the installed
+  package. Split it out with `git subtree split --prefix=playground` if it ever
+  grows its own dependency tree or its own contributors.
+- **Built in CI, not committed.** The bundle is generated from `src/`, so a committed
+  copy could drift from it. `scripts/build-playground.mjs` writes to
+  `build/playground/`, which is git-ignored.
+- **No bundler dependency.** `src/` is CommonJS with no dependencies, so the build
+  script wraps each module in a function behind a small `require` shim. The shim
+  resolves a path with or without `.js`, since `theme.css.js` is required as
+  `./components/theme.css`.
+- **A plain `<textarea>` editor.** No highlighting, no dependencies. The rest of the
+  page does not depend on which editor it uses, so a code editor can replace it
+  (`deferred-features.md`).
+- **The preview is an `<iframe srcdoc>`.** The compiled output is a complete HTML
+  document with its own stylesheet, and a flow page runs `drawFlows` on load. An
+  iframe keeps that stylesheet off the playground's own page and lets the edges
+  draw exactly as they do in a compiled file.
+- **Hosted on GitHub Pages**, deployed by `.github/workflows/playground.yml` after
+  `npm test` passes. Any static host would do; Pages needs no account beyond the one
+  the repo already has.
 
 ## 5. Architecture Decision Records
 
@@ -360,7 +397,9 @@ Recording these so they aren't silently designed-in later:
 - **No responsive breakpoints** in v1 - a screen is one fixed width. Because
   rendering targets flexbox, adding breakpoints later is a stylesheet concern, not
   an AST concern; deferred deliberately, not blocked.
-- **No live editor / watch mode** - out of scope for the language architecture.
+- **No live editor / watch mode in the language architecture** - no stage holds
+  editor state or exists for an editor. The browser playground is a separate tool
+  on top of the pipeline (§4, The playground).
 
 ## 7. Risks
 
