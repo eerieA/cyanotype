@@ -50,20 +50,36 @@ function smoke() {
   }
 
   // The playground compiles every example as the CLI does: the same HTML byte
-  // for byte, and the same diagnostics.
+  // for byte, and the same diagnostics. Its parse is the parser's, for the
+  // Structure panel to draw.
   const playground = loadPlayground();
   for (const [name, source] of Object.entries(playground.examples)) {
     const file = join(exDir, name);
     for (const stop of Object.keys(STOPS)) {
       const cli = spawnSync("node", [CLI, "--fidelity", stop, file], { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 });
-      const { html, diagnostics } = playground.compile(source, stop);
+      const { html, diagnostics, ast } = playground.compile(source, stop);
       const stderr = diagnostics
         .map((d) => `${file}: Line ${d.line}: ${d.warning ? "warning: " : ""}${d.message}\n`).join("");
       if (html !== (cli.status === 0 ? cli.stdout : null) || stderr !== cli.stderr)
         throw new Error(`${name} at ${stop}: the playground's output differs from the CLI's`);
+      if (JSON.stringify(ast) !== JSON.stringify(parse(source)))
+        throw new Error(`${name} at ${stop}: the playground's parse differs from the parser's`);
     }
     console.log(`  ok  ${name}: the playground matches the CLI at every stop`);
   }
+
+  // The Structure panel describes types from the bundle's vocabularies, so
+  // they must be src/'s. JSON drops each entry's render function, which the
+  // panel does not read.
+  const vocabularies = {
+    registry: require(join(ROOT, "src", "components", "registry.js")).registry,
+    STATE_FLAGS: require(join(ROOT, "src", "components", "registry.js")).STATE_FLAGS,
+    vocabulary: require(join(ROOT, "src", "flow", "vocabulary.js")).vocabulary,
+  };
+  for (const [name, value] of Object.entries(vocabularies))
+    if (JSON.stringify(playground[name]) !== JSON.stringify(value))
+      throw new Error(`the playground's ${name} differs from src/'s`);
+  console.log(`  ok  the playground's vocabularies are src/'s`);
 
   // The built page itself, opened on share links: a screen and a flow render
   // as the CLI writes them, at the link's stop rather than the page's default.

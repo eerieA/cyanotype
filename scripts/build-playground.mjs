@@ -4,7 +4,7 @@
 //   cyanotype.js  playground/compile.js and every module it requires, each
 //                 wrapped in a function behind a small `require` shim, plus
 //                 every source under examples/. It sets globalThis.cyanotype
-//                 to { compile, examples }, examples keyed by path under
+//                 to compile.js's exports plus examples, keyed by path under
 //                 examples/.
 //   the rest      every other file under playground/, copied as is.
 //
@@ -90,7 +90,7 @@ ${wrapped.join("\n")}
   };
 ${SHIM}
   globalThis.cyanotype = {
-    compile: load(${JSON.stringify(relative(ROOT, ENTRY).split(sep).join("/"))}).compile,
+    ...load(${JSON.stringify(relative(ROOT, ENTRY).split(sep).join("/"))}),
     examples: ${JSON.stringify(examples)},
   };
 })();

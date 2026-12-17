@@ -29,8 +29,10 @@ to read by its indentation.
 - **Several nodes on one line: the outermost wins.** Tokens record a line but no
   column (`src/parser.js`), so the caret selects the first node that starts on its
   line. Picking by column would need columns in the tokenizer.
-- **Both vocabularies.** A screen file reads `src/components/registry.js`, a flow file
-  reads `src/flow/vocabulary.js`; `isFlowFile` already tells them apart.
+- **Both vocabularies, chosen per root.** A flow file holds its screens as well as its
+  flows (`src/flow/validate.js`), so the choice follows the root a node sits in, not
+  the file: under a `flow` root, `src/flow/vocabulary.js`; under any other root,
+  `src/components/registry.js`.
 - **The panel shares a tabbed area with the diagnostics:** "Problems" and
   "Structure". The Problems tab shows the error count, so errors are not hidden while
   Structure is open.
@@ -61,7 +63,7 @@ to read by its indentation.
 
 ## Progress
 
-- [ ] 1. AST and vocabularies exposed
+- [x] 1. AST and vocabularies exposed
 - [ ] 2. Tabs
 - [ ] 3. Tree
 - [ ] 4. Type info
