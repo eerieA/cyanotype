@@ -1,0 +1,68 @@
+# Plan: the playground's Structure panel
+
+A working plan, deleted once the last step is done; by then `architecture.md`
+(The playground) describes the panel and `deferred-features.md` holds what was left
+for later.
+
+## Goal
+
+Help someone new to the DSL learn it from the examples. With the caret on a node in
+the editor, the playground shows what that node's type is and can take, and where the
+node sits in the document's tree. The tree also gives an overview of a block too long
+to read by its indentation.
+
+## Decisions
+
+- **Driven by the caret, not by hover.** `selectionStart` on `click` and `keyup` works
+  in the textarea, needs no code editor, and also follows a caret moved by keyboard.
+  Hover would leave out keyboard and touch users. This panel replaces the "hover docs"
+  half of the deferred "Autocomplete and hover docs" item.
+- **Type info comes from the word under the caret; the tree comes from the latest
+  successful parse.** Half-typed source is the normal state while editing. The type
+  word can be looked up even when the source does not parse. The tree is redrawn
+  whenever the source parses, even if it then fails validation, so it is often fresher
+  than the preview. A tree from an older parse is dimmed, like a stale preview.
+- **No manual "render" button.** It would not help the panel: the tree would only be
+  as fresh as the last click, which is usually older than the last parse. Overleaf
+  needs one because a LaTeX compile takes seconds; a compile here takes milliseconds,
+  and the preview already keeps the last good render.
+- **Several nodes on one line: the outermost wins.** Tokens record a line but no
+  column (`src/parser.js`), so the caret selects the first node that starts on its
+  line. Picking by column would need columns in the tokenizer.
+- **Both vocabularies.** A screen file reads `src/components/registry.js`, a flow file
+  reads `src/flow/vocabulary.js`; `isFlowFile` already tells them apart.
+- **The panel shares a tabbed area with the diagnostics:** "Problems" and
+  "Structure". The Problems tab shows the error count, so errors are not hidden while
+  Structure is open.
+
+## Steps
+
+1. `playground/compile.js` also returns the AST of a source that parses, and the
+   bundle (`scripts/build-playground.mjs`, `globalThis.cyanotype`) exposes the
+   registry and the flow vocabulary.
+   Verify: `npm test` passes.
+2. Tabs on the diagnostics area: "Problems" (with the error count) and "Structure".
+   Verify: diagnostics still list and jump to their line as before.
+3. Structure tab, tree: an outline of the latest successful parse, one row per node,
+   collapsible. Clicking a row jumps to its line. The node at the caret is
+   highlighted and its parents expanded; the path down to it is the breadcrumb.
+   Verify: in the playground, on the longest examples and on a flow file, the
+   highlight follows the caret, and a broken source leaves the last tree, dimmed.
+4. Structure tab, type info: for the type word under the caret, its `doc`, its props
+   (type, enum values, `default:` or `unset:`), its state flags, the props it takes
+   from its parent (`childProps`), and the child types it allows.
+   Verify: the panel for `screen`; a child of `screen` (shows `anchor:`); a child of
+   `columns` (shows `span:`); a flow-file type; a type word on a line that does not
+   parse.
+5. Docs: describe the panel in `architecture.md` (The playground). In
+   `deferred-features.md`, reduce "Autocomplete and hover docs" to autocomplete, and
+   add a node-graph view of a flow file in the Structure tab.
+   Verify: `node src/docs-gen.js --check` and `npm test` pass.
+
+## Progress
+
+- [ ] 1. AST and vocabularies exposed
+- [ ] 2. Tabs
+- [ ] 3. Tree
+- [ ] 4. Type info
+- [ ] 5. Docs

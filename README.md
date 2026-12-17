@@ -1,6 +1,8 @@
 # Cyanotype
 
-A text-based DSL for authoring static UI/UX wireframes. Write a concise description of a screen, or of how screens lead to one another, and compile it to a standalone HTML page. The point is quick, readable wireframes that live in version control, whatever they look like.
+A text-based DSL for authoring **static** UI/UX wireframes. Write a concise description of a screen, or of how screens lead to one another, and compile it to a standalone HTML page. The point is quick, readable wireframes that live in version control, whatever they look like.
+
+> The **static** here means not dynamically interactive. The interactions among screens can be competently expressed, by static arrows with clear endpoints.
 
 *Cyanotype* is the photographic process that made blueprints. Like a blueprint, a wireframe here is cheap to make and plainly provisional, so no reader mistakes it for the finished design.
 
@@ -80,15 +82,16 @@ node src/cli.js --fidelity mid examples/login.ui build/login.mid.html
 
 ## The language
 
-A node is its type, then on the same line its label, props and flags, then its children in braces. [docs/dsl-reference.md](docs/dsl-reference.md) is the full reference for syntax, types and their defaults, and examples where necessary. It is generated from the component registry.
+A node is its type, then on the same line its label, props and flags, then its children in braces. [docs/dsl-reference.md](docs/dsl-reference.md) is the reference for syntax, types and their defaults, and examples where necessary. It is generated from the component registry.
 
 ## What Cyanotype asks of you
 
-The language makes some choices for you, and raise errors if you write against them. Each is listed with its reason; for more, see [component-scope.md](docs/engineering/component-scope.md) §2.
+For a balance between conciseness and expressiveness, this language makes some choices for you, and raises errors if you write against them. Each is listed with reasons; for more, see [component-scope.md](docs/engineering/component-scope.md) §2.
 
 - **Elements say what they are.** There are no styling props such as colour or font. It focuses on elements and actions, such as `button variant:primary` as the main action on a screen.
-- **A flow is a graph.** Each node exists once in a flow, under a unique name. A screen reached from three places is one node with three edges into it. Two different nodes may still draw the same text, with `caption:`. The validator then warns that they may be one node, unless one names the other with `like:`.
-- **Flows are made of screens.** A flow's nodes are screens, decisions and terminals. Swimlanes and data stores belong to a flowchart tool.
+- **A flow is a graph.** As graphs in basic graph theory. Each node exists once in a flow; this DSL strongly prefer each be under a unique name.  
+Two different nodes may still draw the same text, with `caption:`. The validator then warns that they may be one node, unless one names the other with `like:`.
+- **Flows are made of screens.** A flow's nodes are screens, decisions and terminals. This DSL does not take care of swimlanes and data stores (a flowchart tool is recommended for those).
 - **Static.** Each screen shows one state. Two states of one screen are two screens differing by a flag, such as `open` or `selected`.
 - **Placeholders.** `x:3` means "and more like these", and `varies` makes each copy show a different example value. A chart is a schematic shape whose text an author writes.
 
@@ -98,10 +101,10 @@ The language makes some choices for you, and raise errors if you write against t
 .ui source  →  parser  →  AST  →  validator  →  renderer  →  HTML/CSS
 ```
 
-- **`src/parser.js`** - tokenizes and parses the brace grammar into an AST (`{ type, label, props, children }`). It handles syntax only. Which types and props are valid is left to the validator.
-- **`src/components/registry.js`** - one entry per type. An entry says what the type takes and how it renders, and carries its documentation. The stages after the parser read it, and so does docs-gen.
+- **`src/parser.js`** - tokenizes and parses the brace grammar into an AST (`{ type, label, props, children }`). It handles syntax only.
+- **`src/components/registry.js`** - one entry per type. An entry says what the type takes and how it renders, and carries its documentation.
 - **`src/validate.js`** - checks the AST against the registry, catching problems such as an unknown prop or a bad value, and reports each one with its source line.
-- **`src/renderer.js`** - walks the AST and emits a standalone HTML document. Containers become flexbox or grid. That way, the browser does the layout. The fidelity stop selects the stylesheet, and the markup is the same for any stop. The stops' stylesheets are in `src/components/theme.css.js`, and `src/components/style.js` holds the helpers and values the entries and stylesheets share.
+- **`src/renderer.js`** - walks the AST and emits a standalone HTML document. Containers become flexbox or grid. The fidelity stop selects the stylesheet, and the markup is the same for any stop. The stops' stylesheets are in `src/components/theme.css.js`, and `src/components/style.js` holds the helpers and values the entries and stylesheets share.
 - **`src/flow/`** - flows. `vocabulary.js` holds the flow's node types, which the same validator checks. `validate.js` resolves the names, such as the screen a step shows and the node an edge leads to. `page.js` lays the flow out as a grid of rendered screens. `draw.js` runs in the browser, finds where each control landed and draws the edges.
 - **`src/docs-gen.js`** - writes `docs/dsl-reference.md` from the registry and the flow vocabulary. `node src/docs-gen.js --check` exits non-zero when the committed reference is out of date.
 - **`src/cli.js`** - the entry point wiring them together.
@@ -131,22 +134,22 @@ Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.u
 
 The flow and playground checks and the screenshot command need Chrome or Edge. The scripts look in the usual install locations; if yours is elsewhere, set `CYANOTYPE_BROWSER` to its path.
 
-`scripts/driver.mjs` compiles a source into `build/`, and can screenshot the result:
+`scripts/driver.mjs` compiles a source into `build/`, and can screenshot the result. For example:
 
 ```bash
 node scripts/driver.mjs compile examples/login.ui   # build/login.html
 node scripts/driver.mjs shot examples/login.ui      # build/login.png
 ```
 
-Both take `--fidelity` as the CLI does. A flow's screens sit side by side, so give a flow page a wider window: `shot --size 700x450 examples/reply-with-voice.ui`.
+Both take `--fidelity` as the CLI does.
 
-`scripts/build-playground.mjs` builds the playground into `build/playground/`. It bundles the compiler and the examples into one `cyanotype.js`, with no bundler dependency, and copies the page's files from `playground/`. It needs Node 20.12 or later.
+`scripts/build-playground.mjs` builds the playground into `build/playground/`. It bundles the compiler and the examples into one `cyanotype.js`. It needs Node 20.12 or later.
 
 ```bash
 node scripts/build-playground.mjs   # then open build/playground/index.html
 ```
 
-On each push to `main`, `.github/workflows/playground.yml` runs `npm test`, builds the playground, and publishes it to GitHub Pages. A failing test stops the deploy.
+On each push to `main`, `.github/workflows/playground.yml` runs `npm test`, builds the playground, and publishes it to GitHub Pages.
 
 ## Layout
 
