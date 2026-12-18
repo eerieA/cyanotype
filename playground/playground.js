@@ -7,6 +7,9 @@ const source = document.getElementById("source");
 const gutter = document.querySelector(".gutter");
 const preview = document.getElementById("preview");
 const problems = document.getElementById("diagnostics");
+const noProblems = document.getElementById("no-problems");
+const problemCount = document.getElementById("problem-count");
+const tabs = [...document.querySelectorAll('[role="tab"]')];
 const picker = document.getElementById("examples");
 const notice = document.getElementById("notice");
 const downloadButton = document.getElementById("download");
@@ -37,7 +40,12 @@ function renderPreview() {
 
 // One item per diagnostic, in the order the CLI prints them. An item with a
 // line is a button that jumps there; "Empty document" has no line to jump to.
+// The Problems tab counts them, in red when any is an error, so they are seen
+// while the Structure tab is open.
 function showDiagnostics(diagnostics) {
+  noProblems.hidden = diagnostics.length > 0;
+  problemCount.textContent = diagnostics.length || "";
+  problemCount.classList.toggle("error", diagnostics.some((d) => !d.warning));
   problems.replaceChildren(...diagnostics.map((d) => {
     const row = document.createElement(d.line === undefined ? "div" : "button");
     row.className = d.warning ? "warning" : "error";
@@ -103,6 +111,33 @@ source.addEventListener("keydown", (e) => {
   escaped = false;
 });
 source.addEventListener("blur", () => (escaped = false));
+
+// --- Tabs --------------------------------------------------------------------
+
+// The WAI-ARIA tabs pattern: only the selected tab is in the Tab order, the
+// arrow keys and Home and End move between tabs, and a tab shows its panel as
+// soon as it is focused.
+function selectTab(tab) {
+  for (const t of tabs) {
+    const selected = t === tab;
+    t.setAttribute("aria-selected", selected);
+    t.tabIndex = selected ? 0 : -1;
+    document.getElementById(t.getAttribute("aria-controls")).hidden = !selected;
+  }
+}
+
+for (const tab of tabs) {
+  tab.addEventListener("click", () => selectTab(tab));
+  tab.addEventListener("keydown", (e) => {
+    const at = tabs.indexOf(tab);
+    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length];
+    next.focus();
+    selectTab(next);
+  });
+}
 
 // --- Share links -------------------------------------------------------------
 

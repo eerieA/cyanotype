@@ -34,8 +34,9 @@ to read by its indentation.
   the file: under a `flow` root, `src/flow/vocabulary.js`; under any other root,
   `src/components/registry.js`.
 - **The panel shares a tabbed area with the diagnostics:** "Problems" and
-  "Structure". The Problems tab shows the error count, so errors are not hidden while
-  Structure is open.
+  "Structure". Structure is the tab that opens first, since the panel is for someone
+  learning the DSL. The Problems tab counts the diagnostics, in red when any is an
+  error, so errors are not missed while Structure is open.
 
 ## Steps
 
@@ -64,7 +65,7 @@ to read by its indentation.
 ## Progress
 
 - [x] 1. AST and vocabularies exposed
-- [ ] 2. Tabs
+- [x] 2. Tabs
 - [ ] 3. Tree
 - [ ] 4. Type info
 - [ ] 5. Docs

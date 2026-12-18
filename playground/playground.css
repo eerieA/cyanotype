@@ -61,9 +61,22 @@ body { margin: 0; display: flex; flex-direction: column;
 #source { flex: 1; min-width: 0; margin: 0; padding: 12px; border: 0; outline: none; resize: none;
           white-space: pre; overflow: auto; tab-size: 4; color: inherit; background: transparent; }
 
-/* Hidden while empty, and scrolls rather than squeezing the editor. */
-#diagnostics { max-height: 30%; overflow: auto; margin: 0; padding: 4px 0; list-style: none;
-               border-top: 1px solid var(--rule); background: #fff; }
+/* The tabbed area under the editor keeps a fixed share of the pane, and each
+   panel scrolls inside it rather than squeezing the editor. */
+.tabs { display: flex; border-top: 1px solid var(--rule); background: #f3f5f8; }
+.tabs button { padding: 5px 12px; border: 0; border-bottom: 2px solid transparent;
+               font: inherit; font-size: 13px; color: var(--muted); background: none; cursor: pointer; }
+.tabs button:hover { color: #1d232b; }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--ink); color: var(--ink); font-weight: 600; }
+.tabs button:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: -2px; }
+#problem-count:not(:empty) { margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 11px;
+                             font-weight: 600; color: #fff; background: #8a5a00; }
+#problem-count.error { background: #b42318; }
+.tab-panel { flex: 0 0 35%; min-height: 0; overflow: auto; background: #fff; }
+.tab-panel[hidden] { display: none; }
+.empty { margin: 0; padding: 6px 12px; color: var(--muted); }
+
+#diagnostics { margin: 0; padding: 4px 0; list-style: none; }
 #diagnostics:empty { display: none; }
 #diagnostics li > * { display: flex; gap: 8px; align-items: baseline; width: 100%;
                       padding: 3px 12px; border: 0; background: none; font: inherit; text-align: left; }

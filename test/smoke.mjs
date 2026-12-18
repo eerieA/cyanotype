@@ -87,7 +87,7 @@ function smoke() {
     const file = join(exDir, name);
     const page = openPlayground(readFileSync(file, "utf8"), stop);
     const cli = spawnSync("node", [CLI, "--fidelity", stop, file], { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 });
-    if (page.srcdoc !== cli.stdout || page.stale || page.problems.length !== 0)
+    if (page.srcdoc !== cli.stdout || page.stale || page.problems.length !== 0 || page.count !== 0)
       throw new Error(`${name} at ${stop}: the playground page does not show what the CLI writes`);
     console.log(`  ok  the playground page renders ${name} at ${stop} as the CLI does`);
   }
@@ -149,7 +149,8 @@ function smoke() {
   console.log(`  ok  rejects from: on an edge out of a decision`);
 
   // The playground page lists a broken source's errors as the CLI prints them,
-  // and dims the preview: a syntax error, then an error the validator finds.
+  // counts them on the Problems tab, and dims the preview: a syntax error,
+  // then an error the validator finds.
   const broken = {
     "a missing brace": syntaxErrors["a missing brace"][0],
     "a misnamed from:": `screen "A" {\n    button "Stop"\n}\nscreen "B"\n`
@@ -160,9 +161,10 @@ function smoke() {
     const cli = spawnSync("node", [CLI, bad], { encoding: "utf8" }).stderr
       .split("\n").filter(Boolean).map((l) => l.slice(`${bad}: `.length));
     const page = openPlayground(src, "lofi");
-    if (cli.length === 0 || JSON.stringify(page.problems) !== JSON.stringify(cli) || !page.stale)
+    if (cli.length === 0 || JSON.stringify(page.problems) !== JSON.stringify(cli) || !page.stale
+        || page.count !== cli.length)
       throw new Error(`${what}: the playground page lists ${JSON.stringify(page.problems)}, `
-        + `the CLI ${JSON.stringify(cli)}${page.stale ? "" : ", and the preview is not dimmed"}`);
+        + `counts ${page.count}, the CLI ${JSON.stringify(cli)}${page.stale ? "" : ", and the preview is not dimmed"}`);
     console.log(`  ok  the playground page lists ${what} as the CLI does: ${page.problems.join("; ")}`);
   }
 
@@ -194,7 +196,8 @@ function openPlayground(source, stop) {
     .replace(/\r\n/g, "\n"); // a Windows browser writes its dump with CRLF line ends
   const frame = /<iframe id="preview"(.*?)><\/iframe>/s.exec(dump);
   const list = /<ul id="diagnostics"[^>]*>(.*?)<\/ul>/s.exec(dump);
-  if (!frame || !list) throw new Error(`the playground page did not load: ${url}`);
+  const count = /<span id="problem-count"[^>]*>(\d*)<\/span>/.exec(dump);
+  if (!frame || !list || !count) throw new Error(`the playground page did not load: ${url}`);
   const problems = [...list[1].matchAll(/<span class="kind">(\w+)<\/span>(?:<span class="where">(Line \d+)<\/span>)?(.*?)<\/(?:button|div)>/gs)]
     .map(([, kind, where, message]) =>
       [where, kind === "warning" ? "warning" : undefined, unescapeHtml(message)].filter(Boolean).join(": "));
@@ -202,6 +205,7 @@ function openPlayground(source, stop) {
     srcdoc: unescapeHtml(/ srcdoc="([^"]*)"/.exec(frame[1])?.[1] ?? ""),
     stale: / class="[^"]*\bstale\b/.test(frame[1]),
     problems,
+    count: Number(count[1]), // the Problems tab's count, 0 when it shows none
   };
 }
 
