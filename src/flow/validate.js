@@ -40,35 +40,48 @@ function validateFlowFile(ast) {
 // validate() has already reported, is skipped here rather than resolved.
 const NODE_TYPES = ["step", "decision", "terminal"];
 
-function resolveFlow(flow, screens, report, warn) {
-  const all = flow.children
+// A flow as a graph, read from its AST whether or not it validates, so the
+// playground draws the graph the validator checks:
+//   nodes   each stage's steps, decisions and terminals that have a name, in source order
+//   byName  each name's first node
+//   edges   each named `to` in a node, as { source, edge, target }: the node it
+//           leaves, the `to` itself, and the node it names, or null if none has that name
+function flowGraph(flow) {
+  const nodes = flow.children
     .filter((c) => c.type === "stage")
     .flatMap((stage) => stage.children.filter((c) => NODE_TYPES.includes(c.type) && c.label !== null));
+  const byName = new Map();
+  for (const node of nodes) if (!byName.has(node.label)) byName.set(node.label, node);
+  const edges = nodes.flatMap((source) => source.children
+    .filter((c) => c.type === "to" && c.label !== null)
+    .map((edge) => ({ source, edge, target: byName.get(edge.label) ?? null })));
+  return { nodes, byName, edges };
+}
 
-  const nodes = new Map();
-  for (const node of all) {
-    const first = nodes.get(node.label);
-    if (first) report(node, `'${node.label}' is already a node in this flow, on line ${first.line}`);
-    else nodes.set(node.label, node);
+function resolveFlow(flow, screens, report, warn) {
+  const { nodes, byName, edges } = flowGraph(flow);
+
+  for (const node of nodes) {
+    const first = byName.get(node.label);
+    if (first !== node) report(node, `'${node.label}' is already a node in this flow, on line ${first.line}`);
     if (node.type === "step" && !screens.has(node.label)) report(node, `no screen named '${node.label}' in this file`);
     const row = node.props.row;
     if (typeof row === "number" && !(Number.isInteger(row) && row >= 1))
       report(node, `row must be a whole number from 1`);
   }
-  checkDrawnText(all, nodes, report, warn);
+  checkDrawnText(nodes, byName, report, warn);
 
-  for (const node of all)
-    for (const edge of node.children.filter((c) => c.type === "to" && c.label !== null)) {
-      if (!nodes.has(edge.label)) report(edge, `no node named '${edge.label}' in this flow`);
-      if (typeof edge.props.from !== "string") continue;
-      if (node.type !== "step") {
-        report(edge, `from: names a control, and only a step has controls; an edge from a ${node.type} leaves the whole node`);
-        continue;
-      }
-      const screen = screens.get(node.label);
-      const problem = screen && sourceProblem(screen, edge.props.from);
-      if (problem) report(edge, problem);
+  for (const { source, edge, target } of edges) {
+    if (target === null) report(edge, `no node named '${edge.label}' in this flow`);
+    if (typeof edge.props.from !== "string") continue;
+    if (source.type !== "step") {
+      report(edge, `from: names a control, and only a step has controls; an edge from a ${source.type} leaves the whole node`);
+      continue;
     }
+    const screen = screens.get(source.label);
+    const problem = screen && sourceProblem(screen, edge.props.from);
+    if (problem) report(edge, problem);
+  }
 }
 
 // component-scope.md §7: two nodes drawing the same text may be one node drawn
@@ -116,4 +129,4 @@ function sourceProblem(screen, label) {
   return null;
 }
 
-module.exports = { isFlowFile, validateFlowFile };
+module.exports = { isFlowFile, validateFlowFile, flowGraph };

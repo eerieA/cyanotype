@@ -72,7 +72,7 @@ Estimated size: 200 to 300 lines in `playground/`, plus the small exports in `sr
 ## Progress
 
 - [x] 1\. Draggable divider
-- [ ] 2\. Shared graph extraction
+- [x] 2\. Shared graph extraction
 - [ ] 3\. Graph tab
 - [ ] 4\. Smoke test
 - [ ] 5\. Docs

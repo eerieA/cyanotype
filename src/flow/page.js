@@ -113,6 +113,8 @@ const renderShape = (node) =>
 // row its `row:` gives, and nodes in one cell stack in source order
 // (component-scope.md §4.1). Columns and rows count from 0 here.
 // Also returns each stage's first and last column, which its header spans.
+// It places every child of each stage and trusts each `row:`, so a caller
+// with a flow that has not validated must drop the rest first.
 function placeNodes(flow) {
   const cells = new Map();
   const spans = [];
@@ -182,4 +184,4 @@ function renderFlowPage(ast, fidelity = "lofi") {
 </html>`;
 }
 
-module.exports = { renderFlowPage };
+module.exports = { renderFlowPage, placeNodes };
