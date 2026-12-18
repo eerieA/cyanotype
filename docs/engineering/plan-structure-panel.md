@@ -33,10 +33,16 @@ to read by its indentation.
 - **Several nodes on one line: the outermost wins.** Tokens record a line but no
   column (`src/parser.js`), so the caret selects the first node that starts on its
   line. Picking by column would need columns in the tokenizer.
-- **Both vocabularies, chosen per root.** A flow file holds its screens as well as its
-  flows (`src/flow/validate.js`), so the choice follows the root a node sits in, not
-  the file: under a `flow` root, `src/flow/vocabulary.js`; under any other root,
-  `src/components/registry.js`.
+- **Both vocabularies, looked up by name.** A flow file holds its screens as well as
+  its flows (`src/flow/validate.js`), so the vocabulary cannot be chosen per file.
+  No type name is in both, so a type word is looked up in `src/components/registry.js`
+  and then `src/flow/vocabulary.js`, which also works while the source does not parse.
+- **The type info words a type as the reference does.** The synopsis and each prop's
+  name, values and unwritten behaviour come from `src/schema-text.js`, which docs-gen
+  also prints from, so the panel and `docs/dsl-reference.md` cannot drift apart.
+- **The type info and the outline scroll apart,** the type info above, foldable, so
+  following the caret through the outline never scrolls the type info away. The tabbed
+  area takes 45% of the editor column to give both room.
 - **The panel shares a tabbed area with the diagnostics:** "Problems" and
   "Structure". Structure is the tab that opens first, since the panel is for someone
   learning the DSL. The Problems tab counts the diagnostics, in red when any is an
@@ -61,7 +67,8 @@ to read by its indentation.
    Verify: the panel for `screen`; a child of `screen` (shows `anchor:`); a child of
    `columns` (shows `span:`); a flow-file type; a type word on a line that does not
    parse.
-5. Docs: describe the panel in `architecture.md` (The playground). In
+5. Docs: describe the panel in `architecture.md` (The playground), and add
+   `src/schema-text.js` to its source tree. In
    `deferred-features.md`, reduce "Autocomplete and hover docs" to autocomplete, and
    add a node-graph view of a flow file in the Structure tab.
    Verify: `node src/docs-gen.js --check` and `npm test` pass.
@@ -71,5 +78,5 @@ to read by its indentation.
 - [x] 1. AST and vocabularies exposed
 - [x] 2. Tabs
 - [x] 3. Tree
-- [ ] 4. Type info
+- [x] 4. Type info
 - [ ] 5. Docs

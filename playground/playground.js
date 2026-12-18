@@ -2,7 +2,8 @@
 // diagnostics list, and the preview. cyanotype.js, loaded first, defines globalThis.cyanotype
 // (scripts/build-playground.mjs).
 
-const { compile, examples } = globalThis.cyanotype;
+const { compile, examples, registry, STATE_FLAGS, vocabulary, synopsis, propName, valueText, unwrittenText } =
+  globalThis.cyanotype;
 const source = document.getElementById("source");
 const gutter = document.querySelector(".gutter");
 const preview = document.getElementById("preview");
@@ -152,6 +153,9 @@ const structure = document.getElementById("structure-panel");
 const crumbs = document.createElement("nav");
 crumbs.className = "crumbs";
 crumbs.setAttribute("aria-label", "Path to the node at the caret");
+const outlineBox = document.createElement("div"); // scrolls the outline under the type info
+outlineBox.className = "outline";
+outlineBox.append(...structure.childNodes); // the note shown until the source first parses
 const collapsed = new Set();
 let shown = ""; // the shown parse, as JSON
 let roots = []; // the shown parse's top-level nodes
@@ -168,7 +172,7 @@ function showStructure(ast) {
   const tree = outline(roots, "");
   tree.className = "tree";
   tree.setAttribute("aria-label", "Outline");
-  structure.replaceChildren(crumbs, tree);
+  outlineBox.replaceChildren(tree);
   markCaret();
 }
 
@@ -248,11 +252,14 @@ function caretLine() {
 }
 
 // Highlights the node at the caret, opens the blocks around it, scrolls it
-// into view within the panel, and lays out the path to it above the outline.
+// into view within the outline, lays out the path to it above the outline, and
+// describes its type.
 function markCaret() {
   structure.querySelector(".current")?.classList.remove("current");
   structure.querySelector("[aria-current]")?.removeAttribute("aria-current");
-  const path = pathAt(caretLine());
+  const line = caretLine();
+  const path = pathAt(line);
+  showType(line, path);
   crumbs.replaceChildren(...path.map((node) => jumpButton(node, [span("type", node.type),
     ...(node.label === null ? [] : [span("label", JSON.stringify(node.label))])])));
   const node = path.at(-1);
@@ -261,16 +268,118 @@ function markCaret() {
   const item = itemOf.get(node);
   item.classList.add("current");
   item.querySelector(".jump").setAttribute("aria-current", "true");
-  scrollIntoPanel(item.querySelector(".row"));
+  scrollIntoOutline(item.querySelector(".row"));
 }
 
 // By hand rather than scrollIntoView, which would also scroll the page when
-// the panes stack on a narrow screen. The path sits over the panel's top.
-function scrollIntoPanel(row) {
-  const top = row.offsetTop - crumbs.offsetHeight;
-  const bottom = row.offsetTop + row.offsetHeight;
-  if (top < structure.scrollTop) structure.scrollTop = top;
-  else if (bottom > structure.scrollTop + structure.clientHeight) structure.scrollTop = bottom - structure.clientHeight;
+// the panes stack on a narrow screen.
+function scrollIntoOutline(row) {
+  const top = row.offsetTop;
+  const bottom = top + row.offsetHeight;
+  if (top < outlineBox.scrollTop) outlineBox.scrollTop = top;
+  else if (bottom > outlineBox.scrollTop + outlineBox.clientHeight)
+    outlineBox.scrollTop = bottom - outlineBox.clientHeight;
+}
+
+// --- Type info ---------------------------------------------------------------
+
+// What the type at the caret is and takes, as the reference words it
+// (src/schema-text.js), with what this node writes marked beside each prop.
+// The type is the first word of the caret's line, so it is described even
+// while the source does not parse; on a line with no type word (a `}` or a
+// blank line inside a block) it is the type of the node the line falls in.
+// No type is in both vocabularies, so a word is looked up in either.
+// A <details>, so it can be folded away to give the outline the room; it keeps
+// its summary and open state, and only its body is replaced.
+const info = document.createElement("details");
+info.className = "type-info";
+info.open = true;
+const infoTitle = document.createElement("summary");
+const infoBody = document.createElement("div");
+info.append(infoTitle, infoBody);
+info.hidden = true;
+structure.replaceChildren(crumbs, info, outlineBox);
+
+const entryOf = (type) => registry[type] ?? vocabulary[type];
+
+function showType(line, path) {
+  const word = source.value.split("\n")[line - 1]?.match(/^\s*([^\s{}#"]+)/)?.[1];
+  const node = path.at(-1);
+  const type = word ?? node?.type;
+  info.hidden = type === undefined;
+  if (type === undefined) return;
+  const entry = entryOf(type);
+  infoTitle.replaceChildren(span("type", type), entry && entry.role !== type ? span("role", entry.role) : "");
+  if (!entry) {
+    infoBody.replaceChildren(paragraph(`\`${type}\` is not a type.`));
+    return;
+  }
+  // The node is this type's instance only when the line is its own, or a line
+  // inside its block with no type word of its own.
+  const here = node?.type === type && (node.line === line || word === undefined) ? node : null;
+  const parent = here && path.at(-2);
+  const parts = [paragraph(entry.doc), code(synopsis(type, entry))];
+  parts[1].className = "synopsis";
+  if (entry.label !== "none") {
+    const unwritten = entry.labelDefault === undefined ? "" : ` Unwritten, "${entry.labelDefault}".`;
+    parts.push(paragraph(`Label: ${entry.labelDoc}${unwritten}`, here?.label ?? undefined));
+  }
+  const flags = Object.fromEntries((entry.flags ?? []).map((f) => [f, STATE_FLAGS[f]]));
+  parts.push(...propList(null, { ...entry.props, ...flags }, here));
+  const fromParent = parent && entryOf(parent.type)?.childProps;
+  if (fromParent) parts.push(...propList(`In a \`${parent.type}\`, it also takes:`, fromParent, here));
+  if (entry.childProps) parts.push(...propList("Its children take:", entry.childProps, null));
+  infoBody.replaceChildren(...parts);
+}
+
+// One item per prop: its name, what it takes, and what this node writes for
+// it, then its doc and what it is unwritten.
+function propList(heading, props, here) {
+  if (Object.keys(props).length === 0) return [];
+  const list = document.createElement("ul");
+  list.className = "props-list";
+  for (const [key, schema] of Object.entries(props)) {
+    const item = document.createElement("li");
+    const head = document.createElement("div");
+    head.append(...prose(propName(key, schema)), " ", span("takes", ""));
+    head.lastChild.append(...prose(valueText(schema)));
+    const value = here?.props[key];
+    if (value !== undefined) {
+      head.append(span("written", "here: "));
+      head.lastChild.append(code(value === true ? "written" : String(value)));
+      item.classList.add("is-written");
+    }
+    item.append(head, paragraph(schema.doc));
+    if (schema.type !== "flag") item.append(paragraph(`Unwritten: ${unwrittenText(schema)}`));
+    list.append(item);
+  }
+  return heading ? [paragraph(heading), list] : [list];
+}
+
+// A doc's markdown: `code` becomes <code>; a link, whose target is a heading
+// of the reference rather than of this page, keeps only its text.
+function prose(text) {
+  return text.split(/(`[^`]+`|\[[^\]]+\]\([^)]+\))/).filter(Boolean).map((part) => {
+    if (part.startsWith("`")) return code(part.slice(1, -1));
+    const link = part.match(/^\[([^\]]+)\]\(/);
+    return link ? link[1] : part;
+  });
+}
+
+function paragraph(text, written) {
+  const p = document.createElement("p");
+  p.append(...prose(text));
+  if (written !== undefined) {
+    p.append(" ", span("written", "here: "));
+    p.lastChild.append(code(JSON.stringify(written)));
+  }
+  return p;
+}
+
+function code(text) {
+  const element = document.createElement("code");
+  element.textContent = text;
+  return element;
 }
 
 for (const event of ["click", "keyup"]) source.addEventListener(event, markCaret);

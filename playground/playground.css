@@ -72,16 +72,42 @@ body { margin: 0; display: flex; flex-direction: column;
 #problem-count:not(:empty) { margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 11px;
                              font-weight: 600; color: #fff; background: #8a5a00; }
 #problem-count.error { background: #b42318; }
-/* Positioned, so a row's offsetTop is measured from the panel it scrolls in. */
-.tab-panel { position: relative; flex: 0 0 35%; min-height: 0; overflow: auto; background: #fff; }
+.tab-panel { flex: 0 0 45%; min-height: 0; overflow: auto; background: #fff; }
 .tab-panel[hidden] { display: none; }
 .empty { margin: 0; padding: 6px 12px; color: var(--muted); }
 
-/* The outline. Each level indents under a rule, so a long block's extent shows
-   at a glance; the toggle column keeps rows with and without children aligned. */
-#structure-panel.stale > * { opacity: 0.4; }
-.crumbs { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center;
-          min-height: 27px; padding: 2px 8px; border-bottom: 1px solid var(--rule); background: #fff; }
+/* The Structure panel stacks the path, the type info and the outline. The
+   type info and the outline scroll apart, so following the caret through the
+   outline never scrolls the type info away. */
+#structure-panel:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+#structure-panel.stale > .crumbs, #structure-panel.stale > .outline { opacity: 0.4; }
+.crumbs { flex: none; display: flex; flex-wrap: wrap; align-items: center;
+          min-height: 27px; padding: 2px 8px; border-bottom: 1px solid var(--rule); }
+/* Positioned, so a row's offsetTop is measured from the outline it scrolls in. */
+.outline { position: relative; flex: 1; min-height: 0; overflow: auto; }
+
+.type-info { flex: none; max-height: 55%; overflow: auto; border-bottom: 1px solid var(--rule); background: #fafbfc; }
+.type-info summary { position: sticky; top: 0; display: flex; align-items: baseline; gap: 8px;
+                     padding: 4px 12px; background: #fafbfc; cursor: pointer; }
+/* display:flex drops the summary's own marker, so it is drawn as the outline's toggles are. */
+.type-info summary::before { content: "\25BE"; width: 10px; font-size: 10px; color: var(--muted); }
+.type-info:not([open]) summary::before { content: "\25B8"; }
+.type-info summary:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: -2px; }
+.type-info summary .type { font: 600 13px var(--code); color: var(--ink); }
+.type-info .role { font-size: 12px; color: var(--muted); }
+.type-info > div { padding: 0 12px 8px 30px; }
+.type-info p { margin: 4px 0; }
+.type-info code { font: 12px var(--code); }
+.type-info p code, .props-list code { padding: 0 3px; border-radius: 3px; background: #eef1f5; }
+.type-info .synopsis { display: block; margin: 6px 0; padding: 4px 8px; white-space: pre-wrap;
+                       border-left: 2px solid var(--ink-soft); background: #fff; }
+.props-list { margin: 4px 0; padding: 0; list-style: none; }
+.props-list li { padding: 3px 0; border-top: 1px solid #eef1f5; }
+.props-list li > div code:first-child { font-weight: 600; color: var(--ink); }
+.props-list p { margin: 1px 0 0; color: #3d4652; }
+.props-list .takes { color: var(--muted); }
+.written { margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.props-list .is-written { box-shadow: inset 2px 0 var(--ink-soft); padding-left: 6px; }
 .crumbs:empty { display: none; }
 .crumbs .jump + .jump::before { content: "\203A"; margin-right: 6px; color: var(--muted); }
 .tree, .tree ul { margin: 0; padding: 0; list-style: none; }
