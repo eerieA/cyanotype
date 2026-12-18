@@ -117,7 +117,9 @@ function parse(source) {
     if (head.kind !== "word")
       throw syntaxError(head.line, `expected a node type, got '${head.kind}'`);
 
-    const node = { type: head.value, label: null, props: {}, children: [], line: head.line, repeat: 1 };
+    // `end` is the line of the block's closing `}`, or the header's line for a
+    // node without a block, so a caller can tell which node a line falls in.
+    const node = { type: head.value, label: null, props: {}, children: [], line: head.line, end: head.line, repeat: 1 };
 
     // Header words up to a `{`, `}`, or the next node - but header words and
     // sibling nodes both look like bare words, so we stop the header at the
@@ -134,7 +136,7 @@ function parse(source) {
           throw syntaxError(peek().line, "missing '}'");
         node.children.push(parseNode());
       }
-      next(); // consume }
+      node.end = next().line; // consume }
     }
 
     return node;

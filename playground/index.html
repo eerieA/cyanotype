@@ -33,7 +33,9 @@
       <button id="structure-tab" type="button" role="tab" aria-controls="structure-panel" aria-selected="true">Structure</button>
       <button id="problems-tab" type="button" role="tab" aria-controls="problems-panel" aria-selected="false" tabindex="-1">Problems<span id="problem-count"></span></button>
     </div>
-    <div id="structure-panel" class="tab-panel" role="tabpanel" aria-labelledby="structure-tab"></div>
+    <div id="structure-panel" class="tab-panel" role="tabpanel" aria-labelledby="structure-tab">
+      <p class="empty">The outline appears once the source parses.</p>
+    </div>
     <div id="problems-panel" class="tab-panel" role="tabpanel" aria-labelledby="problems-tab" hidden>
       <ul id="diagnostics" aria-label="Problems"></ul>
       <p id="no-problems" class="empty">No problems.</p>

@@ -28,8 +28,9 @@ let timer;
 // preview does not blank out on every half-typed line. Replacing srcdoc
 // reloads the frame, so its scroll position is carried over by hand.
 function renderPreview() {
-  const { html, diagnostics } = compile(source.value, fidelity);
+  const { html, diagnostics, ast } = compile(source.value, fidelity);
   showDiagnostics(diagnostics);
+  showStructure(ast);
   preview.classList.toggle("stale", html === null);
   downloadButton.disabled = html === null;
   if (html === null || html === preview.srcdoc) return;
@@ -79,6 +80,7 @@ function jumpToLine(line) {
   source.setSelectionRange(caret, caret);
   const height = parseFloat(getComputedStyle(source).lineHeight);
   source.scrollTop = (line - 1) * height - (source.clientHeight - height) / 2;
+  markCaret();
 }
 
 function updateGutter() {
@@ -138,6 +140,140 @@ for (const tab of tabs) {
     selectTab(next);
   });
 }
+
+// --- Structure ---------------------------------------------------------------
+
+// An outline of the latest source that parsed, one row per node, which jumps
+// to the node's line. A source that does not parse leaves the last outline in
+// place, dimmed, as the preview is. The outline is rebuilt only when the parse
+// changes; a collapsed block is remembered by its path of child indexes, so it
+// stays collapsed while the source around it is edited.
+const structure = document.getElementById("structure-panel");
+const crumbs = document.createElement("nav");
+crumbs.className = "crumbs";
+crumbs.setAttribute("aria-label", "Path to the node at the caret");
+const collapsed = new Set();
+let shown = ""; // the shown parse, as JSON
+let roots = []; // the shown parse's top-level nodes
+let itemOf = new Map(); // node -> its <li>, which holds its path as data-path
+
+function showStructure(ast) {
+  structure.classList.toggle("stale", ast === null);
+  if (ast === null) return;
+  const json = JSON.stringify(ast);
+  if (json === shown) return markCaret();
+  shown = json;
+  roots = ast.type === "__root__" ? ast.children : [ast];
+  itemOf = new Map();
+  const tree = outline(roots, "");
+  tree.className = "tree";
+  tree.setAttribute("aria-label", "Outline");
+  structure.replaceChildren(crumbs, tree);
+  markCaret();
+}
+
+function outline(nodes, path) {
+  const list = document.createElement("ul");
+  nodes.forEach((node, i) => list.append(outlineItem(node, path ? `${path}.${i}` : String(i))));
+  return list;
+}
+
+function outlineItem(node, path) {
+  const item = document.createElement("li");
+  item.dataset.path = path;
+  itemOf.set(node, item);
+  const row = document.createElement("div");
+  row.className = "row";
+  if (node.children.length > 0) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "toggle";
+    toggle.setAttribute("aria-label", `Children of line ${node.line}`);
+    toggle.addEventListener("click", () => setCollapsed(item, !collapsed.has(path)));
+    row.append(toggle);
+  } else {
+    row.append(span("toggle", ""));
+  }
+  row.append(jumpButton(node, nodeText(node)));
+  item.append(row);
+  if (node.children.length > 0) {
+    item.append(outline(node.children, path));
+    setCollapsed(item, collapsed.has(path));
+  }
+  return item;
+}
+
+function setCollapsed(item, closed) {
+  if (closed) collapsed.add(item.dataset.path);
+  else collapsed.delete(item.dataset.path);
+  item.classList.toggle("collapsed", closed);
+  item.querySelector(":scope > .row > .toggle").setAttribute("aria-expanded", !closed);
+}
+
+// A row reads as the node's header does in the source: type, label, props,
+// and its line number at the end.
+function nodeText(node) {
+  const words = [span("type", node.type)];
+  if (node.label !== null) words.push(span("label", JSON.stringify(node.label)));
+  const props = Object.entries(node.props)
+    .map(([key, value]) => (value === true ? key : `${key}:${/^[\w.#-]+$/.test(value) ? value : JSON.stringify(value)}`));
+  if (node.repeat > 1) props.push(`x:${node.repeat}`);
+  if (props.length > 0) words.push(span("props", props.join(" ")));
+  words.push(span("at", node.line));
+  return words;
+}
+
+function jumpButton(node, content) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "jump";
+  button.append(...content);
+  button.addEventListener("click", () => jumpToLine(node.line));
+  return button;
+}
+
+// The nodes from a root down to the one the line falls in. Where several nodes
+// start on the line (`row { button "A" }`), the outermost of them is the one:
+// tokens carry no column to choose by.
+function pathAt(line) {
+  const path = [];
+  for (let nodes = roots, hit; (hit = nodes.find((n) => n.line <= line && line <= n.end)); nodes = hit.children)
+    path.push(hit);
+  while (path.length > 1 && path.at(-2).line === path.at(-1).line) path.pop();
+  return path;
+}
+
+function caretLine() {
+  return source.value.slice(0, source.selectionStart).split("\n").length;
+}
+
+// Highlights the node at the caret, opens the blocks around it, scrolls it
+// into view within the panel, and lays out the path to it above the outline.
+function markCaret() {
+  structure.querySelector(".current")?.classList.remove("current");
+  structure.querySelector("[aria-current]")?.removeAttribute("aria-current");
+  const path = pathAt(caretLine());
+  crumbs.replaceChildren(...path.map((node) => jumpButton(node, [span("type", node.type),
+    ...(node.label === null ? [] : [span("label", JSON.stringify(node.label))])])));
+  const node = path.at(-1);
+  if (!node) return;
+  for (const ancestor of path.slice(0, -1)) setCollapsed(itemOf.get(ancestor), false);
+  const item = itemOf.get(node);
+  item.classList.add("current");
+  item.querySelector(".jump").setAttribute("aria-current", "true");
+  scrollIntoPanel(item.querySelector(".row"));
+}
+
+// By hand rather than scrollIntoView, which would also scroll the page when
+// the panes stack on a narrow screen. The path sits over the panel's top.
+function scrollIntoPanel(row) {
+  const top = row.offsetTop - crumbs.offsetHeight;
+  const bottom = row.offsetTop + row.offsetHeight;
+  if (top < structure.scrollTop) structure.scrollTop = top;
+  else if (bottom > structure.scrollTop + structure.clientHeight) structure.scrollTop = bottom - structure.clientHeight;
+}
+
+for (const event of ["click", "keyup"]) source.addEventListener(event, markCaret);
 
 // --- Share links -------------------------------------------------------------
 

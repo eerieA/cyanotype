@@ -89,7 +89,12 @@ function smoke() {
     const cli = spawnSync("node", [CLI, "--fidelity", stop, file], { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 });
     if (page.srcdoc !== cli.stdout || page.stale || page.problems.length !== 0 || page.count !== 0)
       throw new Error(`${name} at ${stop}: the playground page does not show what the CLI writes`);
-    console.log(`  ok  the playground page renders ${name} at ${stop} as the CLI does`);
+    const ast = parse(readFileSync(file, "utf8"));
+    const nodes = (node) => node.children.reduce((n, child) => n + nodes(child), 1);
+    const expected = nodes(ast) - (ast.type === "__root__" ? 1 : 0);
+    if (page.rows !== expected)
+      throw new Error(`${name}: the playground's outline has ${page.rows} rows, the source ${expected} nodes`);
+    console.log(`  ok  the playground page renders ${name} at ${stop} as the CLI does, outlined in ${expected} rows`);
   }
 
   // Negative case: unbalanced brace must be rejected with a non-zero exit.
@@ -206,6 +211,7 @@ function openPlayground(source, stop) {
     stale: / class="[^"]*\bstale\b/.test(frame[1]),
     problems,
     count: Number(count[1]), // the Problems tab's count, 0 when it shows none
+    rows: dump.match(/<li data-path=/g)?.length ?? 0, // the outline's rows
   };
 }
 

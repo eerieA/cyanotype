@@ -26,6 +26,10 @@ to read by its indentation.
   as fresh as the last click, which is usually older than the last parse. Overleaf
   needs one because a LaTeX compile takes seconds; a compile here takes milliseconds,
   and the preview already keeps the last good render.
+- **The caret's node is the innermost block the caret's line falls in.** Each node
+  records the line of its closing `}` as `end` (`src/parser.js`), so a caret on a
+  blank line or a `}` inside a long block still finds that block. A line outside
+  every node, such as a comment above the first root, selects nothing.
 - **Several nodes on one line: the outermost wins.** Tokens record a line but no
   column (`src/parser.js`), so the caret selects the first node that starts on its
   line. Picking by column would need columns in the tokenizer.
@@ -66,6 +70,6 @@ to read by its indentation.
 
 - [x] 1. AST and vocabularies exposed
 - [x] 2. Tabs
-- [ ] 3. Tree
+- [x] 3. Tree
 - [ ] 4. Type info
 - [ ] 5. Docs

@@ -72,9 +72,44 @@ body { margin: 0; display: flex; flex-direction: column;
 #problem-count:not(:empty) { margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 11px;
                              font-weight: 600; color: #fff; background: #8a5a00; }
 #problem-count.error { background: #b42318; }
-.tab-panel { flex: 0 0 35%; min-height: 0; overflow: auto; background: #fff; }
+/* Positioned, so a row's offsetTop is measured from the panel it scrolls in. */
+.tab-panel { position: relative; flex: 0 0 35%; min-height: 0; overflow: auto; background: #fff; }
 .tab-panel[hidden] { display: none; }
 .empty { margin: 0; padding: 6px 12px; color: var(--muted); }
+
+/* The outline. Each level indents under a rule, so a long block's extent shows
+   at a glance; the toggle column keeps rows with and without children aligned. */
+#structure-panel.stale > * { opacity: 0.4; }
+.crumbs { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center;
+          min-height: 27px; padding: 2px 8px; border-bottom: 1px solid var(--rule); background: #fff; }
+.crumbs:empty { display: none; }
+.crumbs .jump + .jump::before { content: "\203A"; margin-right: 6px; color: var(--muted); }
+.tree, .tree ul { margin: 0; padding: 0; list-style: none; }
+.tree { padding: 4px 0; }
+.tree ul { margin-left: 15px; border-left: 1px solid var(--rule); }
+.tree .collapsed > ul { display: none; }
+.row { display: flex; align-items: center; padding-left: 4px; }
+.current > .row { background: #e6edf5; }
+.toggle { flex: none; width: 18px; height: 20px; padding: 0; border: 0; color: var(--muted);
+          background: none; font-size: 10px; }
+button.toggle { cursor: pointer; }
+button.toggle::before { content: "\25BE"; }
+.collapsed > .row > button.toggle::before { content: "\25B8"; }
+.jump { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 1px 6px; border: 0;
+        border-radius: 3px; font: inherit; text-align: left; white-space: nowrap; color: inherit;
+        background: none; cursor: pointer; }
+.row .jump { flex: 1; }
+.jump:hover { background: #f3f5f8; }
+.jump:focus-visible, button.toggle:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: -2px; }
+/* A long row gives way from its props, then its label; the type and the line
+   number always show. */
+.jump > * { flex: none; }
+.jump .label, .jump .props { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.jump .props { flex-shrink: 1000; }
+.jump .type { font: 600 13px var(--code); color: var(--ink); }
+.jump .label { font: 13px var(--code); }
+.jump .props { font: 12px var(--code); color: var(--muted); }
+.jump .at { margin-left: auto; padding-left: 8px; font: 12px var(--code); color: #9aa3ad; }
 
 #diagnostics { margin: 0; padding: 4px 0; list-style: none; }
 #diagnostics:empty { display: none; }
