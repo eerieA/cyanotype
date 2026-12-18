@@ -67,12 +67,15 @@ on the node.
 
 **Consequences:** (+) Any stage can be rewritten in isolation as long as it honors
 the shape. (−) Cross-cutting data (source line numbers for errors) must be carried
-alongside, not stuffed into the node. Two additions are sanctioned: `line`, the
-source line the parser attaches for diagnostics, and `repeat`, the `x:` count (1 when
-unwritten), which is syntax the parser reads and the renderer expands
-(`architecture.md` §3). (Amended: this record's example of an annotation was filling
-prop defaults; ADR-008 fills them at render instead, and the validator as built never
-changes the tree.)
+alongside, not stuffed into the node. Three additions are sanctioned: `line`, the
+source line the parser attaches for diagnostics; `end`, the line of the node's closing
+`}` (its `line` when it has no block), which the playground reads to tell which block a
+line falls in; and `repeat`, the `x:` count (1 when unwritten), which is syntax the
+parser reads and the renderer expands (`architecture.md` §3). (Amended: this record's
+example of an annotation was filling prop defaults; ADR-008 fills them at render
+instead, and the validator as built never changes the tree. Amended again to sanction
+`end`: like `line`, it is a source position the parser attaches and no stage reads,
+and carrying it alongside would change what `parse()` returns for every caller.)
 
 ### ADR-004: Screen-flow diagrams as a second layer over the screen layer
 

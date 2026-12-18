@@ -161,8 +161,8 @@ and names no component. It is not a loop over data; there is no data. It survive
 into the AST as the node's `repeat` field and expands at render. Expanding during
 parse would keep every later stage unaware of it, but would cost the validator its
 ability to report "8 identical cards" as one diagnostic rather than eight, and would
-inflate the tree the renderer walks. The field is ADR-003's second sanctioned
-addition.
+inflate the tree the renderer walks. The field is one of ADR-003's sanctioned
+additions.
 
 **Fidelity is an argument to the render stage, never an AST field** - a stop
 (`wire`/`lofi`/`mid`) selects a stylesheet, so one source renders at any fidelity.
@@ -305,6 +305,7 @@ src/
     style.js           # shared style helpers (containerStyle, SIZE_TO_FONT, esc), the stylesheet geometry other code reads, the icon glyphs
     theme.css.js       # the stylesheet of each fidelity stop (STOPS)
   docs-gen.js          # registry + flow vocabulary -> docs/dsl-reference.md; --check compares
+  schema-text.js       # how a type's synopsis and props are worded, for docs-gen and the playground
   flow/                # Layer 2: a file holding a flow -> one flow page
     vocabulary.js      # its node types, in the registry's shape
     validate.js        # checks screens and flows, then resolves every name a flow uses
@@ -334,7 +335,8 @@ cell that is the flow's own markup.
 try the language before installing it, and an author can share a source as a link.
 It is a tool on top of the pipeline, not part of it: `playground/compile.js` calls
 the same stages `src/cli.js` calls, in the same order, and returns
-`{ html, diagnostics }`, with `html` null whenever the CLI would refuse to render.
+`{ html, diagnostics, ast }`, with `html` null whenever the CLI would refuse to render
+and `ast` null only when the source does not parse.
 The smoke test holds its output to the CLI's byte for byte. Out of its scope:
 direct manipulation of the preview, PNG or SVG export (the browser's own screenshot
 and print cover it), accounts, server-side saving, and collaboration.
@@ -353,8 +355,28 @@ and print cover it), accounts, server-side saving, and collaboration.
   resolves a path with or without `.js`, since `theme.css.js` is required as
   `./components/theme.css`.
 - **A plain `<textarea>` editor.** No highlighting, no dependencies. The rest of the
-  page does not depend on which editor it uses, so a code editor can replace it
+  page reads only the editor's text and caret, so a code editor can replace it
   (`deferred-features.md`).
+- **The Structure tab teaches the language from the source.** It shares a tabbed area
+  under the editor with the diagnostics, and opens first; the Problems tab counts the
+  diagnostics, in red when any is an error, so none is missed. It holds:
+  - an outline of the latest source that parsed, which jumps to a node's line and
+    keeps a long block's extent visible. The node at the caret is highlighted, with
+    the path down to it above the outline. A source that does not parse leaves the
+    last outline in place, dimmed, as the preview is. The outline is fresher than the
+    preview, since a source that parses but fails validation still redraws it, so no
+    manual render button is needed: a compile takes milliseconds.
+  - what the type at the caret is and takes, worded by `src/schema-text.js` as the
+    reference words it, so the two cannot drift; each prop this node writes is
+    marked with its value. The type is the first word of the caret's line, so it is
+    described while the source does not parse, looked up in either vocabulary since
+    no type name is in both. It includes the props a node takes from its parent
+    (`span:` in a `columns`), which reading the child's own entry cannot reveal.
+
+  It follows the caret, not the pointer: a caret moved by keyboard counts, and
+  touch has no hover. The caret's node is the innermost block its line falls in,
+  found from each node's `line` and `end`. Where several nodes start on one line,
+  the outermost is chosen, as tokens carry no column.
 - **The preview is an `<iframe srcdoc>`.** The compiled output is a complete HTML
   document with its own stylesheet, and a flow page runs `drawFlows` on load. An
   iframe keeps that stylesheet off the playground's own page and lets the edges
