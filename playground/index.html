@@ -24,11 +24,12 @@
 </header>
 <main class="panes">
   <section class="editor-pane">
-    <div class="editor">
+    <div id="editor" class="editor">
       <div class="gutter" aria-hidden="true"></div>
       <textarea id="source" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"
                 aria-label="Cyanotype source" aria-describedby="editor-keys"></textarea>
     </div>
+    <div id="divider" class="divider" role="separator" tabindex="0" aria-controls="editor" aria-label="Editor height"></div>
     <div class="tabs" role="tablist" aria-label="About the source">
       <button id="structure-tab" type="button" role="tab" aria-controls="structure-panel" aria-selected="true">Structure</button>
       <button id="problems-tab" type="button" role="tab" aria-controls="problems-panel" aria-selected="false" tabindex="-1">Problems<span id="problem-count"></span></button>

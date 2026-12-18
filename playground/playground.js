@@ -142,6 +142,54 @@ for (const tab of tabs) {
   });
 }
 
+// --- Divider -----------------------------------------------------------------
+
+// The WAI-ARIA window splitter pattern. The separator's value is the editor's
+// share, in percent, of the height it splits with the tab panel under it
+// (playground.css, .divider): dragged, or moved by the arrow keys, and to
+// either end by Home and End. Its limits keep each side at least 15% of that
+// height, however short the window.
+const editor = document.getElementById("editor");
+const divider = document.getElementById("divider");
+const SHARE = { min: 15, max: 85, step: 5, start: 50 };
+let share;
+
+function setShare(percent) {
+  share = Math.min(SHARE.max, Math.max(SHARE.min, percent));
+  editor.parentElement.style.setProperty("--editor-share", share);
+  divider.setAttribute("aria-valuenow", Math.round(share));
+}
+
+divider.setAttribute("aria-valuemin", SHARE.min);
+divider.setAttribute("aria-valuemax", SHARE.max);
+setShare(SHARE.start);
+
+divider.addEventListener("keydown", (e) => {
+  const to = { ArrowUp: share - SHARE.step, ArrowDown: share + SHARE.step, Home: SHARE.min, End: SHARE.max }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  setShare(to);
+});
+
+// The capture keeps the drag going when the pointer leaves the thin divider.
+// Cancelling pointerdown stops the drag selecting text, and also the focus a
+// click would give, so the divider is focused by hand. `grab` is how far below
+// the editor's bottom the divider was taken, so it does not jump to the pointer.
+let grab = 0;
+divider.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  grab = e.clientY - editor.getBoundingClientRect().bottom;
+  divider.setPointerCapture(e.pointerId);
+  divider.focus();
+});
+divider.addEventListener("pointermove", (e) => {
+  if (!divider.hasPointerCapture(e.pointerId)) return;
+  const top = editor.getBoundingClientRect().top;
+  const split = editor.offsetHeight + document.querySelector(".tab-panel:not([hidden])").offsetHeight;
+  setShare(((e.clientY - grab - top) / split) * 100);
+});
+
 // --- Structure ---------------------------------------------------------------
 
 // An outline of the latest source that parsed, one row per node, which jumps
