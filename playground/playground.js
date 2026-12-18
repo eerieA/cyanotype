@@ -2,8 +2,9 @@
 // diagnostics list, and the preview. cyanotype.js, loaded first, defines globalThis.cyanotype
 // (scripts/build-playground.mjs).
 
-const { compile, examples, registry, STATE_FLAGS, vocabulary, synopsis, propName, valueText, unwrittenText } =
-  globalThis.cyanotype;
+const {
+  compile, examples, registry, STATE_FLAGS, vocabulary, synopsis, propName, valueText, unwrittenText, flowGraph, placeNodes,
+} = globalThis.cyanotype;
 const source = document.getElementById("source");
 const gutter = document.querySelector(".gutter");
 const preview = document.getElementById("preview");
@@ -127,6 +128,7 @@ function selectTab(tab) {
     t.tabIndex = selected ? 0 : -1;
     document.getElementById(t.getAttribute("aria-controls")).hidden = !selected;
   }
+  routeIfShown();
 }
 
 for (const tab of tabs) {
@@ -209,8 +211,11 @@ let shown = ""; // the shown parse, as JSON
 let roots = []; // the shown parse's top-level nodes
 let itemOf = new Map(); // node -> its <li>, which holds its path as data-path
 
+// The graph (Graph, below) is rebuilt with the outline, from the same nodes,
+// so the caret finds its node in both.
 function showStructure(ast) {
   structure.classList.toggle("stale", ast === null);
+  graphPanel.classList.toggle("stale", ast === null);
   if (ast === null) return;
   const json = JSON.stringify(ast);
   if (json === shown) return markCaret();
@@ -221,6 +226,7 @@ function showStructure(ast) {
   tree.className = "tree";
   tree.setAttribute("aria-label", "Outline");
   outlineBox.replaceChildren(tree);
+  showGraph(roots);
   markCaret();
 }
 
@@ -310,6 +316,7 @@ function markCaret() {
   showType(line, path);
   crumbs.replaceChildren(...path.map((node) => jumpButton(node, [span("type", node.type),
     ...(node.label === null ? [] : [span("label", JSON.stringify(node.label))])])));
+  markGraphNode(path);
   const node = path.at(-1);
   if (!node) return;
   for (const ancestor of path.slice(0, -1)) setCollapsed(itemOf.get(ancestor), false);
@@ -431,6 +438,228 @@ function code(text) {
 }
 
 for (const event of ["click", "keyup"]) source.addEventListener(event, markCaret);
+
+// --- Graph -------------------------------------------------------------------
+
+// Each flow of the latest source that parsed, as a graph: its nodes as boxes in
+// the flow page's grid (placeNodes), its edges routed between them as
+// src/flow/draw.js routes the flow page's. A box jumps to its node's line, and
+// the box of the node at the caret is highlighted. The browser lays the boxes
+// out and the edges are routed from where they land; a hidden panel measures
+// as zero, so a flow built while the panel is hidden is routed when it shows.
+const graphPanel = document.getElementById("graph-panel");
+const SVG = "http://www.w3.org/2000/svg";
+const LOOP = 12; // how far an edge from a node to itself reaches out of it
+const STUB = 12; // the length of an edge to a name no node has, inside the row gap
+let boxOf = new Map(); // node -> its box
+let unrouted = []; // flows built while the panel was hidden
+
+function showGraph(roots) {
+  boxOf = new Map();
+  const flows = roots.filter((r) => r.type === "flow").map(graphFlow);
+  if (flows.length === 0) {
+    const note = paragraph("This source has no flow.");
+    note.className = "empty";
+    graphPanel.replaceChildren(note);
+  } else {
+    graphPanel.replaceChildren(...flows.map((f) => f.element));
+  }
+  unrouted = flows;
+  routeIfShown();
+}
+
+function routeIfShown() {
+  if (graphPanel.hidden) return;
+  unrouted.forEach(route);
+  unrouted = [];
+}
+
+// One flow: its header row, which jumps to the flow's line, then its grid
+// under an edge layer the size of the flow.
+function graphFlow(flow) {
+  const { nodes, edges } = flowGraph(flow);
+  const grid = document.createElement("div");
+  grid.className = "graph-grid";
+  const colOf = new Map();
+  for (const { col, row, nodes: placed } of placeGraph(flow, nodes)) {
+    const cell = document.createElement("div");
+    cell.className = "graph-cell";
+    cell.style.gridArea = `${row + 1} / ${col + 1}`;
+    for (const { node } of placed) {
+      colOf.set(node, col);
+      cell.append(graphNode(node));
+    }
+    grid.append(cell);
+  }
+  const svg = document.createElementNS(SVG, "svg");
+  svg.classList.add("graph-edges");
+  const element = document.createElement("section");
+  element.className = "graph-flow";
+  // The edge layer comes before the grid, so the boxes are drawn over it: an
+  // edge that crosses a column passes behind the boxes in it.
+  element.append(jumpButton(flow, nodeText(flow)), svg, grid);
+  return { element, svg, edges, colOf };
+}
+
+// placeNodes places every child of each stage as written, so it is given only
+// the graph's nodes, each without a row: the validator rejects. Each stands in
+// for its node, which it carries.
+function placeGraph(flow, nodes) {
+  const keep = new Set(nodes);
+  const stages = flow.children.filter((c) => c.type === "stage").map((stage) => ({
+    children: stage.children.filter((n) => keep.has(n)).map((node) => {
+      const row = node.props.row;
+      return { type: node.type, props: { row: Number.isInteger(row) && row >= 1 ? row : undefined }, node };
+    }),
+  }));
+  return placeNodes({ children: stages }).cells;
+}
+
+function graphNode(node) {
+  const box = document.createElement("button");
+  box.type = "button";
+  box.className = `graph-node graph-${node.type}`;
+  box.textContent = String(node.props.caption ?? node.label);
+  box.title = `${node.type} "${node.label}", line ${node.line}`;
+  box.addEventListener("click", () => jumpToLine(node.line));
+  boxOf.set(node, box);
+  return box;
+}
+
+// The node at the caret is the innermost one on its path that has a box, so
+// the caret on a `to` or a `note` marks the node they are in.
+function markGraphNode(path) {
+  const old = graphPanel.querySelector(".graph-node.current");
+  old?.classList.remove("current");
+  old?.removeAttribute("aria-current");
+  const box = boxOf.get(path.findLast((n) => boxOf.has(n)));
+  if (!box) return;
+  box.classList.add("current");
+  box.setAttribute("aria-current", "true");
+  if (!graphPanel.hidden) scrollIntoGraph(box);
+}
+
+function scrollIntoGraph(box) {
+  const view = graphPanel.getBoundingClientRect();
+  const r = box.getBoundingClientRect();
+  if (r.top < view.top) graphPanel.scrollTop -= view.top - r.top;
+  else if (r.bottom > view.bottom) graphPanel.scrollTop += r.bottom - view.bottom;
+  if (r.left < view.left) graphPanel.scrollLeft -= view.left - r.left;
+  else if (r.right > view.right) graphPanel.scrollLeft += r.right - view.right;
+}
+
+// Routes a flow's edges from where its boxes landed. As on the flow page, an
+// edge between two nodes of one column drops or climbs straight, and any other
+// goes out of a side of its source, through a lane of the gap beside its
+// target, into the target's near side. Unlike the flow page, an edge may go
+// back to an earlier column: it leaves by the left and enters by the right.
+function route({ element, svg, edges, colOf }) {
+  const origin = element.getBoundingClientRect();
+  const boxIn = (node) => {
+    const r = boxOf.get(node).getBoundingClientRect();
+    return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
+  };
+  const gaps = new Map(); // the gap's column on its left -> the edges crossing it
+  const placed = [];
+  const broken = new Map(); // a node -> its edges to names no node has
+  for (const e of edges) {
+    if (e.target === null) {
+      if (!broken.has(e.source)) broken.set(e.source, []);
+      broken.get(e.source).push(e);
+      continue;
+    }
+    const source = boxIn(e.source);
+    const target = boxIn(e.target);
+    const from = colOf.get(e.source);
+    const to = colOf.get(e.target);
+    if (e.source === e.target) placed.push({ e, ...loop(source) });
+    else if (from === to) placed.push({ e, ...straight(source, target) });
+    else {
+      const crossing = { e, ...elbow(source, target, to > from) };
+      const gap = to > from ? to - 1 : to;
+      if (!gaps.has(gap)) gaps.set(gap, []);
+      gaps.get(gap).push(crossing);
+      placed.push(crossing);
+    }
+  }
+  for (const group of gaps.values()) lanes(group);
+  for (const { e, d, labelAt } of placed) {
+    svg.append(svgEl("path", { class: "graph-edge", d, "marker-end": "url(#graph-arrow)" }));
+    const label = e.edge.props.label;
+    if (label === undefined) continue;
+    const text = document.createElement("div");
+    text.className = "graph-edge-label";
+    text.textContent = String(label);
+    text.style.left = `${labelAt.x}px`;
+    text.style.top = `${labelAt.y}px`;
+    element.append(text);
+  }
+  for (const [node, list] of broken) stubs(svg, boxIn(node), list);
+}
+
+function straight(source, target) {
+  const x = source.x + source.w / 2;
+  const down = target.y > source.y;
+  const start = down ? source.y + source.h : source.y;
+  const end = down ? target.y : target.y + target.h;
+  return { d: `M${x} ${start}V${end}`, labelAt: { x, y: (start + end) / 2 } };
+}
+
+function loop(box) {
+  const x = box.x + box.w;
+  const top = box.y + box.h / 3;
+  const bottom = box.y + (2 * box.h) / 3;
+  return { d: `M${x} ${top}H${x + LOOP}V${bottom}H${x}`, labelAt: { x: x + LOOP, y: top } };
+}
+
+// The ends of an edge that crosses a gap, level where the start lies beside
+// the target, and otherwise into the target's middle. `left` and `right` are
+// where it enters and leaves the gap, whichever way it runs.
+function elbow(source, target, forward) {
+  const start = { x: forward ? source.x + source.w : source.x, y: source.y + source.h / 2 };
+  const beside = start.y > target.y && start.y < target.y + target.h;
+  const end = { x: forward ? target.x : target.x + target.w, y: beside ? start.y : target.y + target.h / 2 };
+  return { start, end, left: Math.min(start.x, end.x), right: Math.max(start.x, end.x) };
+}
+
+// As draw.js's lanes: each edge that climbs or drops in a gap gets its own
+// lane, spread evenly across the gap, the longest climbs nearest the gap's
+// left, so a shorter edge's horizontals do not cross a longer one's vertical.
+function lanes(group) {
+  const left = Math.max(...group.map((e) => e.left));
+  const right = Math.min(...group.map((e) => e.right));
+  const at = (i, n) => left + ((i + 1) * (right - left)) / (n + 1);
+  const climbing = group.filter((e) => e.start.y !== e.end.y)
+    .sort((a, b) => Math.abs(b.end.y - b.start.y) - Math.abs(a.end.y - a.start.y));
+  for (const e of group) e.laneX = at(0, 1);
+  climbing.forEach((e, i) => (e.laneX = at(i, climbing.length)));
+  for (const e of group) {
+    e.d = `M${e.start.x} ${e.start.y}H${e.laneX}V${e.end.y}H${e.end.x}`;
+    e.labelAt = { x: e.laneX, y: e.end.y };
+  }
+}
+
+// A node's edges to names no node has: short red stubs down out of its bottom,
+// right of the middle an edge to its column leaves by, a cross's width apart,
+// each ending in a cross and naming the missing node on hover.
+function stubs(svg, box, list) {
+  list.forEach((e, i) => {
+    const x = box.x + box.w / 2 + 8 * (i + 1);
+    const y = box.y + box.h + STUB;
+    const d = `M${x} ${box.y + box.h}V${y}M${x - 3} ${y - 3}l6 6M${x - 3} ${y + 3}l6 -6`;
+    const stub = svgEl("g", { class: "graph-broken" });
+    const title = svgEl("title", {});
+    title.textContent = `no node named '${e.edge.label}', line ${e.edge.line}`;
+    stub.append(title, svgEl("path", { class: "hit", d }), svgEl("path", { d }));
+    svg.append(stub);
+  });
+}
+
+function svgEl(name, attrs) {
+  const el = document.createElementNS(SVG, name);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
 
 // --- Share links -------------------------------------------------------------
 

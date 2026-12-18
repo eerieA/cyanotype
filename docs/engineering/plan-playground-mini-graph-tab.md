@@ -63,7 +63,7 @@ Steps 1 and 2 are independent; both come before step 3. Each step is its own com
    - Verify: `npm test` passes, and fails when a box or an edge is dropped on purpose.
 5. **Docs.**
    - `docs/engineering/architecture.md` §4, The playground: the divider and the Graph tab.
-   - `docs/engineering/deferred-features.md`: remove both entries.
+   - `docs/engineering/deferred-features.md`: remove both entries. Its entries for graph edges that go around boxes, and for a graph viewer outside this repo, are already written.
    - `README.md`: the playground sentence mentions the graph.
    - Verify: `node src/docs-gen.js --check` passes; no em or en dashes in the changed prose.
 
@@ -73,6 +73,6 @@ Estimated size: 200 to 300 lines in `playground/`, plus the small exports in `sr
 
 - [x] 1\. Draggable divider
 - [x] 2\. Shared graph extraction
-- [ ] 3\. Graph tab
+- [x] 3\. Graph tab
 - [ ] 4\. Smoke test
 - [ ] 5\. Docs
