@@ -391,7 +391,9 @@ and print cover it), accounts, server-side saving, and collaboration.
   dimmed while the source does not parse, still drawn when the source fails
   validation, and marks the node at the caret; a box jumps to its node's line. A
   `to` that names no node is a red stub under its node. Every flow in the file is
-  drawn, one block each.
+  drawn, one block each. It is a tab of its own rather than a pane beside the outline,
+  since the editor column is about 500px wide however the divider is set, and its
+  nodes are boxes rather than circles, which fit more labels in that width.
 
   The edges are routed in the browser from where the boxes land, as `src/flow/draw.js`
   routes the flow page's. Its helpers are copied rather than shared, since `page.js`
