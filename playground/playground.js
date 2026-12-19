@@ -3,7 +3,7 @@
 // (scripts/build-playground.mjs).
 
 const {
-  compile, examples, registry, STATE_FLAGS, vocabulary, synopsis, propName, valueText, unwrittenText, flowGraph, placeNodes,
+  compile, examples, registry, STATE_FLAGS, vocabulary, synopsis, propName, valueText, unwrittenText, flowGraph, placeNodes, rootsOf,
 } = globalThis.cyanotype;
 const source = document.getElementById("source");
 const gutter = document.querySelector(".gutter");
@@ -224,7 +224,7 @@ function showStructure(ast) {
   const json = JSON.stringify(ast);
   if (json === shown) return markCaret();
   shown = json;
-  roots = ast.type === "__root__" ? ast.children : [ast];
+  roots = rootsOf(ast);
   itemOf = new Map();
   const tree = outline(roots, "");
   tree.className = "tree";

@@ -107,7 +107,8 @@ Two different nodes may still draw the same text, with `caption:`. The validator
 - **`src/renderer.js`** - walks the AST and emits a standalone HTML document. Containers become flexbox or grid. The fidelity stop selects the stylesheet, and the markup is the same for any stop. The stops' stylesheets are in `src/components/theme.css.js`, and `src/components/style.js` holds the helpers and values the entries and stylesheets share.
 - **`src/flow/`** - flows. `vocabulary.js` holds the flow's node types, which the same validator checks. `validate.js` resolves the names, such as the screen a step shows and the node an edge leads to. `page.js` lays the flow out as a grid of rendered screens. `draw.js` runs in the browser, finds where each control landed and draws the edges.
 - **`src/docs-gen.js`** - writes `docs/dsl-reference.md` from the registry and the flow vocabulary. `node src/docs-gen.js --check` exits non-zero when the committed reference is out of date.
-- **`src/cli.js`** - the entry point wiring them together.
+- **`src/compile.js`** - wires them together: source in, diagnostics and HTML out. The CLI, the playground and docs-gen all call it.
+- **`src/cli.js`** - the command line around `compile.js`.
 
 The AST shape is the contract between the stages.
 

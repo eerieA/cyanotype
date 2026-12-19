@@ -18,7 +18,7 @@ import { OUT, buildPlayground } from "../scripts/build-playground.mjs";
 const require = createRequire(import.meta.url);
 const { render } = require(join(ROOT, "src", "renderer.js"));
 const { STOPS } = require(join(ROOT, "src", "components", "theme.css.js"));
-const { parse } = require(join(ROOT, "src", "parser.js"));
+const { parse, rootsOf } = require(join(ROOT, "src", "parser.js"));
 
 // Compile every example, assert the output is non-trivial HTML, and confirm a
 // deliberately-broken source fails loudly.
@@ -250,7 +250,7 @@ function openGraph(source) {
 function graphOf(source) {
   const ast = parse(source);
   const counts = { boxes: 0, edges: 0, stubs: 0 };
-  for (const flow of (ast.type === "__root__" ? ast.children : [ast]).filter((r) => r.type === "flow")) {
+  for (const flow of rootsOf(ast).filter((r) => r.type === "flow")) {
     const nodes = flow.children.filter((c) => c.type === "stage").flatMap((stage) => stage.children)
       .filter((n) => ["step", "decision", "terminal"].includes(n.type) && n.label !== null);
     const names = new Set(nodes.map((n) => n.label));
@@ -288,7 +288,7 @@ function unescapeHtml(text) {
 function checkFlowPage(ex, source, stop) {
   const html = readFileSync(outName(ex, stop, ".html"), "utf8");
   const ast = parse(source);
-  for (const screen of (ast.type === "__root__" ? ast.children : [ast]).filter((r) => r.type === "screen"))
+  for (const screen of rootsOf(ast).filter((r) => r.type === "screen"))
     if (!html.includes(body(render(screen, stop))))
       throw new Error(`${ex} at ${stop}: screen '${screen.label}' is drawn differently in the flow`);
 

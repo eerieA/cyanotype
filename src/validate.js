@@ -95,6 +95,8 @@ function valueProblem(schema, value) {
       return typeof value === "number" ? null : "must be a number";
     case "string":
       return value === true ? "needs a value" : null;
+    default:
+      throw new Error(`a schema's type is "${schema.type}", which is not flag, number or string`);
   }
 }
 

@@ -333,9 +333,8 @@ cell that is the flow's own markup.
 
 `playground/` is a browser page that compiles source as it is typed, so someone can
 try the language before installing it, and an author can share a source as a link.
-It is a tool on top of the pipeline, not part of it: `playground/compile.js` calls
-the same stages `src/cli.js` calls, in the same order, and returns
-`{ html, diagnostics, ast }`, with `html` null whenever the CLI would refuse to render
+It is a tool on top of the pipeline, not part of it: it calls `src/compile.js`, as
+`src/cli.js` does, which returns `{ html, diagnostics, ast }`, with `html` null whenever the CLI would refuse to render
 and `ast` null only when the source does not parse.
 The smoke test holds its output to the CLI's byte for byte. Out of its scope:
 direct manipulation of the preview, PNG or SVG export (the browser's own screenshot

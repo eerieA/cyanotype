@@ -155,4 +155,8 @@ function parse(source) {
     : { type: "__root__", label: null, props: {}, children: roots, repeat: 1 };
 }
 
-module.exports = { parse };
+// A document's top-level nodes: parse() returns the one node itself, or
+// several under a "__root__" node.
+const rootsOf = (ast) => (ast.type === "__root__" ? ast.children : [ast]);
+
+module.exports = { parse, rootsOf };

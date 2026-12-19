@@ -10,12 +10,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { parse } = require("./parser");
-const { validate } = require("./validate");
-const { render } = require("./renderer");
-const { STOPS } = require("./components/theme.css");
-const { isFlowFile, validateFlowFile } = require("./flow/validate");
-const { renderFlowPage } = require("./flow/page");
+const { compile, stopProblem, diagnosticText } = require("./compile");
 
 const USAGE = "usage: node src/cli.js [--fidelity wire|lofi|mid] <input.ui> [output.html]";
 
@@ -38,26 +33,15 @@ function main() {
     console.error(USAGE);
     process.exit(1);
   }
-  if (!STOPS[fidelity]) {
-    const built = Object.keys(STOPS).join(", ");
-    console.error(`fidelity stop "${fidelity}" is not one of: ${built}`);
+  const problem = stopProblem(fidelity);
+  if (problem) {
+    console.error(problem);
     process.exit(1);
   }
 
-  const source = fs.readFileSync(inPath, "utf8");
-  let ast;
-  try {
-    ast = parse(source);
-  } catch (e) {
-    console.error(`${inPath}: ${e.message}`);
-    process.exit(1);
-  }
-  const flow = isFlowFile(ast);
-  const diagnostics = flow ? validateFlowFile(ast) : validate(ast);
-  for (const d of diagnostics)
-    console.error(`${inPath}: Line ${d.line}: ${d.warning ? "warning: " : ""}${d.message}`);
-  if (diagnostics.some((d) => !d.warning)) process.exit(1);
-  const html = flow ? renderFlowPage(ast, fidelity) : render(ast, fidelity);
+  const { html, diagnostics } = compile(fs.readFileSync(inPath, "utf8"), fidelity);
+  for (const d of diagnostics) console.error(`${inPath}: ${diagnosticText(d)}`);
+  if (html === null) process.exit(1);
 
   if (outPath) {
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
