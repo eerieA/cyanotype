@@ -357,9 +357,14 @@ and print cover it), accounts, server-side saving, and collaboration.
 - **A plain `<textarea>` editor.** No highlighting, no dependencies. The rest of the
   page reads only the editor's text and caret, so a code editor can replace it
   (`deferred-features.md`).
-- **The Structure tab teaches the language from the source.** It shares a tabbed area
-  under the editor with the diagnostics, and opens first; the Problems tab counts the
-  diagnostics, in red when any is an error, so none is missed. It holds:
+- **A divider the reader drags** between the editor and the tabbed area under it, a
+  WAI-ARIA window splitter that the arrow keys, Home and End also move. Its value is
+  the editor's share of the height the two split, not of the whole pane, so its
+  15% to 85% limits leave each side room on any window. It is not saved across
+  reloads.
+- **The Structure tab teaches the language from the source.** It shares the tabbed
+  area with the diagnostics and the graph, and opens first; the Problems tab counts
+  the diagnostics, in red when any is an error, so none is missed. It holds:
   - an outline of the latest source that parsed, which jumps to a node's line and
     keeps a long block's extent visible. The node at the caret is highlighted, with
     the path down to it above the outline. A source that does not parse leaves the
@@ -377,6 +382,24 @@ and print cover it), accounts, server-side saving, and collaboration.
   touch has no hover. The caret's node is the innermost block its line falls in,
   found from each node's `line` and `end`. Where several nodes start on one line,
   the outermost is chosen, as tokens carry no column.
+- **The Graph tab draws each flow as a pure graph**: its steps, decisions and
+  terminals as small boxes, its `to`s as edges, with none of the screens the preview
+  draws. It reads a flow through `flowGraph` (`src/flow/validate.js`), which the
+  validator also resolves names with, and places the boxes with the flow page's own
+  `placeNodes`, so the graph, the validator and the preview agree on what the nodes
+  are and where they sit. It is built with the outline from the same parse, so it is
+  dimmed while the source does not parse, still drawn when the source fails
+  validation, and marks the node at the caret; a box jumps to its node's line. A
+  `to` that names no node is a red stub under its node. Every flow in the file is
+  drawn, one block each.
+
+  The edges are routed in the browser from where the boxes land, as `src/flow/draw.js`
+  routes the flow page's. Its helpers are copied rather than shared, since `page.js`
+  inlines `drawFlows` into each page with `toString()`. An edge into an earlier
+  column, which the flow page has no rule for, leaves by its node's left side. A
+  hidden panel measures as zero, so a graph built while the tab is hidden is routed
+  when the tab opens. A layout library would route better but bring a dependency
+  tree, which belongs outside this repo (`deferred-features.md`).
 - **The preview is an `<iframe srcdoc>`.** The compiled output is a complete HTML
   document with its own stylesheet, and a flow page runs `drawFlows` on load. An
   iframe keeps that stylesheet off the playground's own page and lets the edges

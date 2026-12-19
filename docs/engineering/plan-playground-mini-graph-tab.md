@@ -75,4 +75,4 @@ Estimated size: 200 to 300 lines in `playground/`, plus the small exports in `sr
 - [x] 2\. Shared graph extraction
 - [x] 3\. Graph tab
 - [x] 4\. Smoke test
-- [ ] 5\. Docs
+- [x] 5\. Docs

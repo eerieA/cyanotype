@@ -24,7 +24,7 @@ screen "Login" {
 
 compiles to a phone-width login card, with its two buttons aligned right and "Sign in" as the primary action.
 
-To try it without installing anything, open the [playground](https://eeriea.github.io/cyanotype/). It compiles the source as you type, and Copy link turns a source into a URL you can paste into an issue or a chat. Its Structure tab outlines the source and describes the type at the caret: what it takes, and what the line you are on writes.
+To try it without installing anything, open the [playground](https://eeriea.github.io/cyanotype/). It compiles the source as you type, and Copy link turns a source into a URL you can paste into an issue or a chat. Its Structure tab outlines the source and describes the type at the caret: what it takes, and what the line you are on writes. Its Graph tab draws each flow as a plain graph of its nodes and edges, without the screens.
 
 ## Quick start
 
@@ -130,7 +130,7 @@ Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.u
 
 ## Development
 
-`npm test` runs the smoke test, `test/smoke.mjs`. It compiles examples at every fidelity stop, holds `examples/login.ui`'s markup to `examples/login.body.html`, checks each flow page's edges in a headless browser, holds the playground to the CLI's output, confirms that broken sources fail with their line, and checks that `docs/dsl-reference.md` is current.
+`npm test` runs the smoke test, `test/smoke.mjs`. It compiles examples at every fidelity stop, holds `examples/login.ui`'s markup to `examples/login.body.html`, checks each flow page's edges in a headless browser, holds the playground to the CLI's output, checks that its Graph tab draws every node and edge, confirms that broken sources fail with their line, and checks that `docs/dsl-reference.md` is current.
 
 The flow and playground checks and the screenshot command need Chrome or Edge. The scripts look in the usual install locations; if yours is elsewhere, set `CYANOTYPE_BROWSER` to its path.
 
