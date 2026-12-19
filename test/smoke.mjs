@@ -97,6 +97,21 @@ function smoke() {
     console.log(`  ok  the playground page renders ${name} at ${stop} as the CLI does, outlined in ${expected} rows`);
   }
 
+  // The Graph tab draws every node of every flow as a box and every edge, with
+  // no coordinate left unworked: each flow example, then a source whose `to`
+  // names no node, which draws a stub. That source does not validate, and the
+  // graph is drawn all the same.
+  const dangling = `screen "A"\nscreen "B"\nflow {\n  stage {\n    step "A" {\n      to "B"\n      to "Nowhere"\n    }\n  }\n`
+    + `  stage {\n    step "B"\n  }\n}\n`;
+  const graphSources = Object.entries(playground.examples).filter(([, source]) => /^flow\b/m.test(source));
+  for (const [name, source] of [...graphSources, ["a dangling to", dangling]]) {
+    const expected = graphOf(source);
+    const drawn = openGraph(source);
+    if (JSON.stringify(drawn) !== JSON.stringify({ ...expected, unplaced: 0 }))
+      throw new Error(`${name}: the Graph tab drew ${JSON.stringify(drawn)}, the source holds ${JSON.stringify(expected)}`);
+    console.log(`  ok  the Graph tab draws ${name}: ${expected.boxes} boxes, ${expected.edges} edges, ${expected.stubs} stubs`);
+  }
+
   // Negative case: unbalanced brace must be rejected with a non-zero exit.
   const bad = join(BUILD, "_bad.ui");
   mkdirSync(BUILD, { recursive: true });
@@ -190,15 +205,10 @@ function loadPlayground() {
 }
 
 // The built playground page, opened on a share link for `source` at `stop`
-// (a #stop/ hash with the source deflated and base64url-encoded, the format
-// playground/playground.js reads). The preview's srcdoc and the diagnostics
-// list are both in the dumped parent document, so no probe script is needed.
+// (linkTo, below). The preview's srcdoc and the diagnostics list are both in
+// the dumped parent document, so no probe script is needed.
 function openPlayground(source, stop) {
-  const url = `${pathToFileURL(join(OUT, "index.html")).href}#${stop}/${deflateRawSync(source).toString("base64url")}`;
-  const dump = spawnSync(findBrowser(),
-    ["--headless=new", "--disable-gpu", "--no-sandbox", "--virtual-time-budget=5000", "--dump-dom", url],
-    { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 }).stdout
-    .replace(/\r\n/g, "\n"); // a Windows browser writes its dump with CRLF line ends
+  const dump = dumpDom(linkTo(join(OUT, "index.html"), source, stop));
   const frame = /<iframe id="preview"(.*?)><\/iframe>/s.exec(dump);
   const list = /<ul id="diagnostics"[^>]*>(.*?)<\/ul>/s.exec(dump);
   const count = /<span id="problem-count"[^>]*>(\d*)<\/span>/.exec(dump);
@@ -213,6 +223,54 @@ function openPlayground(source, stop) {
     count: Number(count[1]), // the Problems tab's count, 0 when it shows none
     rows: dump.match(/<li data-path=/g)?.length ?? 0, // the outline's rows
   };
+}
+
+// The built playground page on a share link for `source`, with its Graph tab
+// opened after the page loads, as a reader opens it: the graph is built while
+// the tab is hidden, and its edges are routed when the tab shows. Counts what
+// the tab drew, and the paths with a coordinate that is not a number.
+function openGraph(source) {
+  const probe = join(OUT, "_graph.html");
+  const opener = `<script>window.addEventListener("load", () => `
+    + `setTimeout(() => document.getElementById("graph-tab").click(), 500));</script>`;
+  writeFileSync(probe, readFileSync(join(OUT, "index.html"), "utf8").replace("</body>", `${opener}</body>`));
+  const dump = dumpDom(linkTo(probe, source, "lofi"));
+  const count = (pattern) => dump.match(pattern)?.length ?? 0;
+  return {
+    boxes: count(/class="graph-node /g),
+    edges: count(/class="graph-edge"/g),
+    stubs: count(/class="graph-broken"/g),
+    unplaced: count(/ d="[^"]*(NaN|undefined)/g),
+  };
+}
+
+// What a source's graphs hold, counted from its parse: each stage's named
+// steps, decisions and terminals, and each named `to` in them, an edge when a
+// node of its flow has the name and a stub when none does.
+function graphOf(source) {
+  const ast = parse(source);
+  const counts = { boxes: 0, edges: 0, stubs: 0 };
+  for (const flow of (ast.type === "__root__" ? ast.children : [ast]).filter((r) => r.type === "flow")) {
+    const nodes = flow.children.filter((c) => c.type === "stage").flatMap((stage) => stage.children)
+      .filter((n) => ["step", "decision", "terminal"].includes(n.type) && n.label !== null);
+    const names = new Set(nodes.map((n) => n.label));
+    counts.boxes += nodes.length;
+    for (const to of nodes.flatMap((n) => n.children).filter((c) => c.type === "to" && c.label !== null))
+      counts[names.has(to.label) ? "edges" : "stubs"]++;
+  }
+  return counts;
+}
+
+// A share link to `page` for `source` at `stop`: a #stop/ hash with the source
+// deflated and base64url-encoded, the format playground/playground.js reads.
+const linkTo = (page, source, stop) =>
+  `${pathToFileURL(page).href}#${stop}/${deflateRawSync(source).toString("base64url")}`;
+
+function dumpDom(url) {
+  return spawnSync(findBrowser(),
+    ["--headless=new", "--disable-gpu", "--no-sandbox", "--virtual-time-budget=5000", "--dump-dom", url],
+    { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 }).stdout
+    .replace(/\r\n/g, "\n"); // a Windows browser writes its dump with CRLF line ends
 }
 
 // Undoes the escaping the DOM serializer applies to text and attribute values.
