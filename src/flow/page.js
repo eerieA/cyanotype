@@ -21,6 +21,7 @@
 // prints the table, which is how test/smoke.mjs reads it.
 
 const { renderScreen } = require("../renderer");
+const { rootsOf } = require("../parser");
 const { STOPS } = require("../components/theme.css");
 const { esc } = require("../components/style");
 const { drawFlows } = require("./draw");
@@ -81,6 +82,10 @@ const FLOW_STOPS = {
 `,
   mid: "",
 };
+// One key per stop of STOPS: a stop missing here would print "undefined" into
+// the page's stylesheet.
+if (Object.keys(FLOW_STOPS).sort().join() !== Object.keys(STOPS).sort().join())
+  throw new Error(`FLOW_STOPS has ${Object.keys(FLOW_STOPS).join(", ")}, but STOPS has ${Object.keys(STOPS).join(", ")}`);
 
 // The arrowhead every edge ends in, defined once for the page.
 const ARROW = `<svg width="0" height="0" style="position:absolute"><defs>`
@@ -148,7 +153,8 @@ function renderStageHeader(stage, [first, last]) {
 function edgesOf(node) {
   return node.children.filter((c) => c.type === "to").map((edge) => ({
     node: node.label,
-    ...(edge.props.from !== undefined && { from: edge.props.from }),
+    // As text, which draw.js matches a control's text against: `from:5` parses as a number.
+    ...(edge.props.from !== undefined && { from: String(edge.props.from) }),
     to: edge.label,
     ...(edge.props.label !== undefined && { label: edge.props.label }),
   }));
@@ -171,7 +177,7 @@ function renderFlow(flow, screens) {
 function renderFlowPage(ast, fidelity = "lofi") {
   const sheet = STOPS[fidelity];
   if (!sheet) throw new Error(`Unknown fidelity stop: ${fidelity}`);
-  const roots = ast.type === "__root__" ? ast.children : [ast];
+  const roots = rootsOf(ast);
   const screens = new Map(roots.filter((r) => r.type === "screen").map((s) => [s.label, s]));
   const flows = roots.filter((r) => r.type === "flow");
   const title = flows[0].label ?? "Flow";

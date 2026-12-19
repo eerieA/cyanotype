@@ -5,9 +5,8 @@
 // line, so the flow page never loads with an edge it cannot place.
 
 const { validate } = require("../validate");
+const { rootsOf } = require("../parser");
 const { vocabulary } = require("./vocabulary");
-
-const rootsOf = (ast) => (ast.type === "__root__" ? ast.children : [ast]);
 
 // A file is a flow file when any of its roots is a flow.
 const isFlowFile = (ast) => rootsOf(ast).some((r) => r.type === "flow");
@@ -73,27 +72,33 @@ function resolveFlow(flow, screens, report, warn) {
 
   for (const { source, edge, target } of edges) {
     if (target === null) report(edge, `no node named '${edge.label}' in this flow`);
-    if (typeof edge.props.from !== "string") continue;
+    const from = written(edge.props.from);
+    if (typeof from !== "string") continue;
     if (source.type !== "step") {
       report(edge, `from: names a control, and only a step has controls; an edge from a ${source.type} leaves the whole node`);
       continue;
     }
     const screen = screens.get(source.label);
-    const problem = screen && sourceProblem(screen, edge.props.from);
+    const problem = screen && sourceProblem(screen, from);
     if (problem) report(edge, problem);
   }
 }
 
+// A text prop as the author wrote it: the parser reads a word of digits as a
+// number (`from:5`), which the validator accepts where text goes, but a name or
+// a label it is compared with is always a string.
+const written = (value) => (typeof value === "number" ? String(value) : value);
+
 // component-scope.md §7: two nodes drawing the same text may be one node drawn
 // twice, so the later one is warned about unless its like: names a node that
 // draws the same text. A warning does not stop the compile.
-const drawnText = (node) => node.props.caption ?? node.label;
+const drawnText = (node) => written(node.props.caption) ?? node.label;
 
 function checkDrawnText(all, nodes, report, warn) {
   const firstDrawing = new Map();
   for (const node of all) {
     const text = drawnText(node);
-    const like = node.props.like;
+    const like = written(node.props.like);
     if (typeof like === "string") {
       const twin = nodes.get(like);
       if (!twin || twin === node) report(node, `like: names no other node in this flow: '${like}'`);
