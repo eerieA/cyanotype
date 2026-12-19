@@ -22,6 +22,7 @@ const DELAY = 300; // ms after the last keystroke before the preview recompiles
 const SAVE_KEY = "cyanotype-playground-source";
 const DEFAULT_EXAMPLE = "login.ui";
 const LABEL_MAX = 16;
+if (!(DEFAULT_EXAMPLE in examples)) throw new Error(`no example named "${DEFAULT_EXAMPLE}" in examples/`);
 
 let fidelity = document.querySelector('input[name="fidelity"]:checked').value;
 let timer;
@@ -73,9 +74,12 @@ function span(className, text) {
 }
 
 // Puts the cursor at the first non-blank character of a line and scrolls the
-// line to the middle of the editor.
-function jumpToLine(line) {
+// line to the middle of the editor. A dimmed outline, or a problem listed
+// before the last edit, can name a line the source no longer has: it goes to
+// the last line.
+function jumpToLine(to) {
   const lines = source.value.split("\n");
+  const line = Math.min(to, lines.length);
   const start = lines.slice(0, line - 1).reduce((at, l) => at + l.length + 1, 0);
   const caret = start + lines[line - 1].match(/^\s*/)[0].length;
   source.focus();
@@ -343,7 +347,8 @@ function scrollIntoOutline(row) {
 // The type is the first word of the caret's line, so it is described even
 // while the source does not parse; on a line with no type word (a `}` or a
 // blank line inside a block) it is the type of the node the line falls in.
-// No type is in both vocabularies, so a word is looked up in either.
+// No type is in both vocabularies, so a word is looked up in either; the check
+// under this note stops the page if one ever is.
 // A <details>, so it can be folded away to give the outline the room; it keeps
 // its summary and open state, and only its body is replaced.
 const info = document.createElement("details");
@@ -355,6 +360,8 @@ info.append(infoTitle, infoBody);
 info.hidden = true;
 structure.replaceChildren(crumbs, info, outlineBox);
 
+const inBoth = Object.keys(registry).filter((type) => type in vocabulary);
+if (inBoth.length > 0) throw new Error(`types in both vocabularies: ${inBoth.join(", ")}`);
 const entryOf = (type) => registry[type] ?? vocabulary[type];
 
 function showType(line, path) {
@@ -690,16 +697,17 @@ async function transform(bytes, stream) {
 }
 
 async function openLink() {
+  let link;
   try {
-    const { stop, text } = await readLink(location.hash);
-    fidelity = stop;
-    radios.find((radio) => radio.value === stop).checked = true;
-    show(text);
-    return true;
+    link = await readLink(location.hash);
   } catch {
     say("This link is damaged, so it could not be opened.");
     return false;
   }
+  fidelity = link.stop;
+  radios.find((radio) => radio.value === link.stop).checked = true;
+  show(link.text);
+  return true;
 }
 
 // A source opened from a link stays in the address bar until the page changes,
