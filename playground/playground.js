@@ -766,13 +766,14 @@ downloadButton.addEventListener("click", () => {
 // Selecting all and inserting keeps the replaced source on the undo stack, so
 // Ctrl+Z brings it back.
 picker.addEventListener("change", () => {
-  if (!picker.value) return;
+  const name = picker.value;
+  if (!name) return;
   source.focus();
   source.select();
-  insert(examples[picker.value]);
+  insert(examples[name]);
   source.setSelectionRange(0, 0);
   source.scrollTop = 0;
-  picker.value = "";
+  picker.value = name; // inserting cleared it, as any edit does
   clearTimeout(timer);
   renderPreview();
 });
@@ -787,6 +788,7 @@ for (const radio of radios)
 // --- Editor ------------------------------------------------------------------
 
 source.addEventListener("input", () => {
+  picker.value = ""; // the source may no longer be the example it names
   updateGutter();
   claim();
   clearTimeout(timer);
@@ -795,6 +797,7 @@ source.addEventListener("input", () => {
 source.addEventListener("scroll", () => (gutter.scrollTop = source.scrollTop));
 
 function show(text) {
+  picker.value = "";
   source.value = text;
   updateGutter();
   renderPreview();
