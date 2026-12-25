@@ -70,10 +70,13 @@ function stackDeclarations(props) {
 
 // An icon by name, the name kept in `title`. A known name draws its glyph; any
 // other draws one neutral glyph. Known names are added as the acceptance
-// screens are checked against their references.
+// screens are checked against their references. The folder is drawn as an
+// outline because its Unicode character is a colour emoji on many systems.
 const GLYPHS = {
   heart: "&#9829;", diamond: "&#9830;", club: "&#9827;", spade: "&#9824;",
   more: "&#8942;",
+  folder: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">`
+    + `<path d="M1.5 13V3h4.5l1.5 2h7v8z"/></svg>`,
 };
 
 function icon(name) {

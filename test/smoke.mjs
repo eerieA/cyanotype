@@ -167,6 +167,12 @@ function smoke() {
     console.log(`  ok  ${type}: value: is drawn in place of the hint`);
   }
 
+  // A folder has a symbol of its own, and a name with none draws the placeholder.
+  const treeIcon = (name) => render(parse(`tree {\n  treeitem "Trips" icon:${name}\n}`)).split("<body>")[1];
+  if (!treeIcon("folder").includes('class="icon icon-glyph" title="folder"><svg') || treeIcon("nosuch").includes("icon-glyph"))
+    throw new Error("icon:folder does not draw a folder, or an unknown name does not draw the placeholder");
+  console.log("  ok  icon:folder draws a folder, and an unknown name the placeholder");
+
   // A tree item has an arrow only when it holds something, draws what it holds
   // only when it is open, and cannot be both open and closed.
   const inner = ` {\n    treeitem "Inner"\n  }`;

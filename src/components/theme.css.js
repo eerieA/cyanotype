@@ -52,6 +52,7 @@ const LOFI = `
   .icon { display: inline-block; flex: none; width: 16px; height: 16px;
           border: 1.5px solid #888; border-radius: 4px; }
   .icon-glyph { width: auto; height: auto; border: none; font-size: 20px; line-height: 1; color: #222; }
+  .icon-glyph > svg { display: block; }
   /* Suit red is content, not an accent (component-scope.md §5). */
   .icon-glyph[title="heart"], .icon-glyph[title="diamond"] { color: #c62828; }
   .placeholder { display: flex; align-items: center; justify-content: center;
@@ -165,7 +166,7 @@ const LOFI = `
   .frame .screen-body > .columns:has(> * > .sidebar) { flex: 1; }
   .sidebar > .tab { gap: 10px; padding: 10px 12px; border-radius: 6px; }
   .sidebar > .tab-active { background: var(--series-2); color: #fff; text-decoration: none; }
-  .sidebar > .tab-active .icon { border-color: currentColor; }
+  .sidebar > .tab-active .icon { border-color: currentColor; color: #fff; }
   .divider { width: 100%; margin: 8px 0; border: none; border-top: 1px solid #ddd; }
   .select { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 10px;
             border: 1px solid #bbb; border-radius: 6px; font-size: 12px; color: #444; white-space: nowrap; }
@@ -259,8 +260,8 @@ const LOFI = `
 // anchor's node names do.
 const WIRE = LOFI + `
   :root { --bar: #c4c4c4; }
-  :is(.frame, .screen, .frame *, .screen *):not(.icon-glyph, .stars, .stars *) { color: transparent !important; }
-  :is(.frame, .screen, .frame *, .screen *):not(.icon-glyph, .stars, .stars *, :has(.icon-glyph, .stars)) {
+  :is(.frame, .screen, .frame *, .screen *):not(.icon-glyph, .icon-glyph *, .stars, .stars *) { color: transparent !important; }
+  :is(.frame, .screen, .frame *, .screen *):not(.icon-glyph, .icon-glyph *, .stars, .stars *, :has(.icon-glyph, .stars)) {
     text-decoration: line-through var(--bar) 0.65em !important;
     text-decoration-skip-ink: none !important; }
 `;

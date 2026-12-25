@@ -667,7 +667,7 @@ table {
 
 ### Icon names
 
-An icon is named by any word, which a reader of the source takes as its meaning. These names draw a glyph: `heart`, `diamond`, `club`, `spade`, `more`. Every other name draws the same placeholder square.
+An icon is named by any word, which a reader of the source takes as its meaning. These names draw a glyph: `heart`, `diamond`, `club`, `spade`, `more`, `folder`. Every other name draws the same placeholder square.
 
 ## Flows
 
