@@ -11,11 +11,11 @@ screen "Notes" frame:tablet {
                 button "Search"
             }
             tree {
-                treeitem "Trips" open {
+                treeitem "Trips" icon:folder open {
                     treeitem "Packing list"
                     treeitem "Trip notes" active
                 }
-                treeitem "Recipes" closed
+                treeitem "Recipes" icon:folder closed
             }
         }
         column name:note span:2 gap:12 padded {
