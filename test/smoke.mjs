@@ -48,7 +48,7 @@ function smoke() {
     if (!/^flow\b/m.test(source)) continue;
     for (const stop of Object.keys(STOPS)) checkFlowPage(ex, source, stop);
   }
-  for (const stop of Object.keys(STOPS)) { checkBackEdges(stop); checkRegionEdges(stop); checkTopEdges(stop); }
+  for (const stop of Object.keys(STOPS)) { checkBackEdges(stop); checkRegionEdges(stop); checkTopEdges(stop); checkTreeEdges(stop); }
 
   // The playground compiles every example as the CLI does: the same HTML byte
   // for byte, and the same diagnostics. Its parse is the parser's, for the
@@ -182,6 +182,10 @@ function smoke() {
     "a label the screen has twice": ['button "Go"\n    text "Go"', "more than one element"],
     "a label only in x: copies": ['button "Go" x:3', "only in x: copies"],
     "an icon": ['icon "Go"', "is an icon"],
+    "a control in an accordion that is not open": ['accordion "More" {\n      button "Go"\n    }',
+      "is not drawn, because it is inside accordion \"More\" on line 2, which is not 'open'"],
+    "a tree item in one that is closed": ['tree {\n      treeitem "More" closed {\n        treeitem "Sub" open {\n          treeitem "Go"\n        }\n      }\n    }',
+      "is not drawn, because it is inside treeitem \"More\" on line 3, which is not 'open'"],
   };
   for (const [what, [controls, expected]] of Object.entries(misnamed)) {
     const src = `screen "A" {\n    ${controls}\n}\nscreen "B"\n`
@@ -448,6 +452,15 @@ function checkTopEdges(stop) {
   const [one, two] = paths;
   if (one[0][3] >= two[0][3]) throw new Error(`${what(0)} crosses the climb of '${edges[1].from}'`);
   console.log(`  ok  controls hemmed in on the right at ${stop} go over the screen only when that crosses less`);
+}
+
+// An edge finds a tree item by its own label while the item is open and drawing
+// others inside it, and where a closed item hides another of the same label.
+function checkTreeEdges(stop) {
+  const { edges } = drawnEdges("tree edges", stop, `screen "T" {\n  tree {\n    treeitem "Records" open {\n`
+    + `      treeitem "Bag"\n      treeitem "Box" closed {\n        treeitem "Bag"\n      }\n    }\n  }\n}\nscreen "P"\n`
+    + `flow {\n  stage {\n    step "T" {\n      to "P" from:"Records"\n      to "P" from:"Bag"\n    }\n  }\n  stage {\n    step "P"\n  }\n}\n`);
+  console.log(`  ok  ${edges.length} edges from tree items at ${stop} are drawn`);
 }
 
 // Compiles `source` at `stop`, opens it, and returns what its script measured

@@ -5,6 +5,7 @@
 // line, so the flow page never loads with an edge it cannot place.
 
 const { validate } = require("../validate");
+const { registry } = require("../components/registry");
 const { rootsOf } = require("../parser");
 const { vocabulary } = require("./vocabulary");
 
@@ -136,19 +137,30 @@ function checkDrawnText(all, nodes, report, warn) {
 // among at once. A label met only in x: copies names N elements from one source
 // line, so the author is asked to write it out. An
 // icon's label is a name the screen never draws as text, which is what the
-// page's script finds a control by, so it is no match for one.
+// page's script finds a control by, so it is no match for one. Nor is anything
+// inside an element that draws its children only when `open`, and is not.
 function elementProblem(screen, label) {
   const single = [];
   const copied = [];
   const icons = [];
-  const walk = (node, inCopies) => {
+  const hiddenBy = []; // for each match that is not drawn, the outermost unopened element around it
+  const walk = (node, inCopies, unopened) => {
     const copies = inCopies || node.repeat > 1;
-    if (node.label === label || written(node.props.name) === label) (node.type === "icon" ? icons : copies ? copied : single).push(node);
-    node.children.forEach((c) => walk(c, copies));
+    if (node.label === label || written(node.props.name) === label) {
+      if (node.type === "icon") icons.push(node);
+      else if (unopened) hiddenBy.push(unopened);
+      else (copies ? copied : single).push(node);
+    }
+    const hides = registry[node.type]?.flags?.includes("open") && !node.props.open;
+    node.children.forEach((c) => walk(c, copies, unopened ?? (hides ? node : null)));
   };
-  screen.children.forEach((c) => walk(c, false));
+  screen.children.forEach((c) => walk(c, false, null));
 
   const where = `in screen '${screen.label}'`;
+  if (single.length + copied.length === 0 && hiddenBy.length > 0) {
+    const { type, label: title, line } = hiddenBy[0];
+    return `"${label}" ${where} is not drawn, because it is inside ${type} "${title}" on line ${line}, which is not 'open'`;
+  }
   if (single.length + copied.length === 0 && icons.length > 0)
     return `"${label}" ${where} is an icon, which draws no text to find it by; use a control with a label, such as a button`;
   if (single.length + copied.length === 0) return `no element ${where} is labelled or named "${label}"`;
