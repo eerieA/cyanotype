@@ -659,7 +659,7 @@ stage ["<label>"] [id:<text>] [{ step | decision | terminal … }]
 A screen in the flow, drawn as the screen itself with its caption and notes beneath it.
 
 ```
-step "<label>" [id:<text>] [caption:<text>] [like:<text>] [part-of:<text>] [row:<number>] [{ to | note … }]
+step "<label>" [id:<text>] [caption:<text>] [like:<text>] [part-of:<text>] [into:<text>] [row:<number>] [{ to | note … }]
 ```
 
 **Label:** The label of the screen it shows, which is also the step's name for a [`to`](#to).
@@ -669,7 +669,8 @@ step "<label>" [id:<text>] [caption:<text>] [like:<text>] [part-of:<text>] [row:
 | `id:` | text | no badge | A badge drawn before the caption, such as 1A. |
 | `caption:` | text | the name | Text drawn in place of the node's name, where the two must differ: two nodes may draw the same text, but no two share a name. |
 | `like:` | text | a node drawing an earlier node's text gets a warning asking whether they are one node | The name of another node that draws the same text, to say the two are different nodes meant to look alike. |
-| `part-of:` | text | a whole screen | The name of the screen this one is only a part of, such as a panel that opens in it or a sidebar in another state. Everything else in that screen stays as it is, so it is not written again. Drawn under the caption; a [`note`](#note) can say where in the screen the part goes. |
+| `part-of:` | text | a whole screen | The name of the screen this one is only a part of, such as a panel that opens in it or a sidebar in another state. Everything else in that screen stays as it is, so it is not written again. Drawn under the caption; `into:` can say where in the screen the part goes. |
+| `into:` | text | the place is not said | Where in the `part-of:` screen this part goes: a region's `name:`, or an element's label. Only with `part-of:`. |
 | `row:` | number | the row after the column's previous node | The row of its column the node sits in, counted from 1. Nodes given one row stack in source order. |
 
 Example:
@@ -750,14 +751,15 @@ note "<label>"
 An edge out of the node it is written in.
 
 ```
-to "<label>" [from:<text>] [label:<text>]
+to "<label>" [from:<text>] [into:<text>] [label:<text>]
 ```
 
 **Label:** The name of the node the edge leads to: a step's screen label, or a decision's or terminal's label.
 
 | Prop | Takes | Unwritten | |
 |---|---|---|---|
-| `from:` | text | the edge leaves the whole node | The label of the control the edge leaves, quoted exactly as the screen writes it. Only on an edge out of a step. |
+| `from:` | text | the edge leaves the whole node | What the edge leaves: a control, by its label exactly as the screen writes it, or a region, by its `name:`. Only on an edge out of a step. |
+| `into:` | text | the edge ends at the whole node | What the edge ends at in the target's screen, found as `from:` finds what it leaves. Only on an edge to a step. |
 | `label:` | text | no text | Text drawn on the edge, such as the gesture that follows it ("Swipe up"). |
 
 Example:

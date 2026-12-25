@@ -15,7 +15,7 @@ tree {
         treeitem "October" closed
     }
     treeitem "README"
-    treeitem "Cost control" selected
+    treeitem "Cost control" active
 }
 ```
 
@@ -35,7 +35,7 @@ Two independent references, which `component-scope.md` §3.4 asks for, both in `
 
 **Two types.** `tree` takes only `treeitem`s. `treeitem` needs a label and takes only `treeitem`s, to any depth. The name is `tree`, not `foldertree`, since outlines and settings panels have the same shape.
 
-**State flags, as elsewhere.** `open` draws an item's children, as on `accordion`. `selected` marks the current item.
+**State flags, as elsewhere.** `open` draws an item's children, as on `accordion`. `active` marks the current item.
 
 **A leaf has no arrow; a folder does.** An item with children has one, pointing down when `open`. A closed folder whose contents are not written needs a mark of its own, or it would look like a leaf: `closed`, a new state flag. Photoshop's "cat", "hair" and "belt" are that case.
 
@@ -49,12 +49,12 @@ Two independent references, which `component-scope.md` §3.4 asks for, both in `
 - An item's label needs an element of its own in the markup. The flow script matches an element's whole text, and an open item's text includes its children's.
 - An item inside a closed one is not drawn, but the validator still accepts it as a `from:`, so the edge would be lost when the page loads. A closed `accordion` has this gap today. Fix it once for both, in `sourceProblem`.
 
-## Open questions
+## Settled answers
 
-| Question | Recommendation |
+| Question | Answer |
 | --- | --- |
 | `closed` as a new flag? | Yes. The alternative, an `icon:folder` on the item, says it is a folder but not that it can be expanded. |
-| `selected` or `active` for the current item? | `selected`: a tree's items are picked among siblings. `active` is for places in a navigation bar. |
+| `selected` or `active` for the current item? | `active`: a tree has one current item across all its levels, while `selected` means chosen among siblings. `sidebar` tabs already take `active`. |
 
 ## Steps
 

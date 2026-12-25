@@ -177,7 +177,7 @@ function smoke() {
   // Only a step has controls, so an edge out of a decision cannot name one.
   writeFileSync(bad, `screen "B"\nflow {\n  stage {\n    decision "D" {\n      to "B" from:"Go"\n    }\n    step "B"\n  }\n}\n`);
   const d = spawnSync("node", [CLI, bad], { encoding: "utf8" });
-  if (d.status === 0 || !d.stderr.includes("Line 5: ") || !d.stderr.includes("only a step has controls"))
+  if (d.status === 0 || !d.stderr.includes("Line 5: ") || !d.stderr.includes("only a step has a screen"))
     throw new Error(`expected a line-5 error for from: on a decision's edge, got:\n${d.stderr}`);
   console.log(`  ok  rejects from: on an edge out of a decision`);
 
@@ -188,6 +188,33 @@ function smoke() {
     if (p.status === 0 || !p.stderr.includes(`Line 5: part-of: names no other screen in this file: '${whole}'`))
       throw new Error(`expected a line-5 error for part-of:"${whole}", got:\n${p.stderr}`);
     console.log(`  ok  rejects part-of:"${whole}" on step "B"`);
+  }
+
+  // Region names: from: and into: find a region by its name:, and each way a
+  // name can fail to mean one region is reported with its line.
+  const regions = ({ a = "column name:side", b = "column name:main", from = "side", into = "main", part = `part-of:"A" into:side` }) =>
+    `screen "A" {\n  ${a}\n}\nscreen "B" {\n  ${b}\n}\nscreen "P"\nflow {\n  stage {\n    step "A" {\n      to "B" from:${from} into:${into}\n`
+    + `      to "D"\n    }\n  }\n  stage {\n    decision "D"\n    step "B"\n    step "P" ${part}\n  }\n}\n`;
+  const intoDecision = regions({}).replace('to "D"', 'to "D" into:main');
+  const nameCases = {
+    "regions named once each": [regions({}), null],
+    "a number as a name": [regions({ a: "column name:5", from: "5", part: "" }), null],
+    "one name in two screens": [regions({ b: "column name:side", into: "side" }), null],
+    "from: an unknown name": [regions({ from: "nowhere" }), 'Line 11: no element in screen \'A\' is labelled or named "nowhere"'],
+    "into: an unknown name": [regions({ into: "nowhere" }), 'Line 11: no element in screen \'B\' is labelled or named "nowhere"'],
+    "a step into: an unknown name": [regions({ part: `part-of:"A" into:nowhere` }), 'Line 18: no element in screen \'A\' is labelled or named "nowhere"'],
+    "a repeated name": [regions({ b: "column name:main\n  row name:main" }), "Line 6: a region named 'main' is already in this screen, on line 5"],
+    "a name beneath an x:": [regions({ b: "row x:2 {\n    column name:main\n  }" }), "Line 6: name: cannot be used beneath an x:"],
+    "a name that is also a label": [regions({ a: 'column name:side\n  button "side"' }), "Line 12: more than one element in screen 'A' is labelled or named \"side\""],
+    "into: on an edge to a decision": [intoDecision, "Line 12: into: names a place in a screen, and 'D' is a decision"],
+    "into: on a step without part-of:": [regions({ part: "into:side" }), "Line 18: into: on a step says where in its part-of: screen it goes"],
+  };
+  for (const [what, [src, expected]] of Object.entries(nameCases)) {
+    const { html, diagnostics } = playground.compile(src);
+    const found = diagnostics.map((d) => `Line ${d.line}: ${d.message}`);
+    if (expected === null ? html === null || found.length > 0 : html !== null || !found.some((f) => f.startsWith(expected)))
+      throw new Error(`${what}: expected ${expected ?? "no diagnostics"}, got: ${found.join("; ") || "none"}`);
+    console.log(`  ok  ${expected === null ? "accepts" : "rejects"} ${what}`);
   }
 
   // The playground page lists a broken source's errors as the CLI prints them,

@@ -64,8 +64,14 @@ const vocabulary = {
         type: "string",
         doc: "The name of the screen this one is only a part of, such as a panel that opens in it or a sidebar in "
           + "another state. Everything else in that screen stays as it is, so it is not written again. "
-          + "Drawn under the caption; a `note` can say where in the screen the part goes.",
+          + "Drawn under the caption; `into:` can say where in the screen the part goes.",
         unset: "a whole screen",
+      },
+      into: {
+        type: "string",
+        doc: "Where in the `part-of:` screen this part goes: a region's `name:`, or an element's label. "
+          + "Only with `part-of:`.",
+        unset: "the place is not said",
       },
       row: ROW,
     },
@@ -143,9 +149,15 @@ const vocabulary = {
       // ADR-006: an edge names its source control by quoting its label.
       from: {
         type: "string",
-        doc: "The label of the control the edge leaves, quoted exactly as the screen writes it. "
+        doc: "What the edge leaves: a control, by its label exactly as the screen writes it, or a region, by its `name:`. "
           + "Only on an edge out of a step.",
         unset: "the edge leaves the whole node",
+      },
+      into: {
+        type: "string",
+        doc: "What the edge ends at in the target's screen, found as `from:` finds what it leaves. "
+          + "Only on an edge to a step.",
+        unset: "the edge ends at the whole node",
       },
       label: {
         type: "string",

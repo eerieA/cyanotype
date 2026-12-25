@@ -9,7 +9,8 @@
 //
 // Most checks need only the node and its entry. The rest need context, which
 // the walk carries down: the parent's entry, for the props a parent grants its
-// children (`childProps`), and whether any ancestor repeats, for `varies`.
+// children (`childProps`), whether any ancestor repeats, for `varies`, and the
+// region names met so far in the same screen, which must be unique.
 
 const { registry, STATE_FLAGS } = require("./components/registry");
 
@@ -17,9 +18,9 @@ function validate(ast, vocabulary = registry) {
   const diagnostics = [];
   const report = (node, message) => diagnostics.push({ line: node.line, message });
 
-  function visit(node, parentEntry, inRepeat) {
+  function visit(node, parentEntry, inRepeat, names) {
     if (node.type === "__root__")
-      return node.children.forEach((c) => visit(c, null, false));
+      return node.children.forEach((c) => visit(c, null, false, new Map()));
 
     const entry = vocabulary[node.type];
     if (!entry) {
@@ -34,10 +35,11 @@ function validate(ast, vocabulary = registry) {
     checkProps(node, entry, parentEntry, vocabulary, report);
     checkChildren(node, entry, report);
     checkRepeat(node, entry, repeated, report);
-    node.children.forEach((c) => visit(c, entry, repeated));
+    checkName(node, entry, repeated, names, report);
+    node.children.forEach((c) => visit(c, entry, repeated, names));
   }
 
-  visit(ast, null, false);
+  visit(ast, null, false, new Map());
   return diagnostics;
 }
 
@@ -81,6 +83,17 @@ function checkRepeat(node, entry, repeated, report) {
   // Outside a repeated subtree there is only one copy, so nothing can vary.
   if (node.props.varies === true && !repeated)
     report(node, `'varies' is valid only beneath an x:`);
+}
+
+// A region's name: stands for one region of its screen, so it is written once,
+// and not beneath an x:, which draws it again in every copy.
+function checkName(node, entry, repeated, names, report) {
+  const { name } = node.props;
+  if (!entry.props.name || name === undefined || name === true) return;
+  if (repeated) report(node, `name: cannot be used beneath an x:, whose copies would all be named '${name}'`);
+  const first = names.get(String(name));
+  if (first) report(node, `a region named '${name}' is already in this screen, on line ${first.line}`);
+  else names.set(String(name), node);
 }
 
 // The parser turns a bare word into `true`, a numeric value into a number, and

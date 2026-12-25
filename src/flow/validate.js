@@ -67,6 +67,13 @@ function resolveFlow(flow, screens, report, warn) {
     const whole = written(node.props["part-of"]);
     if (typeof whole === "string" && (whole === node.label || !screens.has(whole)))
       report(node, `part-of: names no other screen in this file: '${whole}'`);
+    const place = written(node.props.into);
+    if (typeof place === "string") {
+      const problem = whole === undefined
+        ? "into: on a step says where in its part-of: screen it goes, and this step has no part-of:"
+        : screens.has(whole) && elementProblem(screens.get(whole), place);
+      if (problem) report(node, problem);
+    }
     const row = node.props.row;
     if (typeof row === "number" && !(Number.isInteger(row) && row >= 1))
       report(node, `row must be a whole number from 1`);
@@ -75,14 +82,22 @@ function resolveFlow(flow, screens, report, warn) {
 
   for (const { source, edge, target } of edges) {
     if (target === null) report(edge, `no node named '${edge.label}' in this flow`);
+    const into = written(edge.props.into);
+    if (typeof into === "string" && target !== null) {
+      const screen = screens.get(target.label);
+      const problem = target.type !== "step"
+        ? `into: names a place in a screen, and '${target.label}' is a ${target.type}; an edge to it ends at the whole node`
+        : screen && elementProblem(screen, into);
+      if (problem) report(edge, problem);
+    }
     const from = written(edge.props.from);
     if (typeof from !== "string") continue;
     if (source.type !== "step") {
-      report(edge, `from: names a control, and only a step has controls; an edge from a ${source.type} leaves the whole node`);
+      report(edge, `from: names a place in a screen, and only a step has a screen; an edge from a ${source.type} leaves the whole node`);
       continue;
     }
     const screen = screens.get(source.label);
-    const problem = screen && sourceProblem(screen, from);
+    const problem = screen && elementProblem(screen, from);
     if (problem) report(edge, problem);
   }
 }
@@ -115,30 +130,32 @@ function checkDrawnText(all, nodes, report, warn) {
   }
 }
 
-// ADR-006: the quoted label must name exactly one element the author wrote in
-// the source screen, matched whole. A label met only in x: copies names N
-// elements from one source line, so the author is asked to write it out. An
+// ADR-006: what a from: or into: quotes must be the label of exactly one element
+// the author wrote in the screen, or the name: of one region, matched whole. The
+// parser drops quotes, so the two cannot be told apart, and both are looked
+// among at once. A label met only in x: copies names N elements from one source
+// line, so the author is asked to write it out. An
 // icon's label is a name the screen never draws as text, which is what the
 // page's script finds a control by, so it is no match for one.
-function sourceProblem(screen, label) {
-  const written = [];
+function elementProblem(screen, label) {
+  const single = [];
   const copied = [];
   const icons = [];
   const walk = (node, inCopies) => {
     const copies = inCopies || node.repeat > 1;
-    if (node.label === label) (node.type === "icon" ? icons : copies ? copied : written).push(node);
+    if (node.label === label || written(node.props.name) === label) (node.type === "icon" ? icons : copies ? copied : single).push(node);
     node.children.forEach((c) => walk(c, copies));
   };
   screen.children.forEach((c) => walk(c, false));
 
   const where = `in screen '${screen.label}'`;
-  if (written.length + copied.length === 0 && icons.length > 0)
-    return `"${label}" ${where} is an icon, which draws no text to find it by; an edge leaves a control with a label, such as a button`;
-  if (written.length + copied.length === 0) return `no element ${where} is labelled "${label}"`;
-  if (written.length === 0)
-    return `"${label}" is only in x: copies ${where}; write the addressed item out to draw an edge from it`;
-  if (written.length + copied.length > 1)
-    return `more than one element ${where} is labelled "${label}"; an edge needs exactly one`;
+  if (single.length + copied.length === 0 && icons.length > 0)
+    return `"${label}" ${where} is an icon, which draws no text to find it by; use a control with a label, such as a button`;
+  if (single.length + copied.length === 0) return `no element ${where} is labelled or named "${label}"`;
+  if (single.length === 0)
+    return `"${label}" is only in x: copies ${where}; write the one that is meant out on its own`;
+  if (single.length + copied.length > 1)
+    return `more than one element ${where} is labelled or named "${label}"; it must be exactly one`;
   return null;
 }
 

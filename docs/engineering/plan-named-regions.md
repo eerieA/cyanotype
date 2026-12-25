@@ -73,6 +73,6 @@ Each step is its own commit, asked for before it is made.
 ## Progress
 
 - [x] 1\. `name:` in Layer 1
-- [ ] 2\. Name resolution
+- [x] 2\. Name resolution
 - [ ] 3\. Drawing
 - [ ] 4\. Docs
