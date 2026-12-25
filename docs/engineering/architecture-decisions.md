@@ -262,6 +262,8 @@ elements with one source, and no single one of them is named.
   placeholder, cannot be addressed; an author who needs an edge there writes the
   control with a label. Nor can an `icon`, whose label names a glyph and is never
   drawn as text for ADR-007's script to find; the compiler rejects it.
+- (−) Labels repeat in real trees, as a folder and a file in it may share a name, and an
+  edge cannot tell two that are both drawn apart.
 - (−) A leaf with no text of its own, such as an `image` or an `avatar`, cannot be
   addressed unless a named container is put around it.
 

@@ -71,4 +71,4 @@ Each step is its own commit, asked for before it is made.
 
 - [x] 1\. The types
 - [x] 2\. Edges from hidden items
-- [ ] 3\. Docs and an example
+- [x] 3\. Docs and an example

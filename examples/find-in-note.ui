@@ -8,8 +8,13 @@ screen "Notes" frame:tablet {
         column name:sidebar span:1 gap:8 padded {
             search placeholder:"Search notes..."
             button "Search"
-            listitem "Packing list"
-            listitem "Trip notes"
+            tree {
+                treeitem "Trips" open {
+                    treeitem "Packing list"
+                    treeitem "Trip notes" active
+                }
+                treeitem "Recipes" closed
+            }
         }
         column name:note span:2 gap:12 padded {
             heading "Trip notes"

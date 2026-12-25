@@ -19,7 +19,8 @@ evidence in the others (§3.9):
 `Restaurant-ui-ux/*` (lo-fi and hi-fi of the same screens), `modern-wireframe-design`
 (dashboard), `blogger-finance-dashboard` (dashboard), `Accountability-buddy` (~40 mobile screens),
 `ecommerce-website-wireframe/*` (6 desktop screens), `pet-sitting-app-wireframe/*`
-(8 mobile screens).
+(8 mobile screens). `adobe-photoshop` and `blender-4.4` are screenshots of shipped
+desktop apps, gathered as evidence for `tree` (§3.4).
 
 **Genre B - screen-flow diagrams.** A graph whose nodes are screens and whose edges
 are user transitions. `mobile-app-ux-journey` (6 named stages, phones as nodes,
@@ -372,6 +373,7 @@ where a wireframe DSL becomes verbose enough to lose to a drawing tool.
 | `table` | `low-fidelity-wireframe-flow` sales table; `modern-wireframe-design` applications/funnels tables. Needs column headers + repeated rows - the single most awkward thing to express with `row`/`column` by hand |
 | `stattile` | `modern-wireframe-design` "Active Jobs 24" and the funnel KPI row - icon + label + number; `blogger-finance-dashboard` follower tiles ("Instagram 56.830 Follower" with a trend `badge`) and the "This Month's Target 20.985K" tiles |
 | `accordion` | `ecommerce/02`,`03` filter panel - stacked collapsible groups, and `03` shows "Caffeine" expanded with checkbox children while its siblings stay collapsed. Needs an `open` flag; the collapsed/expanded pair across two screens is exactly the state a wireframe exists to communicate |
+| `tree` | `adobe-photoshop` Layers panel - groups nested three deep, some open and some closed, the current layer ("horns") on a filled row; `blender-4.4` Outliner - collections holding objects holding their data, with an icon per kind of object |
 | `banner` | `ecommerce/*` top promo strip ("For free shipping…", on all 6 screens); `modern-wireframe-design` trial notice; `pet-sitting/03`–`05` "Want to become pet sitter? / Join!" |
 | `breadcrumb` | `ecommerce/04product-details` "Home › All products › Green Tea"; `low-fidelity-wireframe-flow` "🏠 › Sales". Second sighting promotes it out of the excluded list |
 | `modal` | `sitemap-by-ed-moss` legend names "MODAL WINDOW" as a first-class kind; `Accountability-buddy` share sheet; `modern-wireframe-design` row context menu |
@@ -416,6 +418,31 @@ listitem "Client Relations & Support" icon:building {
     button "View Analytics"
 }
 ```
+
+`tree` holds `treeitem`s, which hold `treeitem`s, to any depth:
+
+```
+tree {
+    treeitem "Records" open {
+        treeitem "September" closed
+        treeitem "Cost control" active
+    }
+    treeitem "README"
+}
+```
+
+Nested `accordion`s could hold the same structure, but an accordion is a section of a
+page whose content is anything, and a tree item is one row whose content is more rows.
+The name is not `foldertree`, because neither reference shows files. An item that holds
+something has an arrow, which tells it from a leaf, and an optional `icon:` leads its
+label.
+
+Deferred, though both references show it: **a tree's row controls.** Photoshop draws an
+eye before each row, and Blender a checkbox, an eye and a camera at the end of some.
+They can carry content: Photoshop's layer "15" is hidden, which only its empty eye box
+says. But they are the same on nearly every row, so written per item they would cost
+more than the tree. They wait for a way to write them once for the tree and only the
+exceptions per item.
 
 `dialogue` earns its place on the §3.4 test rather than on genre: `narrative-phase-05`
 stacks three of them and the sequence repeats one across five frames, so hand-assembling
@@ -519,7 +546,9 @@ components, never separate types:
 | `selected` | `chip`, `playingcard` | `ecommerce/02`,`03`,`04`; `pet-sitting/04`,`05`; `qs-grill-draft/card-phase-03` played 10 and K |
 | `checked` | `checkbox`, `radio` | `ecommerce/05`,`06` |
 | `active` | `navbar`, `bottomnav`, `sidebar` items | `ecommerce/*` underlined "Shop"; `pet-sitting/*` active tab; `modern-wireframe-design` and `blogger-finance-dashboard` sidebars |
-| `open` | `accordion` group | `ecommerce/03` "Caffeine" expanded, siblings collapsed |
+| `active` | `treeitem` | `adobe-photoshop` "horns" on a filled row; `blender-4.4` "Collection" in a brighter label |
+| `open` | `accordion` group, `treeitem` | `ecommerce/03` "Caffeine" expanded, siblings collapsed; `adobe-photoshop` "accessories" and "bag"; `blender-4.4` "Collection" |
+| `closed` | `treeitem` | `adobe-photoshop` "cat", "hair" and "belt", each an arrow with nothing shown inside |
 | `disabled` | controls | `Accountability-buddy` greyed CTAs; `pet-sitting/06` dimmed tags |
 
 **Flags, not a `state:` prop, and on their own types, not on `button`.** A chip and
@@ -539,6 +568,13 @@ an accordion group are tempting to write as `button` with a state value
   one group; its children are its expanded content and are drawn only when the group
   is `open`, so toggling a group between two screens changes one flag rather than
   adding and deleting its contents.
+- **`closed` is not the opposite of `open` written out.** An item whose children are
+  written and which is not `open` is drawn closed, as an accordion is. `closed` is for
+  one whose contents are not written: without it, Photoshop's "cat" would look like a
+  leaf. An `accordion` needs no such flag, since it always has its arrow.
+- **A tree's current item is `active`, not `selected`.** A tree has one across all its
+  levels, as a `sidebar` has one current tab, while `selected` means chosen among
+  siblings.
 
 ```
 accordion "Caffeine" open {
@@ -837,6 +873,10 @@ A region is left or entered by its side when nothing is beside it there. Otherwi
 is by its bottom edge, and the line runs down through the rest of the screen: an
 editor between a sidebar and a preview has a neighbour on both sides. The line can
 cross a long note under the screen, which stays readable.
+
+A control inside an `accordion` or a `treeitem` that is not `open` is not drawn, so an
+edge cannot name it, and the validator says what hides it. Where a drawn control has the
+same label, the edge means that one.
 
 A label found only in `x:` copies is not addressable, because the copies are N
 elements with one source. The corpus's addressed list rows (`mobile-app-ux-journey`'s
