@@ -7,7 +7,7 @@
 - [Containers](#containers): [`column`](#column), [`row`](#row), [`columns`](#columns), [`card`](#card), [`section`](#section), [`footer`](#footer), [`grid`](#grid), [`box`](#box)
 - [Displays](#displays): [`text`](#text), [`image`](#image), [`heading`](#heading), [`icon`](#icon), [`placeholder`](#placeholder), [`badge`](#badge), [`avatar`](#avatar), [`playingcard`](#playingcard), [`rating`](#rating), [`divider`](#divider), [`progressbar`](#progressbar), [`chart`](#chart)
 - [Controls](#controls): [`button`](#button), [`input`](#input), [`link`](#link), [`tab`](#tab), [`search`](#search), [`checkbox`](#checkbox), [`chip`](#chip), [`select`](#select)
-- [Composites](#composites): [`stattile`](#stattile), [`navbar`](#navbar), [`banner`](#banner), [`accordion`](#accordion), [`field`](#field), [`toast`](#toast), [`appbar`](#appbar), [`bottomnav`](#bottomnav), [`sidebar`](#sidebar), [`listitem`](#listitem), [`table`](#table)
+- [Composites](#composites): [`stattile`](#stattile), [`navbar`](#navbar), [`banner`](#banner), [`accordion`](#accordion), [`field`](#field), [`toast`](#toast), [`appbar`](#appbar), [`bottomnav`](#bottomnav), [`sidebar`](#sidebar), [`listitem`](#listitem), [`tree`](#tree), [`treeitem`](#treeitem), [`table`](#table)
 - [Shared by several types](#shared-by-several-types): [Stacking props](#stacking-props), [Region name](#region-name), [State flags](#state-flags), [Icon names](#icon-names)
 - [Flows](#flows): [`flow`](#flow), [`stage`](#stage), [`step`](#step), [`decision`](#decision), [`terminal`](#terminal), [`note`](#note), [`to`](#to)
 
@@ -574,6 +574,44 @@ listitem "<label>" [icon:<text>] [{ … }]
 |---|---|---|---|
 | `icon:` | text | no icon | An icon leading the row, by any name (see [icon names](#icon-names)). |
 
+### `tree`
+
+Items nested to any depth, such as the folders of a file sidebar or an app's outline. Use [`listitem`](#listitem)s for a flat list, and [`accordion`](#accordion)s for sections that fold.
+
+```
+tree [{ treeitem … }]
+```
+
+Example:
+
+```
+tree {
+    treeitem "Records" open {
+        treeitem "September" open {
+            treeitem "Rent" active
+        }
+        treeitem "October" closed
+    }
+    treeitem "Guidelines"
+}
+```
+
+### `treeitem`
+
+One item of a [`tree`](#tree). Its children are the items inside it, drawn only when it is `open`. An item that holds something has an arrow by its label: mark it `closed` to draw the arrow without writing what is inside.
+
+```
+treeitem "<label>" [icon:<text>] [open] [closed] [active] [{ treeitem … }]
+```
+
+**Label:** The item's name.
+
+| Prop | Takes | Unwritten | |
+|---|---|---|---|
+| `icon:` | text | no icon | An icon before the label, by any name (see [icon names](#icon-names)). |
+
+State flags: `open`, `closed`, `active` (see [state flags](#state-flags)).
+
 ### `table`
 
 Rows of cells aligned into columns. Each child is a [`row`](#row) whose children are its cells, and the first row is drawn as the header.
@@ -621,6 +659,7 @@ table {
 |---|---|
 | `active` | The current item, such as the page the user is on. |
 | `checked` | Ticked. |
+| `closed` | Collapsed: it holds something that is not drawn, and need not be written. |
 | `open` | Expanded, so its children are drawn. |
 | `selected` | Chosen among its siblings. |
 

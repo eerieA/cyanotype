@@ -36,6 +36,8 @@ function validate(ast, vocabulary = registry) {
     checkChildren(node, entry, report);
     checkRepeat(node, entry, repeated, report);
     checkName(node, entry, repeated, names, report);
+    if (node.props.open === true && node.props.closed === true && entry.flags?.includes("closed"))
+      report(node, `'${node.type}' cannot be both 'open' and 'closed'`);
     node.children.forEach((c) => visit(c, entry, repeated, names));
   }
 

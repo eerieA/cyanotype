@@ -155,6 +155,26 @@ function smoke() {
   }
   console.log(`  ok  name: is in the markup of ${named.join(", ")}`);
 
+  // A tree item has an arrow only when it holds something, draws what it holds
+  // only when it is open, and cannot be both open and closed.
+  const inner = ` {\n    treeitem "Inner"\n  }`;
+  const treeCases = {
+    "a leaf": ['"Item"', { arrow: false, inside: false }],
+    "a closed item with nothing written in it": ['"Item" closed', { arrow: true, inside: false }],
+    "an item with children, unmarked": [`"Item"${inner}`, { arrow: true, inside: false }],
+    "an open item": [`"Item" open${inner}`, { arrow: true, inside: true }],
+    "an item both open and closed": [`"Item" open closed${inner}`, "'treeitem' cannot be both 'open' and 'closed'"],
+  };
+  for (const [what, [item, expected]] of Object.entries(treeCases)) {
+    const { html, diagnostics } = playground.compile(`tree {\n  treeitem ${item}\n}\n`);
+    const drawn = html === null ? diagnostics.map((d) => `Line ${d.line}: ${d.message}`).join("; ")
+      : { arrow: html.includes('class="chevron"'), inside: html.includes(">Inner<") };
+    const wanted = typeof expected === "string" ? `Line 2: ${expected}` : expected;
+    if (JSON.stringify(drawn) !== JSON.stringify(wanted))
+      throw new Error(`tree: ${what} gave ${JSON.stringify(drawn)}, not ${JSON.stringify(wanted)}`);
+    console.log(`  ok  tree: ${what}`);
+  }
+
   // An edge's from: must name exactly one control the author wrote (ADR-006),
   // and a name that does not is reported at compile time with its line.
   const misnamed = {

@@ -36,7 +36,7 @@
 // list of the types allowed.
 //
 // `flags` opts an entry into state flags by name (`flags: ['active']`). A state
-// flag (selected, checked, active, open, disabled) means one thing on every
+// flag (selected, checked, active, open, closed, disabled) means one thing on every
 // type that takes it, so it is granted by name rather than redeclared, and
 // only where it means something: a `button` takes no `active`.
 
@@ -87,6 +87,7 @@ const REGION_PROPS = {
 const STATE_FLAGS = {
   active: { type: "flag", doc: "The current item, such as the page the user is on." },
   checked: { type: "flag", doc: "Ticked." },
+  closed: { type: "flag", doc: "Collapsed: it holds something that is not drawn, and need not be written." },
   open: { type: "flag", doc: "Expanded, so its children are drawn." },
   selected: { type: "flag", doc: "Chosen among its siblings." },
 };
@@ -750,6 +751,50 @@ const registry = {
     render: (n, kids, ctx) => {
       const icon = n.props.icon ? ctx.icon(n.props.icon) : "";
       return `<div class="listitem">${icon}<span class="listitem-title">${ctx.esc(n.label)}</span>${kids}</div>`;
+    },
+  },
+
+  tree: {
+    role: "composite",
+    doc: "Items nested to any depth, such as the folders of a file sidebar or an app's outline. "
+      + "Use `listitem`s for a flat list, and `accordion`s for sections that fold.",
+    label: "none",
+    children: ["treeitem"],
+    props: {},
+    example: `
+      tree {
+          treeitem "Records" open {
+              treeitem "September" open {
+                  treeitem "Rent" active
+              }
+              treeitem "October" closed
+          }
+          treeitem "Guidelines"
+      }`,
+    render: (n, kids) => `<div class="tree">${kids}</div>`,
+  },
+
+  // The arrow says an item holds something, so an item with children has one
+  // however it is written, and `closed` gives one to an item whose children
+  // are not. The label has an element of its own because a flow finds an item
+  // by an element's whole text, and an open item's holds its children's too.
+  treeitem: {
+    role: "composite",
+    doc: "One item of a `tree`. Its children are the items inside it, drawn only when it is `open`. "
+      + "An item that holds something has an arrow by its label: mark it `closed` to draw the arrow without writing what is inside.",
+    label: "required",
+    labelDoc: "The item's name.",
+    children: ["treeitem"],
+    props: { icon: { type: "string", doc: `An icon before the label, ${ICON_NAMES}.`, unset: "no icon" } },
+    flags: ["open", "closed", "active"],
+    render: (n, kids, ctx) => {
+      const { open, closed, active } = n.props;
+      const holds = open || closed || n.children.length > 0;
+      const arrow = holds ? `<span class="chevron"></span>` : "";
+      const icon = n.props.icon ? ctx.icon(n.props.icon) : "";
+      const inside = open ? `<div class="treeitem-children">${kids}</div>` : "";
+      return `<div class="treeitem${open ? " treeitem-open" : ""}"><div class="treeitem-row${active ? " treeitem-active" : ""}">`
+        + `${arrow}${icon}<span class="treeitem-label">${ctx.esc(n.label)}</span></div>${inside}</div>`;
     },
   },
 

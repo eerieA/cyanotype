@@ -176,6 +176,19 @@ const LOFI = `
   .listitem > * { grid-column: 1; justify-self: start; }
   .listitem > .btn, .listitem > .link, .listitem > .select { grid-column: 2; grid-row: 1 / span 9; }
   .listitem-title { margin: 4px 0 2px; font-size: ${CONTROL_FONT}px; font-weight: 600; color: #222; }
+  /* The chevron sits in the row's left padding, which every row has, so the
+     labels of one level align whether or not an item has an arrow. It points
+     right when closed and down when open. */
+  .tree { display: flex; flex-direction: column; min-width: 0; font-size: ${CONTROL_FONT}px; color: #333; }
+  .treeitem { min-width: 0; }
+  .treeitem-row { position: relative; display: flex; align-items: center; gap: 8px;
+                  padding: 5px 8px 5px 24px; border-radius: 4px; }
+  .treeitem-row > .chevron { position: absolute; left: 7px; top: 50%; margin: -4px 0 0;
+                             transform: rotate(-45deg); }
+  .treeitem-open > .treeitem-row > .chevron { margin-top: -6px; transform: rotate(45deg); }
+  .treeitem-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .treeitem-children { padding-left: 16px; }
+  .treeitem-active { background: #ddd; color: #111; font-weight: 600; }
   /* Each row is a subgrid of the table's tracks, so cells align into columns
      and a row stays one box for its rule and the header's fill. !important
      because a row's own render sets display:flex inline. */
@@ -303,6 +316,9 @@ const MID = LOFI + `
   .accordion { border-color: #d5dae2; }
   .field { background: #f1f3f6; border-radius: 8px; }
   .listitem { background: #f6f7f9; border-radius: 8px; }
+  .tree { color: #3a4252; }
+  .treeitem-row { border-radius: 8px; }
+  .treeitem-active { background: #e4e8ee; color: #141a26; }
   .table > .stack { border-bottom-color: #eef0f3; }
   .table > .stack:first-child { background: #f1f3f6; border-radius: 6px; }
   .table > .stack:first-child .text { color: #6b7385; }
