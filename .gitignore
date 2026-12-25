@@ -15,3 +15,6 @@ npm-debug.log*
 # OS / editor cruft
 .DS_Store
 Thumbs.db
+
+# A folder for misc temporary files
+tmp/
