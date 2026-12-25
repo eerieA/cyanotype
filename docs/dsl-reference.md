@@ -633,7 +633,7 @@ stage ["<label>"] [id:<text>] [{ step | decision | terminal … }]
 A screen in the flow, drawn as the screen itself with its caption and notes beneath it.
 
 ```
-step "<label>" [id:<text>] [caption:<text>] [like:<text>] [row:<number>] [{ to | note … }]
+step "<label>" [id:<text>] [caption:<text>] [like:<text>] [part-of:<text>] [row:<number>] [{ to | note … }]
 ```
 
 **Label:** The label of the screen it shows, which is also the step's name for a [`to`](#to).
@@ -643,7 +643,39 @@ step "<label>" [id:<text>] [caption:<text>] [like:<text>] [row:<number>] [{ to |
 | `id:` | text | no badge | A badge drawn before the caption, such as 1A. |
 | `caption:` | text | the name | Text drawn in place of the node's name, where the two must differ: two nodes may draw the same text, but no two share a name. |
 | `like:` | text | a node drawing an earlier node's text gets a warning asking whether they are one node | The name of another node that draws the same text, to say the two are different nodes meant to look alike. |
+| `part-of:` | text | a whole screen | The name of the screen this one is only a part of, such as a panel that opens in it or a sidebar in another state. Everything else in that screen stays as it is, so it is not written again. Drawn under the caption; a [`note`](#note) can say where in the screen the part goes. |
 | `row:` | number | the row after the column's previous node | The row of its column the node sits in, counted from 1. Nodes given one row stack in source order. |
+
+Example:
+
+```
+screen "Editor" frame:tablet {
+    heading "Trip notes"
+    text "Pack the tent, the stove and both maps."
+    button "Find"
+}
+
+screen "Find panel" {
+    row gap:8 {
+        input placeholder:"Find"
+        button "Close"
+    }
+}
+
+flow {
+    stage {
+        step "Editor" {
+            to "Find panel" from:"Find"
+        }
+    }
+    stage {
+        step "Find panel" part-of:"Editor" {
+            note "Opens under the text"
+            to "Editor" from:"Close"
+        }
+    }
+}
+```
 
 ### `decision`
 

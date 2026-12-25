@@ -48,6 +48,7 @@ function smoke() {
     if (!/^flow\b/m.test(source)) continue;
     for (const stop of Object.keys(STOPS)) checkFlowPage(ex, source, stop);
   }
+  for (const stop of Object.keys(STOPS)) checkBackEdges(stop);
 
   // The playground compiles every example as the CLI does: the same HTML byte
   // for byte, and the same diagnostics. Its parse is the parser's, for the
@@ -149,6 +150,7 @@ function smoke() {
     "a label the screen does not have": ['button "Stop"', "no element"],
     "a label the screen has twice": ['button "Go"\n    text "Go"', "more than one element"],
     "a label only in x: copies": ['button "Go" x:3', "only in x: copies"],
+    "an icon": ['icon "Go"', "is an icon"],
   };
   for (const [what, [controls, expected]] of Object.entries(misnamed)) {
     const src = `screen "A" {\n    ${controls}\n}\nscreen "B"\n`
@@ -167,6 +169,15 @@ function smoke() {
   if (d.status === 0 || !d.stderr.includes("Line 5: ") || !d.stderr.includes("only a step has controls"))
     throw new Error(`expected a line-5 error for from: on a decision's edge, got:\n${d.stderr}`);
   console.log(`  ok  rejects from: on an edge out of a decision`);
+
+  // part-of: names another screen of the file.
+  for (const whole of ["Nowhere", "B"]) {
+    writeFileSync(bad, `screen "A"\nscreen "B"\nflow {\n  stage {\n    step "B" part-of:"${whole}"\n  }\n}\n`);
+    const p = spawnSync("node", [CLI, bad], { encoding: "utf8" });
+    if (p.status === 0 || !p.stderr.includes(`Line 5: part-of: names no other screen in this file: '${whole}'`))
+      throw new Error(`expected a line-5 error for part-of:"${whole}", got:\n${p.stderr}`);
+    console.log(`  ok  rejects part-of:"${whole}" on step "B"`);
+  }
 
   // The playground page lists a broken source's errors as the CLI prints them,
   // counts them on the Problems tab, and dims the preview: a syntax error,
@@ -311,6 +322,41 @@ function checkFlowPage(ex, source, stop) {
       throw new Error(`${ex} at ${stop}: anchor ${JSON.stringify(r)} is not the control's box ${JSON.stringify(b)}`);
     console.log(`  ok  ${ex} at ${stop}: anchor "${r.from}" matches its control (${b.x},${b.y} ${b.w}x${b.h})`);
   }
+}
+
+// Edges to an earlier column keep out of every node but the one they leave. The
+// source has one to the next column back, one that skips a column, and one
+// from a control hemmed in on its left, which leaves by its right.
+function checkBackEdges(stop) {
+  const source = `screen "A"\nscreen "B" {\n  image h:300\n}\nscreen "C" {\n  row {\n    button "One"\n    button "Two"\n  }\n}\n`
+    + `flow {\n  stage {\n    step "A" {\n      to "B"\n    }\n  }\n  stage {\n    step "B" {\n      to "A"\n    }\n  }\n`
+    + `  stage {\n    step "C" {\n      to "A" from:"One"\n      to "B" from:"Two"\n    }\n  }\n}\n`;
+  const input = join(BUILD, `_back.${stop}.ui`);
+  writeFileSync(input, source);
+  const dump = dumpDom(pathToFileURL(compile(input, join(BUILD, `_back.${stop}.html`), stop)).href);
+  const json = (cls) => JSON.parse(new RegExp(`class="${cls}">(.*?)</script>`, "s").exec(dump)[1]);
+  const boxes = json("flow-anchors").filter((a) => a.from === undefined);
+  const edges = json("flow-edge-list");
+  const paths = [...dump.matchAll(/class="flow-edge" d="([^"]*)"/g)].map(([, d]) => segments(d));
+  if (paths.length !== edges.length) throw new Error(`back edges at ${stop}: ${paths.length} of ${edges.length} edges drawn`);
+  paths.forEach((path, i) => {
+    for (const box of boxes.filter((b) => b.node !== edges[i].node))
+      if (path.some(([x1, y1, x2, y2]) => Math.max(x1, x2) > box.x && Math.min(x1, x2) < box.x + box.w
+        && Math.max(y1, y2) > box.y && Math.min(y1, y2) < box.y + box.h))
+        throw new Error(`back edges at ${stop}: the edge '${edges[i].node}' to '${edges[i].to}' crosses '${box.node}'`);
+  });
+  console.log(`  ok  edges to an earlier column at ${stop} cross no other node`);
+}
+
+// The straight pieces of a path made of M, H and V, as [x1, y1, x2, y2].
+function segments(d) {
+  const [, x0, y0, rest] = /^M(\S+) ([\d.-]+)(.*)$/.exec(d);
+  let [x, y] = [Number(x0), Number(y0)];
+  return [...rest.matchAll(/([HV])([\d.-]+)/g)].map(([, axis, value]) => {
+    const from = [x, y];
+    if (axis === "H") x = Number(value); else y = Number(value);
+    return [...from, x, y];
+  });
 }
 
 // Runs after the page's own load handler, so the anchor table is filled.

@@ -397,7 +397,8 @@ and print cover it), accounts, server-side saving, and collaboration.
   The edges are routed in the browser from where the boxes land, as `src/flow/draw.js`
   routes the flow page's. Its helpers are copied rather than shared, since `page.js`
   inlines `drawFlows` into each page with `toString()`. An edge into an earlier
-  column, which the flow page has no rule for, leaves by its node's left side. A
+  column leaves by its node's left side, as on the flow page, but runs straight
+  behind the boxes of any columns between, which the flow page's passes under. A
   hidden panel measures as zero, so a graph built while the tab is hidden is routed
   when the tab opens. A layout library would route better but bring a dependency
   tree, which belongs outside this repo (`deferred-features.md`).

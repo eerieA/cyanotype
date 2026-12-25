@@ -20,7 +20,7 @@ here is not a commitment to build it.
 - **Graph edges that go around boxes.** In the Graph tab, an edge between two columns
   that are not side by side runs straight across the columns between, behind their
   boxes, so it can seem to touch a node it does not reach. The flow page draws such
-  edges the same way (`src/flow/draw.js`). Avoiding it takes routing that finds a
+  edges the same way when they run forward (`src/flow/draw.js`). Avoiding it takes routing that finds a
   clear path, such as a lane above or below the rows the edge would cross.
 
 ## Outside this repo

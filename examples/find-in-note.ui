@@ -1,0 +1,62 @@
+# A note app whose sidebar and find panel change while the note stays as it is.
+# The two parts are screens of their own, so the note is written once, and
+# each step says with part-of: which screen it is a part of.
+
+screen "Notes" frame:tablet {
+    columns {
+        column span:1 gap:8 padded {
+            search placeholder:"Search notes..."
+            button "Search"
+            listitem "Packing list"
+            listitem "Trip notes"
+        }
+        column span:2 gap:12 padded {
+            heading "Trip notes"
+            text "Pack the tent, the stove and both maps. The road over the pass closes at dusk, so leave before noon."
+            text "The hut has water but no power. Bring the small lamp and a spare battery."
+            button "Find in note"
+        }
+    }
+}
+
+screen "Search results" {
+    column gap:8 padded {
+        row gap:8 {
+            button "Clear search"
+            text "lamp"
+        }
+        listitem "Trip notes" {
+            text "...Bring the small lamp and..."
+        }
+    }
+}
+
+screen "Find panel" {
+    column gap:8 padded {
+        row gap:8 {
+            input placeholder:"Find"
+            button "Next"
+            button "Close"
+        }
+        checkbox "Match case"
+    }
+}
+
+flow "Search and find" {
+    stage {
+        step "Notes" {
+            to "Search results" from:"Search"
+            to "Find panel" from:"Find in note"
+        }
+    }
+    stage {
+        step "Search results" part-of:"Notes" {
+            note "Replaces the sidebar"
+            to "Notes" from:"Clear search"
+        }
+        step "Find panel" part-of:"Notes" {
+            note "Opens under the note"
+            to "Notes" from:"Close"
+        }
+    }
+}

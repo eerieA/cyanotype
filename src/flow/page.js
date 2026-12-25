@@ -4,7 +4,7 @@
 // the browser places them and Node computes no geometry. Each screen's markup
 // is renderScreen()'s, unchanged: the flow's own markup is the node around it,
 // which carries the node's name, and the step's caption under the screen: its
-// id as a badge, its caption, and its notes. The caption takes the place of the
+// id as a badge, its caption, the screen it is part of, and its notes. The caption takes the place of the
 // name the screen draws itself, which the flow's stylesheet hides rather than
 // the markup leaving out.
 //
@@ -50,6 +50,7 @@ const FLOW_CSS = `
   .flow-caption-head { display: flex; align-items: baseline; gap: 8px; font-weight: 600; color: #222; }
   .flow-id { flex: none; min-width: 20px; padding: 2px 6px; border-radius: 999px; text-align: center;
              font-size: 12px; background: var(--accent); color: #fff; }
+  .flow-part { margin-top: 2px; font-style: italic; }
   .flow-notes { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
   .flow-edge-label { position: absolute; transform: translate(-50%, -100%); padding-bottom: 4px;
                      font-size: 12px; color: #444; white-space: nowrap; }
@@ -99,9 +100,13 @@ const jsonBlock = (cls, value) =>
 const badge = (id) => (id === undefined ? "" : `<span class="flow-id">${esc(id)}</span>`);
 const drawnName = (node) => esc(node.props.caption ?? node.label);
 
-function renderStep(step, screen) {
+// `nameOf` gives a screen's name as the flow draws it, which a step's caption:
+// can change.
+function renderStep(step, screen, nameOf) {
   const notes = step.children.filter((c) => c.type === "note").map((n) => `<li>${esc(n.label)}</li>`).join("");
+  const whole = step.props["part-of"];
   const caption = `<div class="flow-caption"><div class="flow-caption-head">${badge(step.props.id)}<span>${drawnName(step)}</span></div>`
+    + (whole === undefined ? "" : `<div class="flow-part">Part of ${nameOf(String(whole))}</div>`)
     + (notes && `<ul class="flow-notes">${notes}</ul>`) + `</div>`;
   return `<div class="flow-node" data-node="${esc(step.label)}">${renderScreen(screen)}${caption}</div>`;
 }
@@ -164,9 +169,12 @@ function renderFlow(flow, screens) {
   const { cells, spans } = placeNodes(flow);
   const headers = flow.children.map((stage, i) => renderStageHeader(stage, spans[i])).join("");
   const top = headers === "" ? 1 : 2;
+  const steps = new Map(flow.children.flatMap((stage) => stage.children)
+    .filter((n) => n.type === "step").map((n) => [n.label, n]));
+  const nameOf = (screen) => (steps.has(screen) ? drawnName(steps.get(screen)) : esc(screen));
   const html = cells.map(({ col, row, nodes }) =>
     `<div class="flow-cell" data-col="${col}" style="grid-column:${col + 1};grid-row:${row + top}">`
-    + nodes.map((n) => (n.type === "step" ? renderStep(n, screens.get(n.label)) : renderShape(n))).join("")
+    + nodes.map((n) => (n.type === "step" ? renderStep(n, screens.get(n.label), nameOf) : renderShape(n))).join("")
     + `</div>`);
   const edges = flow.children.flatMap((stage) => stage.children.flatMap(edgesOf));
   const name = flow.label === null ? "" : `<h2 class="flow-name">${esc(flow.label)}</h2>`;

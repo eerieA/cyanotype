@@ -244,7 +244,8 @@ elements with one source, and no single one of them is named.
 - (−) A control's copy becomes load-bearing for every flow that addresses it.
 - (−) Only labels are matched, so text written as a prop, such as a `search`'s
   placeholder, cannot be addressed; an author who needs an edge there writes the
-  control with a label.
+  control with a label. Nor can an `icon`, whose label names a glyph and is never
+  drawn as text for ADR-007's script to find; the compiler rejects it.
 - (−) A source with no text of its own cannot be addressed. `HealthMes` Screen Map
   screen 5 draws two swipes from a card; they are drawn from the whole screen, as
   its note ("User can swipe down") already states. If a real case needs an

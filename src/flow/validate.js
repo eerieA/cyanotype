@@ -64,6 +64,9 @@ function resolveFlow(flow, screens, report, warn) {
     const first = byName.get(node.label);
     if (first !== node) report(node, `'${node.label}' is already a node in this flow, on line ${first.line}`);
     if (node.type === "step" && !screens.has(node.label)) report(node, `no screen named '${node.label}' in this file`);
+    const whole = written(node.props["part-of"]);
+    if (typeof whole === "string" && (whole === node.label || !screens.has(whole)))
+      report(node, `part-of: names no other screen in this file: '${whole}'`);
     const row = node.props.row;
     if (typeof row === "number" && !(Number.isInteger(row) && row >= 1))
       report(node, `row must be a whole number from 1`);
@@ -114,18 +117,23 @@ function checkDrawnText(all, nodes, report, warn) {
 
 // ADR-006: the quoted label must name exactly one element the author wrote in
 // the source screen, matched whole. A label met only in x: copies names N
-// elements from one source line, so the author is asked to write it out.
+// elements from one source line, so the author is asked to write it out. An
+// icon's label is a name the screen never draws as text, which is what the
+// page's script finds a control by, so it is no match for one.
 function sourceProblem(screen, label) {
   const written = [];
   const copied = [];
+  const icons = [];
   const walk = (node, inCopies) => {
     const copies = inCopies || node.repeat > 1;
-    if (node.label === label) (copies ? copied : written).push(node);
+    if (node.label === label) (node.type === "icon" ? icons : copies ? copied : written).push(node);
     node.children.forEach((c) => walk(c, copies));
   };
   screen.children.forEach((c) => walk(c, false));
 
   const where = `in screen '${screen.label}'`;
+  if (written.length + copied.length === 0 && icons.length > 0)
+    return `"${label}" ${where} is an icon, which draws no text to find it by; an edge leaves a control with a label, such as a button`;
   if (written.length + copied.length === 0) return `no element ${where} is labelled "${label}"`;
   if (written.length === 0)
     return `"${label}" is only in x: copies ${where}; write the addressed item out to draw an edge from it`;

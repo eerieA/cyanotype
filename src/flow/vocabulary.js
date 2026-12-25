@@ -60,8 +60,42 @@ const vocabulary = {
       id: { type: "string", doc: "A badge drawn before the caption, such as 1A.", unset: "no badge" },
       caption: CAPTION,
       like: LIKE,
+      "part-of": {
+        type: "string",
+        doc: "The name of the screen this one is only a part of, such as a panel that opens in it or a sidebar in "
+          + "another state. Everything else in that screen stays as it is, so it is not written again. "
+          + "Drawn under the caption; a `note` can say where in the screen the part goes.",
+        unset: "a whole screen",
+      },
       row: ROW,
     },
+    example: `
+      screen "Editor" frame:tablet {
+          heading "Trip notes"
+          text "Pack the tent, the stove and both maps."
+          button "Find"
+      }
+
+      screen "Find panel" {
+          row gap:8 {
+              input placeholder:"Find"
+              button "Close"
+          }
+      }
+
+      flow {
+          stage {
+              step "Editor" {
+                  to "Find panel" from:"Find"
+              }
+          }
+          stage {
+              step "Find panel" part-of:"Editor" {
+                  note "Opens under the text"
+                  to "Editor" from:"Close"
+              }
+          }
+      }`,
   },
 
   decision: {

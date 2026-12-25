@@ -92,7 +92,7 @@ For a balance between conciseness and expressiveness, this language makes some c
 - **A flow is a graph.** As graphs in basic graph theory. Each node exists once in a flow; this DSL strongly prefer each be under a unique name.  
 Two different nodes may still draw the same text, with `caption:`. The validator then warns that they may be one node, unless one names the other with `like:`.
 - **Flows are made of screens.** A flow's nodes are screens, decisions and terminals. This DSL does not take care of swimlanes and data stores (a flowchart tool is recommended for those).
-- **Static.** Each screen shows one state. Two states of one screen are two screens differing by a flag, such as `open` or `selected`.
+- **Static.** Each screen shows one state. Two states of one screen are two screens differing by a flag, such as `open` or `selected`. Where only a part changes, such as a panel opening, write that part as its own screen and give its step `part-of:`, so the rest is not repeated ([`examples/find-in-note.ui`](examples/find-in-note.ui)).
 - **Placeholders.** `x:3` means "and more like these", and `varies` makes each copy show a different example value. A chart is a schematic shape whose text an author writes.
 
 ## How it works

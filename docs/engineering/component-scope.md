@@ -892,6 +892,16 @@ the screen, after the badge and the caption, so the flow draws them there. The n
 a screen draws over itself when rendered alone is not drawn in a flow, since the
 caption takes its place.
 
+**A step may show a part of a screen.** A desktop app often changes one region and
+leaves the rest: a sidebar switches to search results, a find panel opens under a
+document. Writing the whole screen again for each state repeats everything that did
+not change, against §8's budget. So the part is written as a screen of its own and its
+step says `part-of:"Main window"`, meaning the rest of that screen stays as it is. The
+flow states the relation, so neither screen knows of the other (ADR-004). Where in the
+screen the part goes is a `note`, since containers have no names (ADR-006). Rejected:
+drawing the whole screen with the part swapped in, which needs named regions inside
+screens, and draws the large screen once per state.
+
 **Two marks are not constructs.** `HealthMes`'s swipe gesture, on its edge from screen
 3 to 4, is content, a trigger the reader needs: it is the edge's label, drawn as text
 ("Swipe up"), and the hand is not drawn, being one sighting. `mobile-app-ux-journey`'s
@@ -999,7 +1009,8 @@ first, then `mobile-app-ux-journey`.
   where one control's edge passes another's lane, which the reference draws too. An
   edge to a node two or more columns on is still drawn straight across the columns
   between, through whatever sits there. No target has one; routing it around nodes
-  waits for a flow that does.
+  waits for a flow that does. An edge back to an earlier column passes under the
+  columns between, since a loop from a flow's last screen to its first is common.
 - **`appbar` vs `navbar`.** Both are "bar at the top with navigation". Kept separate
   because their content differs structurally (back-arrow + centred title vs. logo +
   link row + search) and the corpus never mixes them. If the registry entries end up
