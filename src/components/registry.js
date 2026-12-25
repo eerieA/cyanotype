@@ -182,6 +182,7 @@ const registry = {
         doc: "Pins this child to one of nine places on the canvas, over the rest of the screen, "
           + "such as a game's score in a corner.",
         unset: "laid out with its siblings, top to bottom",
+        // theme.css.js matches this style's opening to draw a pinned card as floating.
         style: (pos) => pos && `position:absolute;z-index:1;${ANCHORS[pos]}`,
       },
     },

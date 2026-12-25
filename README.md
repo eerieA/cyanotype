@@ -74,7 +74,7 @@ node src/cli.js examples/reply-with-voice.ui build/reply-with-voice.html
 
 - `wire` draws text as grey bars, and shrinks the screens in a flow.
 - `lofi`, the default, draws real text on grey fills.
-- `mid` adds type and spacing scales and a restrained palette.
+- `mid` draws icons, avatars and images as pictures, and adds depth, wider type and spacing, and a restrained palette.
 
 ```bash
 node src/cli.js --fidelity mid examples/login.ui build/login.mid.html

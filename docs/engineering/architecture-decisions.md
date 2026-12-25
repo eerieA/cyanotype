@@ -348,7 +348,7 @@ fills both into the node before `render` sees it, and a granted child prop's int
 its `style`. A default that is a behaviour is `unset:`, a short phrase only docs-gen
 reads. A flag needs neither, since unwritten it is off. Prose written once is
 printed once: a shared prop set and the state flags under their own headings, and
-the icon names from the glyph table in `components/style.js`. docs-gen checks what
+the icon names from the tables in `components/icons.js`. docs-gen checks what
 it prints: a missing `doc` or `labelDoc`, or a non-flag prop with neither `default:`
 nor `unset:`, is an error; a backticked bare word in any doc must name a type, prop,
 flag or enum value, and an `#anchor` link must name a heading on the page.
@@ -413,7 +413,7 @@ checked like an entry's. `architecture.md` §3 records the entry shape.
   be a word of the language; `baseline` was dropped from `align:`'s examples to pass.
 - (−) The flow page reads its nodes' props directly, not through the renderer, so a
   `default:` added to the flow vocabulary must be filled there too. None has one.
-- (−) docs-gen reads `components/style.js` for the glyph table, a second source
+- (−) docs-gen reads `components/icons.js` for the icon tables, a second source
   beside the two vocabularies.
 - (−) Which entries carry an example is judgment, so a gap goes unnoticed; a missing
   example leaves the page short, not wrong.

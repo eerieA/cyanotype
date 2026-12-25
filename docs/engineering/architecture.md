@@ -144,7 +144,7 @@ flowchart LR
 | **parse** | text → AST | brace grammar, tokens, the `x:` repeat count | component types, props, semantics |
 | **validate** | AST → AST + diagnostics | registry (types, prop schemas, nesting) | HTML, CSS |
 | **render** | AST + fidelity stop → HTML | registry (`.render` per type), styling | grammar, source text |
-| **docs-gen** | registry → markdown | registry, flow vocabulary, icon glyph table | source text, HTML output |
+| **docs-gen** | registry → markdown | registry, flow vocabulary, icon tables | source text, HTML output |
 
 A diagnostic is an error, which stops the compile, or a warning, which is printed with
 its line and does not.
@@ -289,7 +289,7 @@ that names what is gone. So is an `example`, or one in the hand-written syntax
 section, that does not compile or does not use what it illustrates. Each entry's
 synopsis is derived from its schema and is the only place the page says whether the
 entry takes a label and which children it takes. A shared prop set, the state flags
-and the icon names (`components/style.js`'s glyph table) are each printed once, under
+and the icon names (`components/icons.js`'s tables) are each printed once, under
 their own heading, and referred to from the entries that use them.
 
 ## 4. Module layout
@@ -302,7 +302,8 @@ src/
   cli.js               # wires parse -> validate -> render, or hands a flow file to flow/; prints diagnostics
   components/
     registry.js        # the vocabulary: one entry per component
-    style.js           # shared style helpers (containerStyle, SIZE_TO_FONT, esc), the stylesheet geometry other code reads, the icon glyphs
+    style.js           # shared style helpers (containerStyle, SIZE_TO_FONT, esc), the stylesheet geometry other code reads
+    icons.js           # the icon drawings: those every stop draws, and those a stop shows or replaces with a placeholder
     theme.css.js       # the stylesheet of each fidelity stop (STOPS)
   docs-gen.js          # registry + flow vocabulary -> docs/dsl-reference.md; --check compares
   schema-text.js       # how a type's synopsis and props are worded, for docs-gen and the playground

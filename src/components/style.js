@@ -3,6 +3,8 @@
 
 // --- Type --------------------------------------------------------------------
 
+const { GLYPHS, PICTURES } = require("./icons");
+
 const SIZE_TO_FONT = { sm: 12, md: 14, lg: 18, xl: 24 }; // px, by `size:` class
 const TITLE_FONT = 13;   // .screen-title
 const CONTROL_FONT = 14; // .btn, .input
@@ -68,22 +70,12 @@ function stackDeclarations(props) {
   return styles;
 }
 
-// An icon by name, the name kept in `title`. A known name draws its glyph; any
-// other draws one neutral glyph. Known names are added as the acceptance
-// screens are checked against their references. The folder is drawn as an
-// outline because its Unicode character is a colour emoji on many systems.
-const GLYPHS = {
-  heart: "&#9829;", diamond: "&#9830;", club: "&#9827;", spade: "&#9824;",
-  more: "&#8942;",
-  folder: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">`
-    + `<path d="M1.5 13V3h4.5l1.5 2h7v8z"/></svg>`,
-};
-
+// An icon by name, the name kept in `title`. A name with no drawing
+// (components/icons.js) is a bare box, which the stylesheet draws as a
+// placeholder.
 function icon(name) {
-  const glyph = GLYPHS[name];
-  return glyph
-    ? `<span class="icon icon-glyph" title="${esc(name)}">${glyph}</span>`
-    : `<span class="icon" title="${esc(name)}"></span>`;
+  const cls = GLYPHS[name] ? " icon-glyph" : PICTURES[name] ? " icon-picture" : "";
+  return `<span class="icon${cls}" title="${esc(name)}">${GLYPHS[name] ?? PICTURES[name] ?? ""}</span>`;
 }
 
 // A `varies` label as copy `copy` of an x: draws it (component-scope.md §3.5).
@@ -122,6 +114,6 @@ function esc(s) {
 module.exports = {
   SIZE_TO_FONT, TITLE_FONT, CONTROL_FONT, SERIES_SHADES,
   FRAMES, SCREEN_W, SCREEN_BORDER, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
-  CONTROL_PAD_Y, CONTROL_BORDER, PADDED, GLYPHS,
+  CONTROL_PAD_Y, CONTROL_BORDER, PADDED,
   containerStyle, gridStyle, icon, vary, fillPercent, seriesShade, esc, nameAttr,
 };

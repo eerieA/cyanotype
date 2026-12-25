@@ -336,11 +336,13 @@ tab "HOME" icon:home active
 search placeholder:"Enter your location" icon:pin
 ```
 
-The renderer draws a glyph for the names it knows and a neutral placeholder glyph for
-any other, as `image` draws a grey box, so the validator does not check names. A
+Which names are drawn is the renderer's: a few, such as the card suits, draw their
+symbol at every fidelity stop, because the symbol is the content; the rest of the names
+it knows draw a picture at `mid` and a placeholder at the other stops (§5); any other
+name draws a placeholder everywhere. So the validator does not check names. A
 closed list would need an entry for every `paw` a screen reached for, and a wireframe
 has no reason to reject an icon the renderer cannot draw: the name still tells a
-reader, or an agent working in the source, what goes there. The set of known glyphs
+reader, or an agent working in the source, what goes there. The set of known names
 grows with the screens written, and is render-stage data, not vocabulary.
 
 ### 3.3 Controls (interactive leaves)
@@ -983,8 +985,15 @@ stylesheet at the render stage. It never appears in the AST and never adds vocab
 | Stop | Corpus anchor | Rendering |
 |---|---|---|
 | `wire` | `sitemap-by-ed-moss`'s node screens | grey boxes, no real text - labels become bars; the one accent kept, as the sitemap keeps its publish pill. In a flow, screens are drawn as thumbnails while the flow's own text (stage headers, captions, notes, node names) stays real text at full size, as the sitemap's node names do. A thumbnail's scale is per `frame:` preset: a watch, whose canvas is half a phone's, is drawn at twice a phone's scale, as wide as its caption as `HealthMes` draws it. Tablet and desktop take a phone's scale until a flow drawn with one shows what it needs |
-| `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu`; `ecommerce/*`, `pet-sitting/*` for images | real text, grey fills, image boxes as plain grey fills naming their content, a single unbranded accent; a red suit's red is content, not accent |
-| `mid` | `modern-wireframe-design` | type scale, spacing scale (the padding `padded` and each component stand for; a written `gap:` or `pad:` is the author's and stays), restrained palette, schematic charts |
+| `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu`; `ecommerce/*`, `pet-sitting/*` for images | real text, grey fills, image boxes as plain grey fills naming their content, icons as solid circles, avatars as plain discs, a single unbranded accent; a red suit's red is content, not accent |
+| `mid` | `modern-wireframe-design` | type scale, spacing scale (the padding `padded` and each component stand for; a written `gap:` or `pad:` is the author's and stays), restrained palette, schematic charts; icons, avatars and images drawn as recognisable pictures; the main action and the current choice in a darker accent; three levels of depth, being the page, what is raised on it (cards, tiles, rows) and what floats over it (toasts, anchored cards); device details on the bezel: a home indicator on phone and tablet, window buttons on desktop, whose bar carries no address since `frame:desktop` is any window and not only a browser's |
+
+Each stop answers its own question for an audience. `wire` shows a whole set of flows:
+which screens there are and how they connect. `lofi` shows one journey: what each screen
+says and does. `mid` shows one or two screens closely: what they would be like as a
+product. So `mid` must show what a screen *is* faster than `lofi` does, and a rule that
+only makes it prettier does not belong in it. Heading levels are the same at both,
+since hierarchy is part of what `lofi` has to say.
 
 `low-fidelity-wireframe-flow` is not a `wire` anchor despite its name: it draws real
 text and numbers on slate fills, which no row above describes.

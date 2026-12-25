@@ -9,6 +9,14 @@ const {
   CONTROL_PAD_Y, CONTROL_BORDER,
 } = style;
 
+// A drawing used as a CSS image, which reaches a box without touching its markup.
+const cssImage = (viewBox, body) =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>`)}")`;
+const PHOTO = cssImage("0 0 32 24", `<path fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" d="M2 2h28v20H2zM2 19l8-8 6 6 5-5 9 8"/><circle cx="22" cy="7.5" r="2"/>`);
+const PERSON = cssImage("0 0 32 32", `<g fill="#7f8a9e"><circle cx="16" cy="12.5" r="5.5"/><path d="M5 32c0-8 4.5-12 11-12s11 4 11 12z"/></g>`);
+const TICK = cssImage("0 0 14 14", `<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7.5l2.7 2.7L11 4.5"/>`);
+const WINDOW_BUTTONS = cssImage("0 0 42 10", `<g fill="#8a93a3"><circle cx="5" cy="5" r="5"/><circle cx="21" cy="5" r="5"/><circle cx="37" cy="5" r="5"/></g>`);
+
 const LOFI = `
   * { box-sizing: border-box; font-family: system-ui, sans-serif; }
   :root { ${style.SERIES_SHADES.map((c, i) => `--series-${i + 1}: ${c};`).join(" ")} --accent: #3355dd;
@@ -48,10 +56,11 @@ const LOFI = `
   .image { display: flex; align-items: center; justify-content: center;
            background: #ddd; color: #888; font-size: 12px; border-radius: 4px; }
   .heading { font-weight: 600; color: #222; }
-  /* The neutral glyph every icon name draws as (components/style.js icon()). */
+  /* The placeholder: a solid circle, whether or not the name has a picture. */
   .icon { display: inline-block; flex: none; width: 16px; height: 16px;
-          border: 1.5px solid #888; border-radius: 4px; }
-  .icon-glyph { width: auto; height: auto; border: none; font-size: 20px; line-height: 1; color: #222; }
+          border-radius: 50%; background: #999; }
+  .icon-picture > svg { display: none; }
+  .icon-glyph { width: auto; height: auto; border-radius: 0; background: none; font-size: 20px; line-height: 1; color: #222; }
   .icon-glyph > svg { display: block; }
   /* Suit red is content, not an accent (component-scope.md §5). */
   .icon-glyph[title="heart"], .icon-glyph[title="diamond"] { color: #c62828; }
@@ -108,7 +117,7 @@ const LOFI = `
   .statusbar { display: flex; justify-content: space-between; align-items: center;
                padding: 8px 24px 4px; font-size: 12px; font-weight: 600; color: #333; }
   .statusbar-icons { display: flex; gap: 4px; }
-  .statusbar .icon { width: 12px; height: 10px; border-width: 1px; border-radius: 2px; }
+  .statusbar .icon { width: 10px; height: 10px; }
   .appbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
             padding: 12px 16px; }
   .appbar-title { font-size: ${style.SIZE_TO_FONT.xl}px; font-weight: 700; color: #222; }
@@ -166,7 +175,8 @@ const LOFI = `
   .frame .screen-body > .columns:has(> * > .sidebar) { flex: 1; }
   .sidebar > .tab { gap: 10px; padding: 10px 12px; border-radius: 6px; }
   .sidebar > .tab-active { background: var(--series-2); color: #fff; text-decoration: none; }
-  .sidebar > .tab-active .icon { border-color: currentColor; color: #fff; }
+  .sidebar > .tab-active .icon { color: #fff; }
+  .sidebar > .tab-active .icon:not(.icon-glyph) { background: #fff; }
   .divider { width: 100%; margin: 8px 0; border: none; border-top: 1px solid #ddd; }
   .select { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 10px;
             border: 1px solid #bbb; border-radius: 6px; font-size: 12px; color: #444; white-space: nowrap; }
@@ -267,41 +277,82 @@ const WIRE = LOFI + `
 `;
 
 // mid is lofi redrawn after its anchor, modern-wireframe-design: a slate accent
-// and series, white borderless cards on a pale canvas, rounder corners, more
-// room, and a wider type scale (component-scope.md §7). Unlike wire it changes
+// and series, white raised cards on a pale canvas, rounder corners, more room,
+// a wider type scale, and pictures where lofi draws placeholders
+// (component-scope.md §5). Unlike wire it changes
 // sizes, which a flow page measures as the browser lays them out (ADR-007).
 const MID = LOFI + `
   :root { --series-1: #dfe3ea; --series-2: #74829b; --series-3: #b7c0cf; --series-4: #3f4a5c;
-          --accent: #74829b; --padded: 20px; }
+          --accent: #74829b; --padded: 20px;
+          /* The accent for what must stand out: the main action, the current choice. */
+          --accent-strong: #4a5872;
+          /* Depth has three levels: the page, what is raised on it, and what floats over it. */
+          --raised: 0 1px 2px rgba(20, 26, 38, .06), 0 1px 4px rgba(20, 26, 38, .08);
+          --floating: 0 2px 4px rgba(20, 26, 38, .08), 0 8px 20px rgba(20, 26, 38, .18); }
   .size-sm { font-size: 12px; } .size-md { font-size: 14px; }
   .size-lg { font-size: 20px; } .size-xl { font-size: 28px; }
   .appbar-title, .playingcard-rank, .progress-ring .progress-value { font-size: 28px; }
   body { background: #eceef2; }
-  .screen { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(20, 26, 38, .08); }
+  /* Unframed only: a frame's border, corners and shadow are its bezel. */
+  .screen:not([class*="frame-"]) { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(20, 26, 38, .08); }
   .screen-title { background: #fff; color: #141a26; border-bottom-color: #eef0f3; }
   .screen-body { background: #f6f7f9; }
-  .frame-desktop { border-top-color: #e4e8ee; }
+  /* The window's title bar is the top border, so its buttons are a background
+     drawn beneath it. The fill is the bar's colour, and white inside the borders. */
+  .frame-desktop { border-color: transparent #d5dae2 #d5dae2;
+                   background: ${WINDOW_BUTTONS} 12px 7px / 42px 10px no-repeat border-box,
+                               linear-gradient(#fff 0 0) padding-box, #d5dae2; }
+  .frame-phone, .frame-watch { box-shadow: 0 0 0 8px #2b3242; }
+  .frame-tablet { box-shadow: 0 0 0 12px #2b3242; }
+  /* The home indicator lies over the foot of the screen, and a bottomnav makes room for it. */
+  .frame-phone, .frame-tablet { position: relative; }
+  .frame-phone::after, .frame-tablet::after {
+    content: ""; position: absolute; z-index: 3; left: 50%; bottom: 7px; width: 128px; height: 4px;
+    transform: translateX(-50%); border-radius: 2px; background: #2b3242; }
+  :is(.frame-phone, .frame-tablet) .bottomnav { padding-bottom: 22px; }
+  /* A name with a picture shows it; any other is an outlined square. */
+  .icon:not(.icon-glyph) { width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 4px;
+                           background: none; color: #5b6577; }
+  .icon.icon-picture { border: none; border-radius: 0; }
+  .icon-picture > svg { display: block; }
+  .tab .icon:not(.icon-glyph) { color: inherit; }
+  .statusbar .icon:not(.icon-glyph) { width: 14px; height: 14px; color: inherit; }
+  .sidebar > .tab-active .icon:not(.icon-glyph) { background: none; color: #fff; }
   .card { border: none; border-radius: 12px; padding: 16px; background: #fff; }
-  /* What sits on a white card takes the canvas fill, so it keeps an edge. */
-  .card .card, .card .stattile, .card .field { background: #f6f7f9; }
+  .card, .stattile, .listitem, .field { box-shadow: var(--raised); }
+  /* What sits on a white surface takes the canvas fill, so it keeps an edge, and lies flat. */
+  :is(.card, .toast, .sidebar) :is(.card, .stattile, .listitem, .field) { background: #f6f7f9; box-shadow: none; }
+  /* An anchor: wraps its child in this inline style (components/registry.js). */
+  [style*="position:absolute;z-index:1"] > :is(.card, .stattile, .listitem, .field) { box-shadow: var(--floating); }
   .box { border-color: #d5dae2; border-radius: 8px; }
   .text { color: #3a4252; }
   .heading, .stattile-value, .listitem-title, .progress-value, .chart-readout { color: #141a26; }
   .btn { border-color: #d5dae2; border-radius: 8px; background: #fff; color: #2b3242; }
-  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; font-weight: 600; }
   .input { border-color: #d5dae2; border-radius: 8px; color: #8a93a3; }
+  .input-underline { border-color: #8a93a3; border-radius: 0; }
   .input-filled { color: #141a26; }
   .search { border-color: #d5dae2; }
-  .image { background: #e4e8ee; color: #8a93a3; border-radius: 8px; }
+  .image { flex-direction: column; gap: 4px; background: #e4e8ee; color: #6b7385; border-radius: 8px; }
+  /* The picture symbol shrinks to leave the name its room, and is not drawn
+     under 12px high, where it would be a speck. */
+  .image::before { content: ""; flex: 0 1 24px; min-height: 0; width: 32px; background: currentColor;
+                   mask: ${PHOTO} center / auto clamp(0px, (100% - 12px) * 999, 100%) no-repeat; }
   .placeholder { border-color: #c6ccd6; border-radius: 8px; color: #8a93a3;
                  background: repeating-linear-gradient(45deg, #f3f5f8 0 6px, #e9ecf1 6px 12px); }
   .badge { background: var(--series-2); color: #fff; }
-  .avatar { background: #d5dae2; }
+  .avatar { background: #d5dae2 ${PERSON} center / cover; }
   .link { color: var(--accent); text-decoration: none; font-weight: 500; }
   .tab { color: #6b7385; }
-  .tab-active { color: #141a26; }
+  .tab-active { color: #141a26; text-decoration-color: var(--accent-strong);
+                text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  /* A bottomnav's current icon sits on a pill, which takes no room. */
+  .bottomnav > .tab-active { color: var(--accent-strong); }
+  .bottomnav > .tab-active .icon { position: relative; isolation: isolate; }
+  .bottomnav > .tab-active .icon::before { content: ""; position: absolute; z-index: -1; inset: -3px -11px;
+                                          border-radius: 999px; background: var(--series-1); }
   .check { border-color: #b7c0cf; }
-  .check-on { background: var(--accent); border-color: var(--accent); }
+  .check-on { background: var(--accent) ${TICK} center / contain; border-color: var(--accent); }
   .stattile { border: none; border-radius: 12px; padding: 16px 20px; background: #fff; }
   .stattile-label, .progress-caption, .chart-legend, .chart-axis, .rating-caption { color: #6b7385; }
   .navbar { background: #fff; border-bottom-color: #eef0f3; }
@@ -309,29 +360,28 @@ const MID = LOFI + `
   .sidebar { background: #fff; border-right-color: #eef0f3; }
   .sidebar > .text { color: #8a93a3; }
   .sidebar > .tab { border-radius: 8px; }
-  .sidebar > .tab-active { background: var(--accent); }
+  .sidebar > .tab-active { background: var(--accent-strong); }
   .divider { border-top-color: #e6e9ee; }
   .select { border-color: #d5dae2; border-radius: 8px; }
   .section { background: #eef0f3; }
   .footer { background: #2b3242; }
   .chip { border-color: #d5dae2; border-radius: 999px; }
-  .chip-selected { background: #e4e8ee; }
+  .chip-selected { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
   .accordion { border-color: #d5dae2; }
-  .field { background: #f1f3f6; border-radius: 8px; }
-  .listitem { background: #f6f7f9; border-radius: 8px; }
+  .field, .listitem { background: #fff; border-radius: 8px; }
   .tree { color: #3a4252; }
   .treeitem-row { border-radius: 8px; }
   .treeitem-active { background: #e4e8ee; color: #141a26; }
   .table > .stack { border-bottom-color: #eef0f3; }
   .table > .stack:first-child { background: #f1f3f6; border-radius: 6px; }
   .table > .stack:first-child .text { color: #6b7385; }
-  .toast { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(20, 26, 38, .12); }
+  .toast { border: none; border-radius: 12px; box-shadow: var(--floating); }
   .chart-plot { border-bottom-color: #e6e9ee;
                 background: repeating-linear-gradient(to top, #eef0f3 0 1px, transparent 1px 36px); }
   .chart-bar { width: 18px; border-radius: 4px 4px 0 0; }
   .chart-callout { border-radius: 8px; }
   .playingcard { background: #e4e8ee; border-color: #d5dae2; border-radius: 8px; }
-  .playingcard-selected { border-color: var(--accent); }
+  .playingcard-selected { border-color: var(--accent-strong); }
   /* The anchor is a desktop. A phone has no room for its spacing: a three-up
      grid of cards would wrap their captions, so a phone keeps lofi's. */
   .frame-phone { --padded: ${style.PADDED}px; }

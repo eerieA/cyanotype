@@ -25,7 +25,7 @@ const fs = require("fs");
 const path = require("path");
 const { registry, STATE_FLAGS, sharedProps } = require("./components/registry");
 const { vocabulary } = require("./flow/vocabulary");
-const { GLYPHS } = require("./components/style");
+const { GLYPHS, PICTURES } = require("./components/icons");
 const { compile, diagnosticText } = require("./compile");
 const { synopsis, propName, valueText, unwrittenText } = require("./schema-text");
 
@@ -206,9 +206,10 @@ function flagTable(prose, errors) {
 }
 
 function iconNames() {
-  const glyphs = Object.keys(GLYPHS).map((g) => `\`${g}\``).join(", ");
+  const list = (table) => Object.keys(table).map((g) => `\`${g}\``).join(", ");
   return "An icon is named by any word, which a reader of the source takes as its meaning. "
-    + `These names draw a glyph: ${glyphs}. Every other name draws the same placeholder square.`;
+    + `These names draw a symbol at every fidelity stop: ${list(GLYPHS)}. These draw one at the mid stop and a placeholder at the others: `
+    + `${list(PICTURES)}. Every other name draws a placeholder at every stop.`;
 }
 
 const anchor = (heading) => heading.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-");

@@ -167,11 +167,19 @@ function smoke() {
     console.log(`  ok  ${type}: value: is drawn in place of the hint`);
   }
 
-  // A folder has a symbol of its own, and a name with none draws the placeholder.
+  // A folder in a tree carries its picture, and a name with none is a bare placeholder.
   const treeIcon = (name) => render(parse(`tree {\n  treeitem "Trips" icon:${name}\n}`)).split("<body>")[1];
-  if (!treeIcon("folder").includes('class="icon icon-glyph" title="folder"><svg') || treeIcon("nosuch").includes("icon-glyph"))
-    throw new Error("icon:folder does not draw a folder, or an unknown name does not draw the placeholder");
-  console.log("  ok  icon:folder draws a folder, and an unknown name the placeholder");
+  if (!treeIcon("folder").includes('class="icon icon-picture" title="folder"><svg') || !treeIcon("nosuch").includes('class="icon" title="nosuch"></span>'))
+    throw new Error("icon:folder does not carry its picture, or an unknown name is not a bare placeholder");
+  console.log("  ok  icon:folder carries its picture, and an unknown name is a bare placeholder");
+
+  // A name with a picture carries it in the markup, for a stop to show or hide.
+  if (!/class="icon icon-picture" title="bell"><svg/.test(render(parse('icon "bell"'))))
+    throw new Error('icon "bell" does not carry its picture');
+  console.log("  ok  a pictured icon carries its picture");
+
+  // Every device keeps its bezel at every stop, whose stylesheet restyles .screen.
+  for (const stop of Object.keys(STOPS)) checkBezels(stop);
 
   // A tree item has an arrow only when it holds something, draws what it holds
   // only when it is open, and cannot be both open and closed.
@@ -285,6 +293,22 @@ function smoke() {
   console.log(`  ok  docs/dsl-reference.md is current`);
 
   console.log("smoke: PASS");
+}
+
+// A device's bezel is a ring of box-shadow, a desktop's a bar of border.
+function checkBezels(stop) {
+  const frames = ["phone", "watch", "tablet", "desktop"];
+  const probe = join(BUILD, `_bezels.${stop}.html`);
+  const read = `document.body.dataset.bezels = [...document.querySelectorAll(".frame > .screen")].map((s) => {
+    const c = getComputedStyle(s);
+    return c.borderTopWidth + "/" + (c.boxShadow.match(/(\\d+)px$/)?.[1] ?? 0);
+  }).join(" ");`;
+  writeFileSync(probe, frames.map((f) => render(parse(`screen "S" frame:${f}`), stop)).join("")
+    + `<script>${read}</script>`);
+  const drawn = dumpDom(pathToFileURL(probe).href).match(/data-bezels="([^"]*)"/)?.[1];
+  if (drawn !== "0px/8 0px/8 0px/12 24px/0")
+    throw new Error(`bezels at ${stop}: ${frames.join(", ")} drew ${drawn}`);
+  console.log(`  ok  every device keeps its bezel at ${stop}`);
 }
 
 // The playground's bundle, built fresh and run in a context with no Node

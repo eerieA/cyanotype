@@ -667,7 +667,7 @@ table {
 
 ### Icon names
 
-An icon is named by any word, which a reader of the source takes as its meaning. These names draw a glyph: `heart`, `diamond`, `club`, `spade`, `more`, `folder`. Every other name draws the same placeholder square.
+An icon is named by any word, which a reader of the source takes as its meaning. These names draw a symbol at every fidelity stop: `heart`, `diamond`, `club`, `spade`, `more`. These draw one at the mid stop and a placeholder at the others: `alert`, `arrow-right`, `back`, `battery`, `bell`, `briefcase`, `building`, `calendar`, `chart`, `check`, `dashboard`, `folder`, `help`, `home`, `mail`, `paw`, `pin`, `search`, `settings`, `signal`, `user`, `users`, `walk`, `wifi`. Every other name draws a placeholder at every stop.
 
 ## Flows
 
