@@ -144,6 +144,17 @@ function smoke() {
     console.log(`  ok  ${what} throws with line ${line}: ${error.message}`);
   }
 
+  // Every type that takes name: writes it into its markup, once, and only when
+  // it is written.
+  const named = Object.keys(vocabularies.registry).filter((type) => vocabularies.registry[type].props.name);
+  if (named.length === 0) throw new Error("no type takes name:");
+  for (const type of named) {
+    const count = (src) => render(parse(src)).split(" data-name=").length - 1;
+    if (!render(parse(`${type} name:spot`)).includes(' data-name="spot"') || count(`${type} name:spot`) !== 1 || count(type) !== 0)
+      throw new Error(`${type}: name: is not written into its markup exactly once`);
+  }
+  console.log(`  ok  name: is in the markup of ${named.join(", ")}`);
+
   // An edge's from: must name exactly one control the author wrote (ADR-006),
   // and a name that does not is reported at compile time with its line.
   const misnamed = {

@@ -107,6 +107,9 @@ function fillPercent(value, max) {
   return Math.min(100, Math.max(0, (Number(value) / max) * 100));
 }
 
+// A region's `name:` as an attribute, or nothing when it has none.
+const nameAttr = (props) => (props.name === undefined ? "" : ` data-name="${esc(props.name)}"`);
+
 function esc(s) {
   return String(s).replace(/[&<>"]/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])
@@ -117,5 +120,5 @@ module.exports = {
   SIZE_TO_FONT, TITLE_FONT, CONTROL_FONT, SERIES_SHADES,
   FRAMES, SCREEN_W, SCREEN_BORDER, SCREEN_PAD, TITLE_PAD_Y, TITLE_RULE, BOX_PAD, BOX_BORDER,
   CONTROL_PAD_Y, CONTROL_BORDER, PADDED, GLYPHS,
-  containerStyle, gridStyle, icon, vary, fillPercent, seriesShade, esc,
+  containerStyle, gridStyle, icon, vary, fillPercent, seriesShade, esc, nameAttr,
 };

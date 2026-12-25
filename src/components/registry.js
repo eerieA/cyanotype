@@ -70,6 +70,17 @@ const STACK_PROPS = {
   },
 };
 
+// The types that lay out a region of a screen take a name for it. They have no
+// label, so this is what a flow can find one by (ADR-006). It is never drawn:
+// ctx.nameAttr writes it into the markup, for the flow page's script.
+const REGION_PROPS = {
+  name: {
+    type: "string",
+    doc: "Names this region of the screen, so that a flow can refer to it. Never drawn.",
+    unset: "no name",
+  },
+};
+
 // The state flags (component-scope.md §3.6). An entry opts into one by name
 // (`flags`), and it means the same on every type that takes it, so its doc is
 // written once, here.
@@ -185,9 +196,9 @@ const registry = {
     doc: "Stacks its children top to bottom, each as wide as the column. Use `row` to lay them side by side.",
     label: "none",
     children: true,
-    props: STACK_PROPS,
+    props: { ...STACK_PROPS, ...REGION_PROPS },
     render: (n, kids, ctx) =>
-      `<div class="stack" style="${ctx.containerStyle(n.props, "column")}">${kids}</div>`,
+      `<div class="stack"${ctx.nameAttr(n.props)} style="${ctx.containerStyle(n.props, "column")}">${kids}</div>`,
   },
 
   row: {
@@ -198,6 +209,7 @@ const registry = {
     children: true,
     props: {
       ...STACK_PROPS,
+      ...REGION_PROPS,
       // How a filled row narrows its buttons' padding is the stylesheet's
       // `.stack-fill > .btn` rule, not this entry's.
       fill: {
@@ -208,7 +220,7 @@ const registry = {
     },
     render: (n, kids, ctx) => {
       const fill = n.props.fill ? " stack-fill" : "";
-      return `<div class="stack${fill}" style="${ctx.containerStyle(n.props, "row")}">${kids}</div>`;
+      return `<div class="stack${fill}"${ctx.nameAttr(n.props)} style="${ctx.containerStyle(n.props, "row")}">${kids}</div>`;
     },
   },
 
@@ -218,7 +230,7 @@ const registry = {
       + "beside the main area. Each child is one column. Use `grid` when the children are alike and wrap.",
     label: "none",
     children: true,
-    props: STACK_PROPS,
+    props: { ...STACK_PROPS, ...REGION_PROPS },
     example: `
       columns gap:16 {
           sidebar span:1 {
@@ -245,7 +257,7 @@ const registry = {
       },
     },
     render: (n, kids, ctx) =>
-      `<div class="columns" style="${ctx.containerStyle(n.props, "row")}">${kids}</div>`,
+      `<div class="columns"${ctx.nameAttr(n.props)} style="${ctx.containerStyle(n.props, "row")}">${kids}</div>`,
   },
 
   card: {
@@ -254,9 +266,9 @@ const registry = {
       + "Its children stack top to bottom. Use `box` for a region that is no one thing.",
     label: "none",
     children: true,
-    props: STACK_PROPS,
+    props: { ...STACK_PROPS, ...REGION_PROPS },
     render: (n, kids, ctx) =>
-      `<div class="card" style="${ctx.containerStyle(n.props, "column")}">${kids}</div>`,
+      `<div class="card"${ctx.nameAttr(n.props)} style="${ctx.containerStyle(n.props, "column")}">${kids}</div>`,
   },
 
   // A full-width band of the page, set apart from the bands around it.
@@ -266,9 +278,9 @@ const registry = {
       + "Its children stack top to bottom. Use `footer` for the band that ends the page.",
     label: "none",
     children: true,
-    props: STACK_PROPS,
+    props: { ...STACK_PROPS, ...REGION_PROPS },
     render: (n, kids, ctx) =>
-      `<div class="section" style="${ctx.containerStyle(n.props, "column")}">${kids}</div>`,
+      `<div class="section"${ctx.nameAttr(n.props)} style="${ctx.containerStyle(n.props, "column")}">${kids}</div>`,
   },
 
   // The page's closing band. A container rather than a composite because its
@@ -279,9 +291,9 @@ const registry = {
       + "Its children stack top to bottom.",
     label: "none",
     children: true,
-    props: STACK_PROPS,
+    props: { ...STACK_PROPS, ...REGION_PROPS },
     render: (n, kids, ctx) =>
-      `<div class="footer" style="${ctx.containerStyle(n.props, "column")}">${kids}</div>`,
+      `<div class="footer"${ctx.nameAttr(n.props)} style="${ctx.containerStyle(n.props, "column")}">${kids}</div>`,
   },
 
   grid: {
@@ -292,12 +304,13 @@ const registry = {
     children: true,
     props: {
       ...STACK_PROPS,
+      ...REGION_PROPS,
       // Unwritten, one column: a grid without `cols:` has said nothing about
       // how many fit across.
       cols: { type: "number", doc: "How many children fit across.", default: 1 },
     },
     render: (n, kids, ctx) =>
-      `<div class="grid" style="${ctx.gridStyle(n.props, Number(n.props.cols))}">${kids}</div>`,
+      `<div class="grid"${ctx.nameAttr(n.props)} style="${ctx.gridStyle(n.props, Number(n.props.cols))}">${kids}</div>`,
   },
 
   box: {
@@ -305,9 +318,9 @@ const registry = {
     doc: "A dashed region grouping what no other type names. Its children stack top to bottom.",
     label: "none",
     children: true,
-    props: STACK_PROPS,
+    props: { ...STACK_PROPS, ...REGION_PROPS },
     render: (n, kids, ctx) =>
-      `<div class="box" style="${ctx.containerStyle(n.props, "column")}">${kids}</div>`,
+      `<div class="box"${ctx.nameAttr(n.props)} style="${ctx.containerStyle(n.props, "column")}">${kids}</div>`,
   },
 
   text: {
@@ -536,8 +549,8 @@ const registry = {
       + "such as a `search` or an `avatar`. Use `appbar` for a mobile screen's back bar.",
     label: "none",
     children: true,
-    props: {},
-    render: (n, kids) => `<div class="navbar">${kids}</div>`,
+    props: REGION_PROPS,
+    render: (n, kids, ctx) => `<div class="navbar"${ctx.nameAttr(n.props)}>${kids}</div>`,
   },
 
   // A full-width strip: its label is the message, its children follow it
@@ -698,8 +711,8 @@ const registry = {
     doc: "An app's side rail: its `tab`s, with the current one `active`, a `text` naming each group and `divider`s between them.",
     label: "none",
     children: true,
-    props: {},
-    render: (n, kids) => `<div class="sidebar">${kids}</div>`,
+    props: REGION_PROPS,
+    render: (n, kids, ctx) => `<div class="sidebar"${ctx.nameAttr(n.props)}>${kids}</div>`,
   },
 
   divider: {
@@ -939,6 +952,6 @@ const CHART_SHAPES = {
 // The prop sets several entries share, by the name the reference prints them
 // under. docs-gen finds a set in an entry by identity, so an entry that spreads
 // a set and then overrides one of its props no longer counts as taking it.
-const sharedProps = { "Stacking props": STACK_PROPS };
+const sharedProps = { "Stacking props": STACK_PROPS, "Region name": REGION_PROPS };
 
 module.exports = { registry, STATE_FLAGS, sharedProps };

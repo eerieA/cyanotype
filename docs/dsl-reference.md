@@ -8,7 +8,7 @@
 - [Displays](#displays): [`text`](#text), [`image`](#image), [`heading`](#heading), [`icon`](#icon), [`placeholder`](#placeholder), [`badge`](#badge), [`avatar`](#avatar), [`playingcard`](#playingcard), [`rating`](#rating), [`divider`](#divider), [`progressbar`](#progressbar), [`chart`](#chart)
 - [Controls](#controls): [`button`](#button), [`input`](#input), [`link`](#link), [`tab`](#tab), [`search`](#search), [`checkbox`](#checkbox), [`chip`](#chip), [`select`](#select)
 - [Composites](#composites): [`stattile`](#stattile), [`navbar`](#navbar), [`banner`](#banner), [`accordion`](#accordion), [`field`](#field), [`toast`](#toast), [`appbar`](#appbar), [`bottomnav`](#bottomnav), [`sidebar`](#sidebar), [`listitem`](#listitem), [`table`](#table)
-- [Shared by several types](#shared-by-several-types): [Stacking props](#stacking-props), [State flags](#state-flags), [Icon names](#icon-names)
+- [Shared by several types](#shared-by-several-types): [Stacking props](#stacking-props), [Region name](#region-name), [State flags](#state-flags), [Icon names](#icon-names)
 - [Flows](#flows): [`flow`](#flow), [`stage`](#stage), [`step`](#step), [`decision`](#decision), [`terminal`](#terminal), [`note`](#note), [`to`](#to)
 
 ## Syntax
@@ -82,17 +82,19 @@ screen "Table" frame:tablet {
 Stacks its children top to bottom, each as wide as the column. Use [`row`](#row) to lay them side by side.
 
 ```
-column [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [{ … }]
+column [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [name:<text>] [{ … }]
 ```
 
 Also takes the [stacking props](#stacking-props).
+
+Also takes the [region name](#region-name).
 
 ### `row`
 
 Lays its children out left to right, each as wide as its content. Use [`column`](#column) to stack them, and [`columns`](#columns) for a page's side-by-side regions.
 
 ```
-row [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [fill] [{ … }]
+row [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [name:<text>] [fill] [{ … }]
 ```
 
 | Prop | Takes | Unwritten | |
@@ -101,15 +103,19 @@ row [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [fill
 
 Also takes the [stacking props](#stacking-props).
 
+Also takes the [region name](#region-name).
+
 ### `columns`
 
 A page's skeleton: side-by-side regions holding different content, such as a sidebar beside the main area. Each child is one column. Use [`grid`](#grid) when the children are alike and wrap.
 
 ```
-columns [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [{ … }]
+columns [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [name:<text>] [{ … }]
 ```
 
 Also takes the [stacking props](#stacking-props).
+
+Also takes the [region name](#region-name).
 
 Its direct children take:
 
@@ -137,37 +143,43 @@ columns gap:16 {
 A bordered panel holding one thing's content, such as a product or a plan. Its children stack top to bottom. Use [`box`](#box) for a region that is no one thing.
 
 ```
-card [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [{ … }]
+card [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [name:<text>] [{ … }]
 ```
 
 Also takes the [stacking props](#stacking-props).
+
+Also takes the [region name](#region-name).
 
 ### `section`
 
 A full-width band of the page, shaded apart from the bands around it, such as a shop's row of new products. Its children stack top to bottom. Use [`footer`](#footer) for the band that ends the page.
 
 ```
-section [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [{ … }]
+section [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [name:<text>] [{ … }]
 ```
 
 Also takes the [stacking props](#stacking-props).
+
+Also takes the [region name](#region-name).
 
 ### `footer`
 
 The page's closing band, drawn dark, holding whatever the page ends with: links, a sign-up field, a logo. Its children stack top to bottom.
 
 ```
-footer [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [{ … }]
+footer [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [name:<text>] [{ … }]
 ```
 
 Also takes the [stacking props](#stacking-props).
+
+Also takes the [region name](#region-name).
 
 ### `grid`
 
 Lays out children that are alike, such as product cards, filling each line left to right and wrapping. Use [`columns`](#columns) when each column holds something different.
 
 ```
-grid [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [cols:<number>] [{ … }]
+grid [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [name:<text>] [cols:<number>] [{ … }]
 ```
 
 | Prop | Takes | Unwritten | |
@@ -176,15 +188,19 @@ grid [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [col
 
 Also takes the [stacking props](#stacking-props).
 
+Also takes the [region name](#region-name).
+
 ### `box`
 
 A dashed region grouping what no other type names. Its children stack top to bottom.
 
 ```
-box [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [{ … }]
+box [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [name:<text>] [{ … }]
 ```
 
 Also takes the [stacking props](#stacking-props).
+
+Also takes the [region name](#region-name).
 
 ## Displays
 
@@ -471,8 +487,10 @@ stattile "<label>" [value:<text>] [icon:<text>] [size:sm|md|lg|xl]
 A site's top bar: its sections as [`tab`](#tab)s, with the current one `active`, between a logo and tools such as a [`search`](#search) or an [`avatar`](#avatar). Use [`appbar`](#appbar) for a mobile screen's back bar.
 
 ```
-navbar [{ … }]
+navbar [name:<text>] [{ … }]
 ```
+
+Also takes the [region name](#region-name).
 
 ### `banner`
 
@@ -537,8 +555,10 @@ bottomnav [{ tab … }]
 An app's side rail: its [`tab`](#tab)s, with the current one `active`, a [`text`](#text) naming each group and [`divider`](#divider)s between them.
 
 ```
-sidebar [{ … }]
+sidebar [name:<text>] [{ … }]
 ```
+
+Also takes the [region name](#region-name).
 
 ### `listitem`
 
@@ -588,6 +608,12 @@ table {
 | `pad:` | number | no padding, unless `padded` | Padding inside, in px. Wins over `padded`. |
 | `align:` | text | stretched to fill | Where children sit across the stacking direction: any CSS `align-items` value, such as `center`, `flex-start` or `flex-end`. |
 | `justify:` | text | packed at the start | Where children sit along the stacking direction when they leave room: any CSS `justify-content` value, such as `center`, `flex-end` or `space-between`. |
+
+### Region name
+
+| Prop | Takes | Unwritten | |
+|---|---|---|---|
+| `name:` | text | no name | Names this region of the screen, so that a flow can refer to it. Never drawn. |
 
 ### State flags
 

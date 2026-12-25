@@ -13,6 +13,7 @@ const { STOPS } = require("./components/theme.css");
 // renderNode adds per node.
 const helpers = {
   esc: style.esc,
+  nameAttr: style.nameAttr,
   containerStyle: style.containerStyle,
   gridStyle: style.gridStyle,
   icon: style.icon,
