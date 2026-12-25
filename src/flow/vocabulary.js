@@ -147,7 +147,7 @@ const vocabulary = {
     labelDoc: "The name of the node the edge leads to: a step's screen label, or a decision's or terminal's label.",
     children: false,
     props: {
-      // ADR-006: an edge names its source control by quoting its label.
+      // ADR-006: a control is named by its label, a region by its name:.
       from: {
         type: "string",
         doc: "What the edge leaves: a control, by its label exactly as the screen writes it, or a region, by its `name:`. "

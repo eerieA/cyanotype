@@ -183,7 +183,7 @@ exception, recorded in `architecture.md` §3.
   first alternative above for that entry alone. If exceptions multiply, this
   decision is revisited rather than extended entry by entry.
 
-### ADR-006: An edge names its source by quoting a control's label
+### ADR-006: An edge names a control by its label, or a region by its name
 
 **Status:** Accepted
 
@@ -206,6 +206,16 @@ stacked vertically, and otherwise the outermost container laying it side by side
 because arithmetic could not place a control along a row. ADR-007 measures in the
 browser, where every element's position is exact, so the fallback went.)
 
+(Amended: a container may carry a `name:`, such as `column name:editor`, and an edge
+may name it as it names a label. This record first kept the prop in reserve for a real
+case of a source with no text of its own. Lichra, a desktop note app, is that case:
+ctrl+F opens a find panel from its edit area, a column between a sidebar and a
+preview, and closing the panel returns there. Drawn from the whole window, the edge
+loses which region the key acts on. The same case has edges that end at a region, so
+an edge's other end is named by the same rule, with `into:`, and so is the place a
+step's `part-of:` screen is changed in. The parser drops quotes, so a label and a name
+cannot be told apart; both are looked among at once. A name is unique in its screen.)
+
 No match is an error, and so is more than one. A label found only in `x:` copies is
 an error asking the author to write the addressed item out: the copies are N
 elements with one source, and no single one of them is named.
@@ -218,9 +228,10 @@ elements with one source, and no single one of them is named.
   everywhere else a quoted string is text the screen draws, and a name drawn nowhere
   breaks that; it also writes a flow concern into the screen, the leak ADR-004 exists
   to prevent.
-- *A name prop (`row name:tabbar`)* - explicit and never drawn. Not adopted: it is
-  the same leak, made honest, and it fails silently when the name sits on the wrong
-  element. Kept in reserve (see Consequences).
+- *A name prop (`row name:tabbar`)* - explicit and never drawn. Not adopted
+  for controls, whose label already names them: it is the same leak, made honest, and
+  it fails silently when the name sits on the wrong element. Adopted for containers by
+  the amendment above, which have nothing else to be named by.
 - *A sigil (`row @tabbar`)* - the name prop, terser. Rejected: `#` is taken by
   comments, and a new kind of header word breaks the parser's rule that every word
   is a label, a prop or a flag.
@@ -233,9 +244,14 @@ elements with one source, and no single one of them is named.
   `mobile-app-ux-journey`'s list rows in 2A through 4B).
 
 **Consequences:**
-- (+) Layer 1 gains nothing: containers keep no label, and a screen does not know
-  it is addressed, which is ADR-004's one-way dependency taken literally.
-- (+) Every failure is loud. Edited copy finds no match, repeated text finds two.
+- (+) A screen does not know it is addressed, which is ADR-004's one-way dependency
+  taken literally: a `name:` is the screen's own source, and is in its markup whether
+  or not a flow uses it.
+- (−) A `name:` is in a screen mainly for flows to use, the leak this record first
+  avoided. It is limited to the types that lay out a region, and costs nothing where
+  it is not written.
+- (−) A name on the wrong container is not caught. Only the drawing shows it.
+- (+) Every other failure is loud. Edited copy finds no match, repeated text finds two.
   Inserting or moving blocks never redirects an edge, and moving a control moves
   its edges with it.
 - (+) Every addressed control is its own anchor, so the corpus's per-control dots
@@ -246,11 +262,8 @@ elements with one source, and no single one of them is named.
   placeholder, cannot be addressed; an author who needs an edge there writes the
   control with a label. Nor can an `icon`, whose label names a glyph and is never
   drawn as text for ADR-007's script to find; the compiler rejects it.
-- (−) A source with no text of its own cannot be addressed. `HealthMes` Screen Map
-  screen 5 draws two swipes from a card; they are drawn from the whole screen, as
-  its note ("User can swipe down") already states. If a real case needs an
-  unlabelled source, the reserved answer is the name prop above, adopted by
-  amending this record.
+- (−) A leaf with no text of its own, such as an `image` or an `avatar`, cannot be
+  addressed unless a named container is put around it.
 
 ### ADR-007: Layer 2 measures anchors in the browser, when the flow page loads
 
@@ -299,7 +312,8 @@ can assert on it.
 - (−) A geometry failure happens in the viewer's browser, not at compile time. Names
   are resolved before that, so what is left to fail at load is the drawing itself.
 - (−) The script must find the addressed element in a screen's markup, and ADR-004
-  forbids that markup changing because a flow addresses it. It finds it by its text:
+  forbids that markup changing because a flow addresses it. A region carries its
+  `name:` as an attribute (ADR-006). A control is found by its text:
   the one element in the screen's body whose whole text is the quoted label, the
   deepest where a wrapper's text is the same. A screen can also draw text that no
   label wrote (a placeholder, the status bar's time), which the compiler does not

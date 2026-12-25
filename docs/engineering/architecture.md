@@ -422,7 +422,7 @@ and consequences.
 | ADR-003 | AST node shape is the frozen contract | Accepted |
 | ADR-004 | Screen-flow diagrams as a second layer over the screen layer | Accepted |
 | ADR-005 | A fidelity stop is a stylesheet, and the markup never changes with it | Accepted |
-| ADR-006 | An edge names its source by quoting a control's label | Accepted |
+| ADR-006 | An edge names a control by its label, or a region by its name | Accepted |
 | ADR-007 | Layer 2 measures anchors in the browser, when the flow page loads | Accepted |
 | ADR-008 | A registry entry documents itself, and its defaults are filled at render | Accepted |
 

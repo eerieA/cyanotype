@@ -819,16 +819,21 @@ Two further facts the corpus forces:
 "This control leads there" is what a screen-flow diagram is *for*, so the reference
 syntax needs to address an element inside a screen. This is the one place Layer 2
 reaches into Layer 1, and it must stay read-only: it addresses an element, it never
-modifies it. An edge names the element by quoting its label; ADR-006 records that
-choice and the alternatives.
+modifies it. An edge names a control by quoting its label, and a region by its
+`name:`; ADR-006 records that choice and the alternatives.
 
-**What may be addressed: any labelled control, as itself.** The edge leaves the
+**What may be addressed: any labelled control, as itself, and any named region.** The edge leaves the
 control where the corpus draws its dot, whether the control sits in a stack or along
 a row. Its position is measured by the browser when the flow page loads (ADR-007);
 the routing spike computed positions instead, and could not place a control along a
 row. A control with a neighbour on its right ("BUS" beside "RAIL") leaves by its left
 side and passes under its screen, as `mobile-app-ux-journey` draws it, so the edge
 does not seem to leave the neighbour.
+
+A region is left or entered by its side when nothing is beside it there. Otherwise it
+is by its bottom edge, and the line runs down through the rest of the screen: an
+editor between a sidebar and a preview has a neighbour on both sides. The line can
+cross a long note under the screen, which stays readable.
 
 A label found only in `x:` copies is not addressable, because the copies are N
 elements with one source. The corpus's addressed list rows (`mobile-app-ux-journey`'s
@@ -863,8 +868,9 @@ and one file compiles to one page. There is no import: a construct for screens i
 other files waits for a file that is too large to work in.
 
 **An edge is a `to` node, a child of its source.** Its label names the target node;
-`from:` quotes the control it leaves (ADR-006), and an edge without `from:` leaves the
-whole node; `label:` is drawn on the edge. The source is the parent, so it is never
+`from:` names the control or region it leaves (ADR-006), and an edge without `from:`
+leaves the whole node; `into:` does the same for where it ends; `label:` is drawn on
+the edge. The source is the parent, so it is never
 written twice.
 
 **A node's label is its name, unique within the flow.** A step's name is the label of
@@ -872,8 +878,8 @@ the screen it shows, and that label is drawn as its caption. `caption:` draws ot
 text where the name has to differ. Both targets need it: `HealthMes`'s screens 3 and 4
 are different screens captioned alike, and `mobile-app-ux-journey` draws "SEARCH TRAIN
 LINES" on two decisions that lead to different places. So some names are drawn
-nowhere. ADR-006 rejected that for screen containers, because there it puts a flow
-concern into a screen; here the name lives in the flow. `like:` names the other node,
+nowhere. ADR-006 counts that as a cost for a container's `name:`, because there it
+puts a flow concern into a screen; here the name lives in the flow. `like:` names the other node,
 to say the two are meant to look alike (§7).
 
 **The grid is the stages, and rows are counted per column.** A `stage` is a column,
@@ -898,9 +904,11 @@ document. Writing the whole screen again for each state repeats everything that 
 not change, against §8's budget. So the part is written as a screen of its own and its
 step says `part-of:"Main window"`, meaning the rest of that screen stays as it is. The
 flow states the relation, so neither screen knows of the other (ADR-004). Where in the
-screen the part goes is a `note`, since containers have no names (ADR-006). Rejected:
-drawing the whole screen with the part swapped in, which needs named regions inside
-screens, and draws the large screen once per state.
+screen the part goes is the step's `into:`, a region's name, drawn in the caption
+("Part of Main window, in editor"). That is the one place a region's name is drawn,
+since a reader of the page would otherwise need a `note` repeating it. Rejected:
+drawing the whole screen with the part swapped in, which draws the large screen once
+per state.
 
 **Two marks are not constructs.** `HealthMes`'s swipe gesture, on its edge from screen
 3 to 4, is content, a trigger the reader needs: it is the edge's label, drawn as text
@@ -1011,6 +1019,10 @@ first, then `mobile-app-ux-journey`.
   between, through whatever sits there. No target has one; routing it around nodes
   waits for a flow that does. An edge back to an earlier column passes under the
   columns between, since a loop from a flow's last screen to its first is common.
+- **Forward edges across their own screen.** A control with a neighbour on its right,
+  whose target is not below its screen, still leaves by the right, across whatever is
+  there: a sidebar's search button draws its edge over the document beside it. Leaving
+  over the top of the screen is the likely answer, as Lichra's own drawing does.
 - **`appbar` vs `navbar`.** Both are "bar at the top with navigation". Kept separate
   because their content differs structurally (back-arrow + centred title vs. logo +
   link row + search) and the corpus never mixes them. If the registry entries end up
