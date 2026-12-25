@@ -48,7 +48,7 @@ function smoke() {
     if (!/^flow\b/m.test(source)) continue;
     for (const stop of Object.keys(STOPS)) checkFlowPage(ex, source, stop);
   }
-  for (const stop of Object.keys(STOPS)) { checkBackEdges(stop); checkRegionEdges(stop); }
+  for (const stop of Object.keys(STOPS)) { checkBackEdges(stop); checkRegionEdges(stop); checkTopEdges(stop); }
 
   // The playground compiles every example as the CLI does: the same HTML byte
   // for byte, and the same diagnostics. Its parse is the parser's, for the
@@ -407,6 +407,27 @@ function checkRegionEdges(stop) {
   });
   if (tips.size !== paths.length) throw new Error(`region edges at ${stop}: two edges touch a region at one point`);
   console.log(`  ok  ${paths.length} edges to and from regions at ${stop} touch their region and cross no other`);
+}
+
+// A control hemmed in on its right goes over its screen when that crosses less
+// of it. Two in a sidebar's first row do, on levels of their own that do not
+// cross, and one under a tall image with only a button beside it does not.
+function checkTopEdges(stop) {
+  const { boxes, edges, paths } = drawnEdges("top edges", stop, `screen "W" frame:tablet {\n  columns {\n`
+    + `    column span:1 {\n      row {\n        button "One"\n        button "Two"\n      }\n      image h:300\n`
+    + `      row {\n        button "Low"\n        button "Beside"\n      }\n    }\n    column span:1 {\n      image h:200\n    }\n  }\n}\nscreen "P"\n`
+    + `flow {\n  stage {\n    step "W" {\n      to "P" from:"One"\n      to "P" from:"Two"\n      to "P" from:"Low"\n    }\n  }\n`
+    + `  stage {\n    step "P"\n  }\n}\n`);
+  const screen = boxes.find((b) => b.node === "W" && b.from === undefined);
+  const what = (i) => `top edges at ${stop}: the edge from '${edges[i].from}'`;
+  const over = (path) => path[0][0] === path[0][2] && path[0][3] < screen.y;
+  paths.forEach((path, i) => {
+    if (over(path) !== (edges[i].from !== "Low")) throw new Error(`${what(i)} leaves by the wrong side`);
+    if (over(path) && crosses(path.slice(1), screen)) throw new Error(`${what(i)} comes back into its screen`);
+  });
+  const [one, two] = paths;
+  if (one[0][3] >= two[0][3]) throw new Error(`${what(0)} crosses the climb of '${edges[1].from}'`);
+  console.log(`  ok  controls hemmed in on the right at ${stop} go over the screen only when that crosses less`);
 }
 
 // Compiles `source` at `stop`, opens it, and returns what its script measured

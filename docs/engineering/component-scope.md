@@ -828,7 +828,10 @@ a row. Its position is measured by the browser when the flow page loads (ADR-007
 the routing spike computed positions instead, and could not place a control along a
 row. A control with a neighbour on its right ("BUS" beside "RAIL") leaves by its left
 side and passes under its screen, as `mobile-app-ux-journey` draws it, so the edge
-does not seem to leave the neighbour.
+does not seem to leave the neighbour. When the target is not below the screen, it leaves
+by its top and passes over the screen, if that crosses less of what the screen draws than
+going right does: a sidebar's search button would otherwise draw its edge over the
+document beside it.
 
 A region is left or entered by its side when nothing is beside it there. Otherwise it
 is by its bottom edge, and the line runs down through the rest of the screen: an
@@ -1019,10 +1022,6 @@ first, then `mobile-app-ux-journey`.
   between, through whatever sits there. No target has one; routing it around nodes
   waits for a flow that does. An edge back to an earlier column passes under the
   columns between, since a loop from a flow's last screen to its first is common.
-- **Forward edges across their own screen.** A control with a neighbour on its right,
-  whose target is not below its screen, still leaves by the right, across whatever is
-  there: a sidebar's search button draws its edge over the document beside it. Leaving
-  over the top of the screen is the likely answer, as Lichra's own drawing does.
 - **`appbar` vs `navbar`.** Both are "bar at the top with navigation". Kept separate
   because their content differs structurally (back-arrow + centred title vs. logo +
   link row + search) and the corpus never mixes them. If the registry entries end up

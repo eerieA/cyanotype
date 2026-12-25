@@ -75,10 +75,10 @@ function drawFlows() {
   // An edge to a later column goes out of the source's right side, across the
   // gap to the target's column, and into the target's left side: level, where
   // the start lies beside the target, and otherwise at the target's middle. Its
-  // vertical runs in a lane of the gap (see lanes below). An end on a bottom
-  // edge (see bottoms below) has its own start or entry instead.
+  // vertical runs in a lane of the gap (see lanes below). An end on a bottom or
+  // top edge (see bottoms and tops below) has its own start or entry instead.
   function forward(source, target) {
-    const out = source.bottom ?? { start: { x: source.box.x + source.box.w + off(source), y: middle(source.box) } };
+    const out = source.bottom ?? source.top ?? { start: { x: source.box.x + source.box.w + off(source), y: middle(source.box) } };
     const y = out.y ?? out.start.y;
     const beside = y > target.box.y && y < target.box.y + target.box.h;
     return { points: [], y, ...out, ...(target.bottom?.entry ?? enterLeft(target, beside ? y : middle(target.box))) };
@@ -103,6 +103,20 @@ function drawFlows() {
     });
   }
 
+  // How much of what a screen draws a line from the control's middle would cross
+  // on its way out, by the "right" or the "top", as a length. Only elements with
+  // nothing inside them count, since a line may cross a container's empty part.
+  function crossed(body, control, side) {
+    const c = control.getBoundingClientRect();
+    const [x, y] = [c.left + c.width / 2, c.top + c.height / 2];
+    return [...body.querySelectorAll("*")].reduce((sum, el) => {
+      if (el.childElementCount > 0 || control.contains(el)) return sum;
+      const r = el.getBoundingClientRect();
+      if (side === "right") return r.left >= c.right - 0.5 && r.top < y && r.bottom > y ? sum + r.width : sum;
+      return r.bottom <= c.top + 0.5 && r.left < x && r.right > x ? sum + r.height : sum;
+    }, 0);
+  }
+
   const AROUND = 40;
 
   function around(source, target) {
@@ -111,6 +125,25 @@ function drawFlows() {
     const x = source.node.x - AROUND;
     return { start, d: `M${start.x} ${start.y}H${x}V${entryY}${tail}`,
       labelAt: { x: (x + target.node.x - CLEAR) / 2, y: entryY } };
+  }
+
+  // A control hemmed in on its right whose target is not below its screen, as a
+  // sidebar's search button beside a document, leaves by its top and passes over
+  // the screen. The edges over one node have a level each, the rightmost control's
+  // nearest the node, which keeps one's level from crossing another's climb. The
+  // levels stay below what is above the node, a caption or the flow's name.
+  const OVER = 8;
+  function tops(edges) {
+    const byNode = new Map();
+    for (const e of edges) byNode.set(e.node, [...(byNode.get(e.node) ?? []), e]);
+    for (const group of byNode.values()) {
+      group.sort((a, b) => b.source.box.x - a.source.box.x);
+      group.forEach(({ source }, i) => {
+        const { box, node } = source;
+        const y = round(node.y - CLEAR - (OVER * i) / Math.max(1, group.length - 1));
+        source.top = { start: { x: round(box.x + box.w / 2), y: box.y }, points: [`V${y}`], y };
+      });
+    }
   }
 
   // A region with a neighbour on the side an edge would use, as an editor
@@ -282,7 +315,7 @@ function drawFlows() {
       const box = boxIn(origin, hits[0]);
       anchors.push({ node: name, [end]: wanted, ...box });
       return { box, node, whole, isNode: false, region: region.length > 0 ? wanted : "",
-        hemmed: (side) => hemmedIn(body, hits[0], side) };
+        hemmed: (side) => hemmedIn(body, hits[0], side), crossed: (side) => crossed(body, hits[0], side) };
     };
 
     const placed = [];
@@ -307,6 +340,9 @@ function drawFlows() {
         ends.push({ place: target, name: edge.to, turns: isForward ? "left" : "right", otherY: middle(source.box) });
     }
     levels = bottoms(ends);
+    const isBelow = ({ source, target }) => middle(target.box) > source.whole.y + source.whole.h;
+    tops(placed.filter((e) => e.targetCol > e.sourceCol && !e.source.isNode && !e.source.bottom && e.source.hemmed("right")
+      && !isBelow(e) && e.source.crossed("top") < e.source.crossed("right")));
 
     const back = [];
     for (const e of placed) {
@@ -320,7 +356,7 @@ function drawFlows() {
         if (skips) e.under = reach(targetCol + 1, sourceCol - 1, "down") + CLEAR * (1 + back.filter((b) => b.under).length);
         e.arriveFrom = e.under ?? e.y;
         back.push(e);
-      } else if (!source.bottom && source.hemmed("right") && middle(target.box) > source.whole.y + source.whole.h) {
+      } else if (!source.bottom && source.hemmed("right") && isBelow(e)) {
         Object.assign(e, around(source, target));
       } else {
         // A lane clears the whole source node, whose caption can be wider than
