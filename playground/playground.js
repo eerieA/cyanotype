@@ -3,7 +3,7 @@
 // (scripts/build-playground.mjs).
 
 const {
-  compile, examples, registry, STATE_FLAGS, vocabulary, synopsis, propName, valueText, unwrittenText, flowGraph, placeNodes, rootsOf,
+  compile, examples, registry, STATE_FLAGS, vocabulary, synopsis, propName, valueText, unwrittenText, flowGraph, placeNodes, rootsOf, viewNames,
 } = globalThis.cyanotype;
 const source = document.getElementById("source");
 const gutter = document.querySelector(".gutter");
@@ -13,6 +13,7 @@ const noProblems = document.getElementById("no-problems");
 const problemCount = document.getElementById("problem-count");
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 const picker = document.getElementById("examples");
+const viewMenu = document.getElementById("view");
 const notice = document.getElementById("notice");
 const downloadButton = document.getElementById("download");
 const radios = [...document.querySelectorAll('input[name="fidelity"]')];
@@ -25,13 +26,17 @@ const LABEL_MAX = 16;
 if (!(DEFAULT_EXAMPLE in examples)) throw new Error(`no example named "${DEFAULT_EXAMPLE}" in examples/`);
 
 let fidelity = document.querySelector('input[name="fidelity"]:checked').value;
+let view = null; // the one screen or flow shown (src/view.js), or null for the whole file
+let names = { flow: [], screen: [] }; // what the Show menu lists, from the latest source that parsed
 let timer;
 
 // A source with errors leaves the last good render in place, dimmed, so the
 // preview does not blank out on every half-typed line. Replacing srcdoc
 // reloads the frame, so its scroll position is carried over by hand.
 function renderPreview() {
-  const { html, diagnostics, ast } = compile(source.value, fidelity);
+  let result = compile(source.value, fidelity, view);
+  if (result.ast && updateViews(result.ast)) result = compile(source.value, fidelity, view);
+  const { html, diagnostics, ast } = result;
   showDiagnostics(diagnostics);
   showStructure(ast);
   preview.classList.toggle("stale", html === null);
@@ -40,6 +45,43 @@ function renderPreview() {
   const { scrollX, scrollY } = preview.contentWindow;
   preview.addEventListener("load", () => preview.contentWindow.scrollTo(scrollX, scrollY), { once: true });
   preview.srcdoc = html;
+}
+
+// Lists the source's flows and screens in the Show menu, and keeps the view on
+// one it has. A name being edited is followed, so typing in the shown screen's
+// label does not lose it: the list is the same but for that name. When the
+// shown one is gone, the whole file is shown. Returns whether the view changed.
+function updateViews(ast) {
+  const before = names;
+  names = viewNames(ast);
+  const shown = view;
+  if (view && !names[view.type].includes(view.name)) {
+    const [was, now] = [before[view.type], names[view.type]];
+    const at = was.indexOf(view.name);
+    const renamed = at !== -1 && was.length === now.length && now.every((name, i) => i === at || name === was[i]);
+    view = renamed ? { type: view.type, name: now[at] } : null;
+    if (!view) say(`"${shown.name}" is not in the source, so everything is shown.`);
+  }
+
+  viewMenu.replaceChildren(new Option("Show everything", ""));
+  for (const [type, heading] of [["flow", "Flows"], ["screen", "Screens"]]) {
+    if (names[type].length === 0) continue;
+    const group = document.createElement("optgroup");
+    group.label = heading;
+    group.append(...names[type].map((name) => new Option(name, viewKey({ type, name }))));
+    viewMenu.append(group);
+  }
+  viewMenu.value = view ? viewKey(view) : "";
+  viewMenu.hidden = names.flow.length + names.screen.length < 2;
+  return view !== shown;
+}
+
+// A view as text, in the menu's values and at the end of a share link.
+const viewKey = ({ type, name }) => `${type}/${encodeURIComponent(name)}`;
+function viewFrom(key) {
+  if (!key) return null;
+  const slash = key.indexOf("/");
+  return { type: key.slice(0, slash), name: decodeURIComponent(key.slice(slash + 1)) };
 }
 
 // One item per diagnostic, in the order the CLI prints them. An item with a
@@ -671,24 +713,25 @@ function svgEl(name, attrs) {
 // --- Share links -------------------------------------------------------------
 
 // A link's hash is "#<stop>/<source>", the source deflated and then
-// base64url-encoded so it survives in a URL.
-async function linkFor(text, stop) {
+// base64url-encoded so it survives in a URL, then "/<type>/<name>" when one
+// screen or flow is shown.
+async function linkFor(text, stop, view) {
   const bytes = await transform(new TextEncoder().encode(text), new CompressionStream("deflate-raw"));
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   const data = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  return `${location.href.split("#")[0]}#${stop}/${data}`;
+  return `${location.href.split("#")[0]}#${stop}/${data}${view ? `/${viewKey(view)}` : ""}`;
 }
 
 // Throws on a hash that is not a link this page wrote.
 async function readLink(hash) {
-  const [, stop, data] = hash.match(/^#(\w+)\/([\w-]+)$/) ?? [];
+  const [, stop, data, key] = hash.match(/^#(\w+)\/([\w-]+)(?:\/((?:flow|screen)\/.+))?$/) ?? [];
   if (!radios.some((radio) => radio.value === stop)) throw new Error(`not a link: ${hash}`);
   const binary = atob(data.replace(/-/g, "+").replace(/_/g, "/"));
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
   const text = new TextDecoder("utf-8", { fatal: true })
     .decode(await transform(bytes, new DecompressionStream("deflate-raw")));
-  return { stop, text };
+  return { stop, text, view: viewFrom(key) };
 }
 
 async function transform(bytes, stream) {
@@ -706,7 +749,7 @@ async function openLink() {
   }
   fidelity = link.stop;
   radios.find((radio) => radio.value === link.stop).checked = true;
-  show(link.text);
+  show(link.text, link.view);
   return true;
 }
 
@@ -740,7 +783,7 @@ function say(text) {
 // --- Toolbar -----------------------------------------------------------------
 
 document.getElementById("copy-link").addEventListener("click", async () => {
-  const url = await linkFor(source.value, fidelity);
+  const url = await linkFor(source.value, fidelity, view);
   try {
     await navigator.clipboard.writeText(url);
     say("Link copied.");
@@ -751,7 +794,7 @@ document.getElementById("copy-link").addEventListener("click", async () => {
   }
 });
 
-// Downloads exactly what the CLI would write for this source and stop.
+// Downloads exactly what the CLI would write for this source, stop and view.
 downloadButton.addEventListener("click", () => {
   clearTimeout(timer);
   renderPreview(); // the source may have changed since the last render
@@ -768,6 +811,7 @@ downloadButton.addEventListener("click", () => {
 picker.addEventListener("change", () => {
   const name = picker.value;
   if (!name) return;
+  view = null;
   source.focus();
   source.select();
   insert(examples[name]);
@@ -775,6 +819,13 @@ picker.addEventListener("change", () => {
   source.scrollTop = 0;
   picker.value = name; // inserting cleared it, as any edit does
   clearTimeout(timer);
+  renderPreview();
+});
+
+viewMenu.addEventListener("change", () => {
+  view = viewFrom(viewMenu.value);
+  claim();
+  preview.contentWindow.scrollTo(0, 0); // another view is another page, so it opens at its top
   renderPreview();
 });
 
@@ -796,7 +847,8 @@ source.addEventListener("input", () => {
 });
 source.addEventListener("scroll", () => (gutter.scrollTop = source.scrollTop));
 
-function show(text) {
+function show(text, shown = null) {
+  view = shown;
   picker.value = "";
   source.value = text;
   updateGutter();

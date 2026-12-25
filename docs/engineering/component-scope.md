@@ -922,6 +922,18 @@ flow "Notification" {
 and one file compiles to one page. There is no import: a construct for screens in
 other files waits for a file that is too large to work in.
 
+**One flow or screen can be drawn alone, and the source does not say which.** The page
+holds the whole file unless a view picks one flow or one screen (`--flow`, `--screen`).
+A view is chosen when compiling, as the fidelity stop is (§5), because what to show
+depends on the audience and not on the design. The whole file is checked either way. A
+flow and a screen may share a name, so each type has its own option.
+
+**A shorter journey is a second flow.** A flow's steps are references to screens, so a
+journey through part of a large flow is written as its own small `flow` over the same
+screens, and needs no construct. Its cost is that its edges are written again and can
+drift from the main flow's. Rejected for now: picking steps out of a flow by name,
+which has to decide what to draw for an edge that leads to a step not picked.
+
 **An edge is a `to` node, a child of its source.** Its label names the target node;
 `from:` names the control or region it leaves (ADR-006), and an edge without `from:`
 leaves the whole node; `into:` does the same for where it ends; `label:` is drawn on

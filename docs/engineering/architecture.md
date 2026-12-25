@@ -166,7 +166,9 @@ additions.
 
 **Fidelity is an argument to the render stage, never an AST field** - a stop
 (`wire`/`lofi`/`mid`) selects a stylesheet, so one source renders at any fidelity.
-See §6 and `component-scope.md` §5.
+See §6 and `component-scope.md` §5. A view, the one flow or screen to draw, is the
+same kind of argument: `compile.js` picks that part of the validated tree
+(`src/view.js`) and hands it to render, which never knows it was picked.
 
 ### The registry entry (the load-bearing type)
 
@@ -299,6 +301,7 @@ src/
   parser.js            # text -> AST (syntax only)
   validate.js          # AST + vocabulary -> diagnostics; never changes the tree
   renderer.js          # walks the AST, fills defaults, calls each entry's render
+  view.js              # the one flow or screen to draw, when not the whole file
   cli.js               # wires parse -> validate -> render, or hands a flow file to flow/; prints diagnostics
   components/
     registry.js        # the vocabulary: one entry per component
@@ -407,6 +410,10 @@ and print cover it), accounts, server-side saving, and collaboration.
   document with its own stylesheet, and a flow page runs `drawFlows` on load. An
   iframe keeps that stylesheet off the playground's own page and lets the edges
   draw exactly as they do in a compiled file.
+- **The Show menu picks a view** (§3), listing the flows and screens of the latest source
+  that parsed. It is hidden when there is nothing to choose between. Renaming the shown
+  screen in the editor keeps it shown, and removing it goes back to the whole file. A
+  share link ends in the view when there is one.
 - **Hosted on GitHub Pages**, deployed by `.github/workflows/playground.yml` after
   `npm test` passes. Any static host would do; Pages needs no account beyond the one
   the repo already has.

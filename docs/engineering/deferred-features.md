@@ -23,6 +23,38 @@ here is not a commitment to build it.
   edges the same way when they run forward (`src/flow/draw.js`). Avoiding it takes routing that finds a
   clear path, such as a lane above or below the rows the edge would cross.
 
+## Presenting a design
+
+Both build on views, which draw one flow or one screen of a file
+(`component-scope.md` §4.1). They serve a presenter who shows every flow at `wire`, then
+one journey at `lofi`, then one or two of its screens at `mid`.
+
+- **Numbered callouts on a screen.** `--screen "Start Page" --callouts` would number each
+  control an edge leaves and list beside the screen where each leads, such as "2. BUS:
+  BROWSE BY STOPS & BUS ROUTES". An edge with no `from:` leaves the whole screen, so it
+  would be listed without a number. Everything shown is already in the file's flows, so
+  the language does not change. Off unless asked for, so that a screen can be shown
+  clean.
+  - ADR-004 forbids marking a screen's markup for a flow, so the numbers are placed in
+    the browser, finding each control as `src/flow/draw.js` does. That lookup is inside
+    `drawFlows`, which is inlined with `toString()`, so sharing it is part of the work.
+  - To settle: what to list when several flows show the same screen, as a main flow and
+    a journey taken from it do.
+- **A presentation that zooms.** `--present map.ui deck.html` would write one
+  self-contained file that opens on every flow at `wire`. Clicking a flow's title opens
+  it at `lofi`, clicking a screen opens it at `mid`, a key shows its callouts, and Esc or
+  the browser's Back goes out again.
+  - Each view would be a compiled page in an `<iframe srcdoc>`, as the playground's
+    preview is, so each keeps its own stylesheet and a flow draws its edges as it does
+    alone. A parent page opened from disk can reach into such a frame (checked in Edge),
+    which catching the clicks needs. The file holds a page per view, so it grows with the
+    number of screens.
+  - The non-goal "No motion / interaction / animation" (`architecture.md` §6) would need
+    to say that it is about the wireframes: here clicks move between views, and each
+    view stays static.
+  - Worth trying views and callouts in a real presentation first, to learn whether the
+    zoom is missed.
+
 ## Outside this repo
 
 Ideas for projects of their own, which this repo would support but not hold.

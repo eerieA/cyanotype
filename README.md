@@ -80,6 +80,12 @@ node src/cli.js examples/reply-with-voice.ui build/reply-with-voice.html
 node src/cli.js --fidelity mid examples/login.ui build/login.mid.html
 ```
 
+`--flow` or `--screen` draws one flow or screen of the file by its name, instead of everything in it. To show a shorter journey through a large flow, write it as a second `flow` over the same screens.
+
+```bash
+node src/cli.js --screen "Reset password" --fidelity mid examples/password-reset.ui build/reset.html
+```
+
 ## The language
 
 A node is its type, then on the same line its label, props and flags, then its children in braces. [docs/dsl-reference.md](docs/dsl-reference.md) is the reference for syntax, types and their defaults, and examples where necessary. It is generated from the component registry.
@@ -108,6 +114,7 @@ Two different nodes may still draw the same text, with `caption:`. The validator
 - **`src/flow/`** - flows. `vocabulary.js` holds the flow's node types, which the same validator checks. `validate.js` resolves the names, such as the screen a step shows and the node an edge leads to. `page.js` lays the flow out as a grid of rendered screens. `draw.js` runs in the browser, finds where each control landed and draws the edges.
 - **`src/docs-gen.js`** - writes `docs/dsl-reference.md` from the registry and the flow vocabulary. `node src/docs-gen.js --check` exits non-zero when the committed reference is out of date.
 - **`src/compile.js`** - wires them together: source in, diagnostics and HTML out. The CLI, the playground and docs-gen all call it.
+- **`src/view.js`** - picks the one flow or screen to draw when `--flow` or `--screen` names it.
 - **`src/cli.js`** - the command line around `compile.js`.
 
 The AST shape is the contract between the stages.
@@ -131,7 +138,7 @@ Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.u
 
 ## Development
 
-`npm test` runs the smoke test, `test/smoke.mjs`. It compiles examples at every fidelity stop, holds `examples/login.ui`'s markup to `examples/login.body.html`, checks each flow page's edges in a headless browser, holds the playground to the CLI's output, checks that its Graph tab draws every node and edge, confirms that broken sources fail with their line, and checks that `docs/dsl-reference.md` is current.
+`npm test` runs the smoke test, `test/smoke.mjs`. It compiles examples at every fidelity stop, holds `examples/login.ui`'s markup to `examples/login.body.html`, checks each flow page's edges in a headless browser, checks that `--flow` and `--screen` each draw only what they name, holds the playground to the CLI's output, checks that its Graph tab draws every node and edge, confirms that broken sources fail with their line, and checks that `docs/dsl-reference.md` is current.
 
 The flow and playground checks and the screenshot command need Chrome or Edge. The scripts look in the usual install locations; if yours is elsewhere, set `CYANOTYPE_BROWSER` to its path.
 

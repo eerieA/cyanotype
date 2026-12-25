@@ -98,6 +98,8 @@ function smoke() {
     console.log(`  ok  the playground page renders ${name} at ${stop} as the CLI does, outlined in ${expected} rows`);
   }
 
+  checkViews(playground);
+
   // The Graph tab draws every node of every flow as a box and every edge, with
   // no coordinate left unworked: each flow example, then a source whose `to`
   // names no node, which draws a stub. That source does not validate, and the
@@ -295,6 +297,44 @@ function smoke() {
   console.log("smoke: PASS");
 }
 
+// --flow and --screen draw one of a file's flows or screens, named alike here to
+// show that each option finds its own type. The playground does the same, from a
+// share link that ends in the view.
+function checkViews(playground) {
+  const source = `screen "A" {\n  button "Go"\n}\nscreen "B & C"\nflow "All" {\n  stage {\n    step "A" {\n      to "B & C" from:"Go"\n    }\n  }\n`
+    + `  stage {\n    step "B & C"\n  }\n}\nflow "A" {\n  stage {\n    step "A"\n  }\n}\n`;
+  const file = join(BUILD, "_views.ui");
+  writeFileSync(file, source);
+  const run = (...args) => spawnSync("node", [CLI, ...args, file], { encoding: "utf8" });
+  const drawn = ({ stdout }) => ["flow", "flow-node", "screen"].map((c) => stdout.match(new RegExp(`class="${c}[" ]`, "g"))?.length ?? 0).join();
+  const cases = [
+    ["the whole file", [], undefined, "2,3,3"],
+    ["--flow A", ["--flow", "A"], { type: "flow", name: "A" }, "1,1,1"],
+    ["--flow=All", ["--flow=All"], { type: "flow", name: "All" }, "1,2,2"],
+    ["--screen A", ["--screen", "A"], { type: "screen", name: "A" }, "0,0,1"],
+  ];
+  for (const [what, args, view, expected] of cases) {
+    const cli = run(...args);
+    if (cli.status !== 0 || drawn(cli) !== expected) throw new Error(`${what}: drew ${drawn(cli)} flows, nodes and screens, not ${expected}\n${cli.stderr}`);
+    if (playground.compile(source, "lofi", view).html !== cli.stdout) throw new Error(`${what}: the playground's output differs from the CLI's`);
+  }
+  console.log("  ok  --flow and --screen each draw one of the file's");
+
+  const refused = [
+    [["--screen", "Nowhere"], `${file}: no screen named "Nowhere" in this file; its screens are "A", "B & C"`],
+    [["--flow", "A", "--screen", "A"], "usage: "],
+  ];
+  for (const [args, expected] of refused) {
+    const cli = run(...args);
+    if (cli.status !== 1 || cli.stdout !== "" || !cli.stderr.startsWith(expected)) throw new Error(`${args.join(" ")}: expected ${expected}, got:\n${cli.stderr}`);
+  }
+  console.log("  ok  rejects a view the file does not have, and two at once");
+
+  const page = openPlayground(source, "mid", "/screen/B%20%26%20C");
+  if (page.srcdoc !== run("--fidelity", "mid", "--screen", "B & C").stdout) throw new Error("the playground page does not open a link at its view");
+  console.log("  ok  the playground page opens a link at its view");
+}
+
 // A device's bezel is a ring of box-shadow, a desktop's a bar of border.
 function checkBezels(stop) {
   const frames = ["phone", "watch", "tablet", "desktop"];
@@ -322,8 +362,8 @@ function loadPlayground() {
 // The built playground page, opened on a share link for `source` at `stop`
 // (linkTo, below). The preview's srcdoc and the diagnostics list are both in
 // the dumped parent document, so no probe script is needed.
-function openPlayground(source, stop) {
-  const dump = dumpDom(linkTo(join(OUT, "index.html"), source, stop));
+function openPlayground(source, stop, view = "") {
+  const dump = dumpDom(linkTo(join(OUT, "index.html"), source, stop) + view);
   const frame = /<iframe id="preview"(.*?)><\/iframe>/s.exec(dump);
   const list = /<ul id="diagnostics"[^>]*>(.*?)<\/ul>/s.exec(dump);
   const count = /<span id="problem-count"[^>]*>(\d*)<\/span>/.exec(dump);
