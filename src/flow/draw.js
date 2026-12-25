@@ -1,12 +1,13 @@
 // The flow page's script (ADR-007). It runs in the viewer's browser when the
-// page loads, measures each node and each addressed control where the
+// page loads, measures each node and each addressed control or region where the
 // browser laid them out, writes those boxes into the page as the anchor table,
 // and draws the edges over the screens. page.js inlines it with toString(), so
 // it must not refer to anything outside its own body.
 //
 // The compiler has resolved every name before this runs (flow/validate.js), so
-// what is left to fail here is finding the control in the screen's markup,
-// which ADR-004 forbids marking. It is found by its text: the one element in
+// what is left to fail here is finding the place in the screen's markup, which
+// ADR-004 forbids marking for a flow. A region is found by the name its own
+// source gives it (`data-name`), and a control by its text: the one element in
 // the screen's body whose whole text is the quoted label, the deepest where a
 // wrapper's text is the same. The compiler has checked that exactly one
 // element in the source carries that label, but a screen can also draw text
@@ -48,32 +49,49 @@ function drawFlows() {
   // (drawn outside the screen's box) and leaves the arrowhead room.
   const CLEAR = 14;
 
-  // An edge between two nodes of one column drops (or climbs) straight from
-  // the source's bottom to the target's top.
+  // Each end of an edge is a place: { box, node, whole, isNode, region, hemmed }.
+  // `box` is what the edge touches (the node's screen or shape, or a control or
+  // region in it), `node` the node's screen or shape, and `whole` the node with
+  // its caption and notes. An edge touches a control and stops CLEAR of a node. By
+  // a region's side it goes CLEAR inside, since a region can reach the screen's
+  // edge, where a device's bezel would hide the arrowhead.
+  const off = (place) => (place.isNode ? CLEAR : place.region ? -CLEAR : 0);
+  const middle = (box) => box.y + box.h / 2;
+
+  // An edge between two nodes of one column drops (or climbs) from the source's
+  // bottom to the target's top: straight, unless one end is a region or a
+  // control that the other is not over, which takes a turn beside the source.
   function straight(source, target) {
-    const x = source.x + source.w / 2;
-    const down = target.y > source.y;
-    const start = { x, y: down ? source.y + source.h : source.y };
-    const end = { x, y: down ? target.y - CLEAR : target.y + target.h + CLEAR };
-    return { start, end, d: `M${start.x} ${start.y}V${end.y}`, labelAt: { x, y: (start.y + end.y) / 2 } };
+    const down = target.node.y > source.node.y;
+    const start = { x: source.dropX ?? source.box.x + source.box.w / 2, y: down ? source.box.y + source.box.h : source.box.y };
+    const over = target.dropX === undefined && start.x > target.box.x && start.x < target.box.x + target.box.w;
+    const x = over || (target.isNode && !source.region) ? start.x : target.dropX ?? target.box.x + target.box.w / 2;
+    const y = down ? target.box.y - off(target) : target.box.y + target.box.h + off(target);
+    const turnY = down ? source.whole.y + source.whole.h + CLEAR : source.node.y - CLEAR;
+    const turn = x === start.x ? "" : `V${turnY}H${x}`;
+    return { start, d: `M${start.x} ${start.y}${turn}V${y}`, labelAt: { x, y: (start.y + y) / 2 } };
   }
 
-  // An edge to a later column goes out of the source's right side, across the gap to the
-  // target's column, and into the target's left side: level, where the start
-  // lies beside the target, and otherwise at the target's middle. An edge from
-  // a control starts on the control; one from the whole node starts clear of
-  // it. Its vertical runs in a lane of the gap (see lanes below).
-  function elbow(from, fromControl, target) {
-    const start = { x: from.x + from.w + (fromControl ? 0 : CLEAR), y: from.y + from.h / 2 };
-    const beside = start.y > target.y && start.y < target.y + target.h;
-    return { start, end: { x: target.x - CLEAR, y: beside ? start.y : target.y + target.h / 2 } };
+  // An edge to a later column goes out of the source's right side, across the
+  // gap to the target's column, and into the target's left side: level, where
+  // the start lies beside the target, and otherwise at the target's middle. Its
+  // vertical runs in a lane of the gap (see lanes below). An end on a bottom
+  // edge (see bottoms below) has its own start or entry instead.
+  function forward(source, target) {
+    const out = source.bottom ?? { start: { x: source.box.x + source.box.w + off(source), y: middle(source.box) } };
+    const y = out.y ?? out.start.y;
+    const beside = y > target.box.y && y < target.box.y + target.box.h;
+    return { points: [], y, ...out, ...(target.bottom?.entry ?? enterLeft(target, beside ? y : middle(target.box))) };
   }
+
+  const enterLeft = (target, y) => ({ entryY: y, tail: `H${target.box.x - off(target)}` });
 
   // A control with something beside it on one side (BUS beside RAIL) cannot
   // leave by that side without seeming to leave its neighbour. Hemmed in on the
-  // right, a forward edge leaves by the left, goes down beside the source node, and under it to the target,
-  // as the corpus draws it; this needs the target below the whole source node,
-  // caption and notes included, and otherwise the edge leaves by the right.
+  // right, a forward edge leaves by the left, goes down beside the source node,
+  // and under it to the target, as the corpus draws it; this needs the target
+  // below the whole source node, caption and notes included, and otherwise the
+  // edge leaves by the right. A region hemmed in uses its bottom edge instead.
   function hemmedIn(body, control, side) {
     const c = control.getBoundingClientRect();
     const y = c.top + c.height / 2;
@@ -87,11 +105,54 @@ function drawFlows() {
 
   const AROUND = 40;
 
-  function around(from, source, target) {
-    const start = { x: from.x, y: from.y + from.h / 2 };
-    const end = { x: target.x - CLEAR, y: target.y + target.h / 2 };
-    const x = source.x - AROUND;
-    return { start, end, d: `M${start.x} ${start.y}H${x}V${end.y}H${end.x}`, labelAt: { x: (x + end.x) / 2, y: end.y } };
+  function around(source, target) {
+    const start = { x: source.box.x, y: middle(source.box) };
+    const { entryY, tail } = target.bottom?.entry ?? enterLeft(target, middle(target.box));
+    const x = source.node.x - AROUND;
+    return { start, d: `M${start.x} ${start.y}H${x}V${entryY}${tail}`,
+      labelAt: { x: (x + target.node.x - CLEAR) / 2, y: entryY } };
+  }
+
+  // A region with a neighbour on the side an edge would use, as an editor
+  // between a sidebar and a preview has, is left and entered by its bottom
+  // edge: straight down, clear of the whole node, then to its lane. The ends on
+  // one bottom edge spread along it, and each end under one node has a level of
+  // its own. Those that turn right are ordered from the right, the highest other
+  // end first and nearest the node, and those that turn left from the left,
+  // which keeps one's level from crossing another's drop. An edge within a
+  // column drops straight, so it takes a point (`dropX`) but no level. `ends`
+  // holds { place, name, turns, otherY }, `name` being the node's and `turns`
+  // "left", "right" or "". Gives each place that turns its `bottom`: as a
+  // source, a start, the path to its level and that level, and as a target, an
+  // entry. Returns how far down each node's levels reach, which stays inside
+  // the gap between two nodes however many there are.
+  const LEVELS = 30;
+  function bottoms(ends) {
+    const groups = (list, keyOf) => {
+      const by = new Map();
+      for (const e of list) by.set(keyOf(e), [...(by.get(keyOf(e)) ?? []), e]);
+      return [...by.values()];
+    };
+    for (const group of groups(ends, (e) => `${e.name} ${e.place.box.x} ${e.place.box.y}`)) {
+      const up = (a, b) => a.otherY - b.otherY;
+      const turning = (way) => group.filter((e) => e.turns === way).sort(up);
+      const order = [...turning("left"), ...turning(""), ...turning("right").reverse()];
+      order.forEach((e, i) => { e.place.dropX = round(e.place.box.x + (e.place.box.w * (i + 1)) / (order.length + 1)); });
+    }
+    const levels = new Map();
+    for (const group of groups(ends.filter((e) => e.turns), (e) => e.name)) {
+      const order = [...group.filter((e) => e.turns === "right").sort((a, b) => b.place.dropX - a.place.dropX),
+        ...group.filter((e) => e.turns === "left").sort((a, b) => a.place.dropX - b.place.dropX)];
+      const step = Math.min(CLEAR, LEVELS / order.length);
+      order.forEach(({ place }, i) => {
+        const x = place.dropX;
+        const edge = place.box.y + place.box.h;
+        const y = round(place.whole.y + place.whole.h + step * (i + 1));
+        place.bottom = { start: { x, y: edge }, points: [`V${y}`], y, entry: { entryY: y, tail: `H${x}V${edge}` } };
+      });
+      levels.set(group[0].name, step * order.length);
+    }
+    return levels;
   }
 
   // An edge to an earlier column goes out of the source's left side and into
@@ -100,39 +161,43 @@ function drawFlows() {
   // columns between, when the target is not in the next one, are passed under
   // too (`under`, below). `points` is the path before the first lane, and `y`
   // the height it comes to that lane at.
-  function backward(from, fromControl, source, whole, leaveRight) {
-    const y = from.y + from.h / 2;
-    if (!leaveRight) return { start: { x: fromControl ? from.x : from.x - CLEAR, y }, points: [], y };
-    const below = whole.y + whole.h + CLEAR;
-    const right = Math.max(source.x + source.w, whole.x + whole.w) + CLEAR;
-    return { start: { x: from.x + from.w, y }, points: [`H${right}`, `V${below}`], y: below };
+  // `levels` is how far under the node its regions' edges have taken levels.
+  function backward(source, levels) {
+    if (source.bottom) return source.bottom;
+    const { box, node, whole } = source;
+    const y = middle(box);
+    if (!source.hemmed("left") || source.hemmed("right")) return { start: { x: box.x - off(source), y }, points: [], y };
+    const below = whole.y + whole.h + levels + CLEAR;
+    const right = Math.max(node.x + node.w, whole.x + whole.w) + CLEAR;
+    return { start: { x: box.x + box.w, y }, points: [`H${right}`, `V${below}`], y: below };
   }
 
   // Where each back edge enters its target: level, where it runs beside the
-  // target, and otherwise at the middle of a decision, which is its point. A
-  // step's middle is where its own edges leave, so there the edges from below
-  // spread down its lower half and those from above up its upper half, the
-  // nearest source nearest the middle, which keeps them from crossing in their
-  // lanes.
+  // target, and otherwise at the middle of a control, or of a decision, which is
+  // its point. A step's or region's middle is where its own edges leave, so there
+  // the edges from below spread down its lower half and those from above up its
+  // upper half, the nearest source nearest the middle, which keeps them from
+  // crossing in their lanes.
   function arrivals(edges) {
     const byTarget = new Map();
     for (const e of edges) {
-      const { y, h } = e.target;
-      const middle = y + h / 2;
-      e.end = { x: e.target.x + e.target.w + CLEAR, y: middle };
-      if (e.arriveFrom > y && e.arriveFrom < y + h) e.end.y = e.arriveFrom;
-      else if (e.intoStep) {
-        const key = `${e.to} ${e.arriveFrom > middle}`;
+      if (e.target.bottom) { Object.assign(e, e.target.bottom.entry); continue; }
+      const { box } = e.target;
+      e.entryY = middle(box);
+      e.tail = `H${box.x + box.w + off(e.target)}`;
+      if (e.arriveFrom > box.y && e.arriveFrom < box.y + box.h) e.entryY = e.arriveFrom;
+      else if (e.target.region || (e.target.isNode && e.intoStep)) {
+        const key = `${e.to} ${e.target.region} ${e.arriveFrom > e.entryY}`;
         if (!byTarget.has(key)) byTarget.set(key, []);
         byTarget.get(key).push(e);
       }
     }
     for (const group of byTarget.values()) {
-      const middle = group[0].end.y;
-      group.sort((a, b) => Math.abs(a.arriveFrom - middle) - Math.abs(b.arriveFrom - middle));
+      const at = group[0].entryY;
+      group.sort((a, b) => Math.abs(a.arriveFrom - at) - Math.abs(b.arriveFrom - at));
       group.forEach((e, i) => {
-        const off = (e.target.h / 2) * ((i + 1) / (group.length + 1));
-        e.end.y = round(middle + (e.arriveFrom > middle ? off : -off));
+        const by = (e.target.box.h / 2) * ((i + 1) / (group.length + 1));
+        e.entryY = round(at + (e.arriveFrom > at ? by : -by));
       });
     }
   }
@@ -156,14 +221,14 @@ function drawFlows() {
   // An edge's path through the lanes it was given.
   function through(e) {
     const last = e.crossings[e.crossings.length - 1];
-    e.d = `M${e.start.x} ${e.start.y}${(e.points ?? []).join("")}`
-      + e.crossings.map((c) => `H${c.x}V${c.toY}`).join("") + `H${e.end.x}`;
-    e.labelAt = { x: last.x, y: e.end.y };
+    e.d = `M${e.start.x} ${e.start.y}${e.points.join("")}`
+      + e.crossings.map((c) => `H${c.x}V${c.toY}`).join("") + e.tail;
+    e.labelAt = { x: last.x, y: e.entryY };
   }
 
   function draw(flow, svg, e) {
     svg.append(svgEl("path", { class: "flow-edge", d: e.d, "marker-end": "url(#flow-arrow)" }));
-    if (e.fromControl) svg.append(svgEl("circle", { class: "flow-dot", cx: e.start.x, cy: e.start.y, r: 3 }));
+    if (!e.source.isNode) svg.append(svgEl("circle", { class: "flow-dot", cx: e.start.x, cy: e.start.y, r: 3 }));
     if (e.label !== undefined) {
       const label = document.createElement("div");
       label.className = "flow-edge-label";
@@ -182,9 +247,14 @@ function drawFlows() {
     // A step's box is its screen; a decision's or a terminal's is its shape.
     const shapeOf = (name) => nodes.get(name).querySelector(".screen, .flow-shape");
     const colOf = (name) => Number(nodes.get(name).parentElement.dataset.col);
-    // How far right, or down, the nodes of the columns `first` to `last` reach.
+    // How far right, or down with the levels under them, the nodes of the
+    // columns `first` to `last` reach.
+    let levels = new Map();
     const reach = (first, last, side) => Math.max(...[...nodes].filter(([name]) => colOf(name) >= first && colOf(name) <= last)
-      .map(([, node]) => { const b = boxIn(origin, node); return side === "right" ? b.x + b.w : b.y + b.h; }));
+      .map(([name, node]) => {
+        const b = boxIn(origin, node);
+        return side === "right" ? b.x + b.w : b.y + b.h + (levels.get(name) ?? 0);
+      }));
 
     const anchors = [...nodes.keys()].map((node) => ({ node, ...boxIn(origin, shapeOf(node)) }));
     const gaps = new Map(); // the column on a gap's right -> the crossings in it
@@ -193,66 +263,83 @@ function drawFlows() {
       gaps.get(gap).push(crossing);
       return crossing;
     };
-    const placed = [];
-    const back = [];
-    for (const edge of edges) {
-      const source = boxIn(origin, shapeOf(edge.node));
-      const target = boxIn(origin, shapeOf(edge.to));
-      let from = source;
-      let hemmed = () => false;
-      if (edge.from !== undefined) {
-        const body = shapeOf(edge.node).querySelector(".screen-body");
-        const hits = elementsReading(body, edge.from);
-        if (hits.length !== 1) {
-          const error = `${hits.length} elements in the screen read "${edge.from}"`;
-          anchors.push({ node: edge.node, from: edge.from, error });
-          console.error(`flow edge from '${edge.node}': ${error}`);
-          continue;
-        }
-        from = boxIn(origin, hits[0]);
-        anchors.push({ node: edge.node, from: edge.from, ...from });
-        hemmed = (side) => hemmedIn(body, hits[0], side);
+    // One end of an edge: `end` is "from" or "into", and `name` its node. Null,
+    // with the reason in the anchor table, when what it names is not found.
+    const placeOf = (edge, end, name) => {
+      const node = boxIn(origin, shapeOf(name));
+      const whole = boxIn(origin, nodes.get(name));
+      const wanted = edge[end];
+      if (wanted === undefined) return { box: node, node, whole, isNode: true, region: "", hemmed: () => false };
+      const body = shapeOf(name).querySelector(".screen-body");
+      const region = [...body.querySelectorAll("[data-name]")].filter((el) => el.dataset.name === wanted);
+      const hits = region.length > 0 ? region : elementsReading(body, wanted);
+      if (hits.length !== 1) {
+        const error = `${hits.length} elements in the screen read "${wanted}"`;
+        anchors.push({ node: name, [end]: wanted, error });
+        console.error(`flow edge ${end} '${wanted}' in '${name}': ${error}`);
+        return null;
       }
-      const fromControl = from !== source;
+      const box = boxIn(origin, hits[0]);
+      anchors.push({ node: name, [end]: wanted, ...box });
+      return { box, node, whole, isNode: false, region: region.length > 0 ? wanted : "",
+        hemmed: (side) => hemmedIn(body, hits[0], side) };
+    };
+
+    const placed = [];
+    const ends = [];
+    for (const edge of edges) {
+      const source = placeOf(edge, "from", edge.node);
+      const target = placeOf(edge, "into", edge.to);
+      if (source === null || target === null) continue;
       const [sourceCol, targetCol] = [colOf(edge.node), colOf(edge.to)];
+      placed.push({ ...edge, source, target, sourceCol, targetCol });
       if (sourceCol === targetCol) {
-        placed.push({ ...edge, fromControl, ...straight(from, target) });
+        // The lower node's edge leaves or enters the upper one's bottom edge.
+        const upper = target.node.y > source.node.y ? source : target;
+        const other = upper === source ? target : source;
+        if (upper.region) ends.push({ place: upper, name: upper === source ? edge.node : edge.to, turns: "", otherY: middle(other.box) });
         continue;
       }
-      const whole = boxIn(origin, nodes.get(edge.node));
-      if (targetCol < sourceCol) {
-        const e = { ...edge, fromControl, target, sourceCol, targetCol,
-          ...backward(from, fromControl, source, whole, hemmed("left") && !hemmed("right")),
-          room: Math.min(source.x, whole.x) - CLEAR,
-          intoStep: nodes.get(edge.to).querySelector(".flow-shape") === null };
+      const isForward = targetCol > sourceCol;
+      if (source.region && source.hemmed(isForward ? "right" : "left"))
+        ends.push({ place: source, name: edge.node, turns: isForward ? "right" : "left", otherY: middle(target.box) });
+      if (!target.isNode && target.hemmed(isForward ? "left" : "right"))
+        ends.push({ place: target, name: edge.to, turns: isForward ? "left" : "right", otherY: middle(source.box) });
+    }
+    levels = bottoms(ends);
+
+    const back = [];
+    for (const e of placed) {
+      const { source, target, sourceCol, targetCol } = e;
+      if (sourceCol === targetCol) {
+        Object.assign(e, straight(source, target));
+      } else if (targetCol < sourceCol) {
+        Object.assign(e, backward(source, levels.get(e.node) ?? 0));
+        e.intoStep = nodes.get(e.to).querySelector(".flow-shape") === null;
         const skips = sourceCol - targetCol > 1;
         if (skips) e.under = reach(targetCol + 1, sourceCol - 1, "down") + CLEAR * (1 + back.filter((b) => b.under).length);
         e.arriveFrom = e.under ?? e.y;
         back.push(e);
-        placed.push(e);
-        continue;
+      } else if (!source.bottom && source.hemmed("right") && middle(target.box) > source.whole.y + source.whole.h) {
+        Object.assign(e, around(source, target));
+      } else {
+        // A lane clears the whole source node, whose caption can be wider than
+        // its screen (a thumbnail at wire).
+        const sourceRight = Math.max(source.node.x + source.node.w, source.whole.x + source.whole.w);
+        Object.assign(e, forward(source, target));
+        e.crossings = [cross(targetCol, { left: sourceRight + CLEAR, right: target.node.x - CLEAR, fromY: e.y, toY: e.entryY })];
       }
-      if (hemmed("right") && target.y + target.h / 2 > whole.y + whole.h) {
-        placed.push({ ...edge, fromControl, ...around(from, source, target) });
-        continue;
-      }
-      // A lane clears the whole source node, whose caption can be wider than
-      // its screen (a thumbnail at wire).
-      const sourceRight = Math.max(source.x + source.w, whole.x + whole.w);
-      const e = { ...edge, fromControl, ...elbow(from, fromControl, target) };
-      e.crossings = [cross(targetCol, { left: sourceRight + CLEAR, right: e.end.x, fromY: e.start.y, toY: e.end.y })];
-      placed.push(e);
     }
     arrivals(back);
     for (const e of back) {
       const leftOf = (col) => reach(col - 1, col - 1, "right") + CLEAR;
-      const out = { left: leftOf(e.sourceCol), right: e.room, fromY: e.y, toY: e.under ?? e.end.y };
-      e.crossings = [cross(e.sourceCol, out)];
+      const room = Math.min(e.source.node.x, e.source.whole.x) - CLEAR;
+      e.crossings = [cross(e.sourceCol, { left: leftOf(e.sourceCol), right: room, fromY: e.y, toY: e.under ?? e.entryY })];
       if (e.under === undefined) continue;
       const nextLeft = Math.min(...[...nodes.keys()].filter((n) => colOf(n) === e.targetCol + 1)
         .map((n) => boxIn(origin, nodes.get(n)).x));
       e.crossings.push(cross(e.targetCol + 1,
-        { left: leftOf(e.targetCol + 1), right: nextLeft - CLEAR, fromY: e.under, toY: e.end.y }));
+        { left: leftOf(e.targetCol + 1), right: nextLeft - CLEAR, fromY: e.under, toY: e.entryY }));
     }
     for (const group of gaps.values()) lanes(group);
     for (const e of placed) if (e.crossings) through(e);

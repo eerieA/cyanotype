@@ -48,7 +48,7 @@ function smoke() {
     if (!/^flow\b/m.test(source)) continue;
     for (const stop of Object.keys(STOPS)) checkFlowPage(ex, source, stop);
   }
-  for (const stop of Object.keys(STOPS)) checkBackEdges(stop);
+  for (const stop of Object.keys(STOPS)) { checkBackEdges(stop); checkRegionEdges(stop); }
 
   // The playground compiles every example as the CLI does: the same HTML byte
   // for byte, and the same diagnostics. Its parse is the parser's, for the
@@ -332,7 +332,7 @@ function unescapeHtml(text) {
 // and the anchor table the page's script writes (src/flow/page.js) holds every
 // addressed control at the box the browser gives it. The box is checked
 // against one found another way, a probe that looks up the control (a button
-// or a link) by its markup rather than by the script's text search, after the
+// or a link) or the region by its markup rather than by the script's text search, after the
 // script has run.
 function checkFlowPage(ex, source, stop) {
   const html = readFileSync(outName(ex, stop, ".html"), "utf8");
@@ -350,15 +350,15 @@ function checkFlowPage(ex, source, stop) {
   if (!found) throw new Error(`${ex} at ${stop}: no probe result in the DOM dump`);
   const rows = JSON.parse(found[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"));
 
-  const controls = rows.filter((r) => r.from !== undefined);
+  const controls = rows.filter((r) => r.wanted !== undefined);
   if (controls.length === 0) throw new Error(`${ex} at ${stop}: the anchor table has no control`);
   for (const r of controls) {
-    if (r.error) throw new Error(`${ex} at ${stop}: '${r.node}' / "${r.from}": ${r.error}`);
-    if (r.buttons.length !== 1) throw new Error(`${ex} at ${stop}: the probe found ${r.buttons.length} controls "${r.from}"`);
+    if (r.error) throw new Error(`${ex} at ${stop}: '${r.node}' / "${r.wanted}": ${r.error}`);
+    if (r.buttons.length !== 1) throw new Error(`${ex} at ${stop}: the probe found ${r.buttons.length} controls or regions "${r.wanted}"`);
     const b = r.buttons[0];
     if (["x", "y", "w", "h"].some((k) => Math.abs(r[k] - b[k]) > 0.5))
       throw new Error(`${ex} at ${stop}: anchor ${JSON.stringify(r)} is not the control's box ${JSON.stringify(b)}`);
-    console.log(`  ok  ${ex} at ${stop}: anchor "${r.from}" matches its control (${b.x},${b.y} ${b.w}x${b.h})`);
+    console.log(`  ok  ${ex} at ${stop}: anchor "${r.wanted}" matches its control or region (${b.x},${b.y} ${b.w}x${b.h})`);
   }
 }
 
@@ -366,25 +366,64 @@ function checkFlowPage(ex, source, stop) {
 // source has one to the next column back, one that skips a column, and one
 // from a control hemmed in on its left, which leaves by its right.
 function checkBackEdges(stop) {
-  const source = `screen "A"\nscreen "B" {\n  image h:300\n}\nscreen "C" {\n  row {\n    button "One"\n    button "Two"\n  }\n}\n`
+  const { boxes: all, edges, paths } = drawnEdges("back edges", stop, `screen "A"\nscreen "B" {\n  image h:300\n}\nscreen "C" {\n  row {\n    button "One"\n    button "Two"\n  }\n}\n`
     + `flow {\n  stage {\n    step "A" {\n      to "B"\n    }\n  }\n  stage {\n    step "B" {\n      to "A"\n    }\n  }\n`
-    + `  stage {\n    step "C" {\n      to "A" from:"One"\n      to "B" from:"Two"\n    }\n  }\n}\n`;
-  const input = join(BUILD, `_back.${stop}.ui`);
-  writeFileSync(input, source);
-  const dump = dumpDom(pathToFileURL(compile(input, join(BUILD, `_back.${stop}.html`), stop)).href);
-  const json = (cls) => JSON.parse(new RegExp(`class="${cls}">(.*?)</script>`, "s").exec(dump)[1]);
-  const boxes = json("flow-anchors").filter((a) => a.from === undefined);
-  const edges = json("flow-edge-list");
-  const paths = [...dump.matchAll(/class="flow-edge" d="([^"]*)"/g)].map(([, d]) => segments(d));
-  if (paths.length !== edges.length) throw new Error(`back edges at ${stop}: ${paths.length} of ${edges.length} edges drawn`);
+    + `  stage {\n    step "C" {\n      to "A" from:"One"\n      to "B" from:"Two"\n    }\n  }\n}\n`);
+  const boxes = all.filter((a) => a.from === undefined);
   paths.forEach((path, i) => {
     for (const box of boxes.filter((b) => b.node !== edges[i].node))
-      if (path.some(([x1, y1, x2, y2]) => Math.max(x1, x2) > box.x && Math.min(x1, x2) < box.x + box.w
-        && Math.max(y1, y2) > box.y && Math.min(y1, y2) < box.y + box.h))
+      if (crosses(path, box))
         throw new Error(`back edges at ${stop}: the edge '${edges[i].node}' to '${edges[i].to}' crosses '${box.node}'`);
   });
   console.log(`  ok  edges to an earlier column at ${stop} cross no other node`);
 }
+
+// An edge to or from a region touches that region and stays out of the ones
+// beside it. The source has a middle region with a neighbour on each side,
+// left by a forward edge, entered from both directions and joined to a node
+// below in its column, and an outer region on each side. The edges stay out of
+// that node too, however many pass under the screen.
+function checkRegionEdges(stop) {
+  const region = (name) => `    column name:${name} span:1 {\n      image h:200\n    }\n`;
+  const { boxes, edges, paths } = drawnEdges("region edges", stop, `screen "S"\nscreen "W" frame:tablet {\n  columns {\n`
+    + region("left") + region("mid") + region("right") + `  }\n}\nscreen "P"\nscreen "Q"\nflow {\n`
+    + `  stage {\n    step "S" {\n      to "W" into:mid\n      to "W" into:left\n    }\n  }\n`
+    + `  stage {\n    step "W" {\n      to "P" from:mid\n      to "P" from:right\n      to "Q" from:mid\n    }\n    step "Q"\n  }\n`
+    + `  stage {\n    step "P" {\n      to "W" into:left\n      to "W" into:mid\n      to "W" into:right\n    }\n  }\n}\n`);
+  const regions = new Map(boxes.filter((b) => b.from ?? b.into).map((b) => [b.from ?? b.into, b]));
+  if (regions.size !== 3) throw new Error(`region edges at ${stop}: ${regions.size} of 3 regions measured`);
+  const below = boxes.find((b) => b.node === "Q");
+  const tips = new Set();
+  const touches = ([x, y], b) => x >= b.x - 0.5 && x <= b.x + b.w + 0.5 && y >= b.y - 0.5 && y <= b.y + b.h + 0.5;
+  paths.forEach((path, i) => {
+    const { node, to, from, into } = edges[i];
+    const what = `region edges at ${stop}: '${node}' ${from ?? ""} to '${to}' ${into ?? ""}`;
+    const tip = from ? path[0].slice(0, 2) : path[path.length - 1].slice(2);
+    if (!touches(tip, regions.get(from ?? into))) throw new Error(`${what} does not touch its region`);
+    for (const [name, box] of regions)
+      if (name !== (from ?? into) && crosses(path, box)) throw new Error(`${what} crosses '${name}'`);
+    if (crosses(path, below)) throw new Error(`${what} crosses 'Q'`);
+    tips.add(tip.join(" "));
+  });
+  if (tips.size !== paths.length) throw new Error(`region edges at ${stop}: two edges touch a region at one point`);
+  console.log(`  ok  ${paths.length} edges to and from regions at ${stop} touch their region and cross no other`);
+}
+
+// Compiles `source` at `stop`, opens it, and returns what its script measured
+// and drew: the anchor table, the edge list, and each edge's path.
+function drawnEdges(what, stop, source) {
+  const base = join(BUILD, `_${what.replace(" ", "_")}.${stop}`);
+  writeFileSync(`${base}.ui`, source);
+  const dump = dumpDom(pathToFileURL(compile(`${base}.ui`, `${base}.html`, stop)).href);
+  const json = (cls) => JSON.parse(new RegExp(`class="${cls}">(.*?)</script>`, "s").exec(dump)[1]);
+  const edges = json("flow-edge-list");
+  const paths = [...dump.matchAll(/class="flow-edge" d="([^"]*)"/g)].map(([, d]) => segments(d));
+  if (paths.length !== edges.length) throw new Error(`${what} at ${stop}: ${paths.length} of ${edges.length} edges drawn`);
+  return { boxes: json("flow-anchors"), edges, paths };
+}
+
+const crosses = (path, box) => path.some(([x1, y1, x2, y2]) => Math.max(x1, x2) > box.x && Math.min(x1, x2) < box.x + box.w
+  && Math.max(y1, y2) > box.y && Math.min(y1, y2) < box.y + box.h);
 
 // The straight pieces of a path made of M, H and V, as [x1, y1, x2, y2].
 function segments(d) {
@@ -404,9 +443,10 @@ const PROBE = `window.addEventListener("load", () => {
     const o = flow.getBoundingClientRect();
     const cells = new Map([...flow.querySelectorAll(".flow-node")].map((n) => [n.dataset.node, n]));
     for (const row of JSON.parse(flow.querySelector(".flow-anchors").textContent)) {
-      if (row.from !== undefined)
-        row.buttons = [...cells.get(row.node).querySelectorAll("button, .link")]
-          .filter((b) => b.textContent === row.from)
+      row.wanted = row.from ?? row.into;
+      if (row.wanted !== undefined)
+        row.buttons = [...cells.get(row.node).querySelectorAll("button, .link, [data-name]")]
+          .filter((b) => (b.dataset.name ?? b.textContent) === row.wanted)
           .map((b) => { const r = b.getBoundingClientRect();
             const q = (n) => Math.round(n * 100) / 100;
             return { x: q(r.left - o.left), y: q(r.top - o.top), w: q(r.width), h: q(r.height) }; });

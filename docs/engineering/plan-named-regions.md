@@ -74,5 +74,5 @@ Each step is its own commit, asked for before it is made.
 
 - [x] 1\. `name:` in Layer 1
 - [x] 2\. Name resolution
-- [ ] 3\. Drawing
+- [x] 3\. Drawing
 - [ ] 4\. Docs

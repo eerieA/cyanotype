@@ -14,8 +14,9 @@
 // with what it measured, one row per node and per addressed control:
 //
 //   { node, x, y, w, h }              a step's screen, or a decision's or terminal's shape
-//   { node, from, x, y, w, h }        a control an edge leaves
-//   { node, from, error }             a control the script could not find
+//   { node, from, x, y, w, h }        a control or region an edge leaves
+//   { node, into, x, y, w, h }        one an edge ends at
+//   { node, from, error }             one the script could not find (or into)
 //
 // Boxes are in pixels from the flow section's top left. A DOM dump of the page
 // prints the table, which is how test/smoke.mjs reads it.
@@ -105,8 +106,9 @@ const drawnName = (node) => esc(node.props.caption ?? node.label);
 function renderStep(step, screen, nameOf) {
   const notes = step.children.filter((c) => c.type === "note").map((n) => `<li>${esc(n.label)}</li>`).join("");
   const whole = step.props["part-of"];
+  const place = step.props.into;
   const caption = `<div class="flow-caption"><div class="flow-caption-head">${badge(step.props.id)}<span>${drawnName(step)}</span></div>`
-    + (whole === undefined ? "" : `<div class="flow-part">Part of ${nameOf(String(whole))}</div>`)
+    + (whole === undefined ? "" : `<div class="flow-part">Part of ${nameOf(String(whole))}${place === undefined ? "" : `, in ${esc(place)}`}</div>`)
     + (notes && `<ul class="flow-notes">${notes}</ul>`) + `</div>`;
   return `<div class="flow-node" data-node="${esc(step.label)}">${renderScreen(screen)}${caption}</div>`;
 }
@@ -154,13 +156,14 @@ function renderStageHeader(stage, [first, last]) {
 }
 
 // The edge list's rows: the node an edge leaves, the control it leaves when
-// it names one, its target, and its label when it has one.
+// or region it names, its target, the one it names there, and its label.
 function edgesOf(node) {
   return node.children.filter((c) => c.type === "to").map((edge) => ({
     node: node.label,
     // As text, which draw.js matches a control's text against: `from:5` parses as a number.
     ...(edge.props.from !== undefined && { from: String(edge.props.from) }),
     to: edge.label,
+    ...(edge.props.into !== undefined && { into: String(edge.props.into) }),
     ...(edge.props.label !== undefined && { label: edge.props.label }),
   }));
 }

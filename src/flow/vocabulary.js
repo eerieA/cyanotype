@@ -77,8 +77,10 @@ const vocabulary = {
     },
     example: `
       screen "Editor" frame:tablet {
-          heading "Trip notes"
-          text "Pack the tent, the stove and both maps."
+          column name:note gap:8 {
+              heading "Trip notes"
+              text "Pack the tent, the stove and both maps."
+          }
           button "Find"
       }
 
@@ -96,9 +98,8 @@ const vocabulary = {
               }
           }
           stage {
-              step "Find panel" part-of:"Editor" {
-                  note "Opens under the text"
-                  to "Editor" from:"Close"
+              step "Find panel" part-of:"Editor" into:note {
+                  to "Editor" from:"Close" into:note
               }
           }
       }`,
