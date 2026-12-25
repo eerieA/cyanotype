@@ -6,8 +6,10 @@
 screen "Notes" frame:tablet {
     columns {
         column name:sidebar span:1 gap:8 padded {
-            search placeholder:"Search notes..."
-            button "Search"
+            row gap:8 {
+                search placeholder:"Search notes..."
+                button "Search"
+            }
             tree {
                 treeitem "Trips" open {
                     treeitem "Packing list"
@@ -27,8 +29,8 @@ screen "Notes" frame:tablet {
 screen "Search results" {
     column gap:8 padded {
         row gap:8 {
+            search value:"lamp"
             button "Clear search"
-            text "lamp"
         }
         listitem "Trip notes" {
             text "...Bring the small lamp and..."
@@ -38,9 +40,11 @@ screen "Search results" {
 
 screen "Find panel" {
     column gap:8 padded {
-        row gap:8 {
-            input placeholder:"Find"
-            button "Next"
+        row justify:space-between {
+            row gap:8 {
+                input placeholder:"Find"
+                button "Next"
+            }
             button "Close"
         }
         checkbox "Match case"

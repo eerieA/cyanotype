@@ -155,6 +155,18 @@ function smoke() {
   }
   console.log(`  ok  name: is in the markup of ${named.join(", ")}`);
 
+  // A field draws its hint until it has a value, then the value alone, marked
+  // as filled. A value written as digits is a number to the parser.
+  for (const type of ["input", "search"]) {
+    const field = (props) => render(parse(`${type} ${props}`)).split("<body>")[1];
+    const [empty, filled, digits] = [field('placeholder:"Hint"'), field('placeholder:"Hint" value:"Typed"'), field("value:0")];
+    if (!empty.includes("Hint") || empty.includes("input-filled")) throw new Error(`${type}: an empty field does not draw its hint`);
+    if (!filled.includes("Typed") || filled.includes("Hint") || !filled.includes("input-filled"))
+      throw new Error(`${type}: a filled field does not draw its value alone`);
+    if (!digits.includes(">0<") || !digits.includes("input-filled")) throw new Error(`${type}: value:0 is not drawn`);
+    console.log(`  ok  ${type}: value: is drawn in place of the hint`);
+  }
+
   // A tree item has an arrow only when it holds something, draws what it holds
   // only when it is open, and cannot be both open and closed.
   const inner = ` {\n    treeitem "Inner"\n  }`;

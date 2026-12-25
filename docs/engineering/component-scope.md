@@ -19,8 +19,9 @@ evidence in the others (§3.9):
 `Restaurant-ui-ux/*` (lo-fi and hi-fi of the same screens), `modern-wireframe-design`
 (dashboard), `blogger-finance-dashboard` (dashboard), `Accountability-buddy` (~40 mobile screens),
 `ecommerce-website-wireframe/*` (6 desktop screens), `pet-sitting-app-wireframe/*`
-(8 mobile screens). `adobe-photoshop` and `blender-4.4` are screenshots of shipped
-desktop apps, gathered as evidence for `tree` (§3.4).
+(8 mobile screens). `ever-accountable-sign-up` (a mobile
+sign-up form, step by step). `adobe-photoshop` and `blender-4.4` are screenshots of
+shipped desktop apps, gathered as evidence for `tree` (§3.4).
 
 **Genre B - screen-flow diagrams.** A graph whose nodes are screens and whose edges
 are user transitions. `mobile-app-ux-journey` (6 named stages, phones as nodes,
@@ -346,7 +347,7 @@ grows with the screens written, and is render-stage data, not vocabulary.
 
 | Type | Evidence |
 |---|---|
-| `input` | shipped. Needs an `underline` variant - `ecommerce/06purchase` renders its whole payment form as label-over-underline fields, versus boxed fields elsewhere |
+| `input` | shipped. Needs an `underline` variant - `ecommerce/06purchase` renders its whole payment form as label-over-underline fields, versus boxed fields elsewhere. Takes a `value:`, as `search` does; see below |
 | `button` | shipped (`variant:primary` for the filled dark/orange CTAs throughout) |
 | `search` | `iPad mini 8.3`; `modern-wireframe-design`; `low-fidelity-wireframe-flow`; `mobile-app-ux-journey`; `ecommerce/*` header ("Search product"); `pet-sitting/*` ("Enter your location", with a trailing pin icon); `blogger-finance-dashboard` header - frequent enough to beat `input placeholder:"Search…"` |
 | `select` | `modern-wireframe-design` "Yearly ⌄"/"Monthly ⌄"; `Accountability-buddy` sign-up dropdowns; `ecommerce/03` filter dropdowns ("Tea type ⌄"); `blogger-finance-dashboard` "Month View ⌄" |
@@ -356,6 +357,15 @@ grows with the screens written, and is render-stage data, not vocabulary.
 | `link` | `Restaurant/Menu` "Read more"; `modern-wireframe-design` "Sell all"; `iPad mini 8.3` footer nav; `ecommerce/*` footer columns; `pet-sitting/03` "View all"; `pet-sitting/04` "View more" |
 | `chip` | `ecommerce/02`,`03` tea-type filter row (one selected); `pet-sitting/04`,`05` pet-type row (one selected); `pet-sitting/06`,`07` attribute tags ("Junior", "Loves company"); `ecommerce/04` variant selector ("Loose leaf tea" / "Tea bags", one selected). Four independent references and the corpus's most common selection control after `button` - needs a `selected` flag |
 | `stepper` | `ecommerce/04product-details` "− 1 +" quantity; `ecommerce/05shopping-basket` "Quantity: − +". Second sighting promotes it out of the excluded list |
+
+A field's `placeholder:` is the hint it shows while empty, and its `value:` is what the
+user has typed, drawn darker and in place of the hint. The two are separate because
+whether a field is filled is state that a wireframe communicates. The
+`ever-accountable-sign-up` email screen is drawn twice, showing "Valid email..." with
+"Next" dimmed and then an address with "Next" enabled, and `adobe-photoshop`'s fields
+hold values such as "100%" and "20 px". `value:` is a prop rather than a §3.6 flag
+because what was typed is content: `search value:"lamp"` says what the results below it
+answer.
 
 ### 3.4 Composites (fixed internal structure)
 

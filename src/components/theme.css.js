@@ -44,6 +44,7 @@ const LOFI = `
   .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .input { padding: ${CONTROL_PAD_Y}px 10px; border: ${CONTROL_BORDER}px solid #bbb; border-radius: 4px;
            color: #999; background: #fff; font-size: ${CONTROL_FONT}px; }
+  .input-filled { color: #222; }
   .image { display: flex; align-items: center; justify-content: center;
            background: #ddd; color: #888; font-size: 12px; border-radius: 4px; }
   .heading { font-weight: 600; color: #222; }
@@ -288,6 +289,7 @@ const MID = LOFI + `
   .btn { border-color: #d5dae2; border-radius: 8px; background: #fff; color: #2b3242; }
   .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .input { border-color: #d5dae2; border-radius: 8px; color: #8a93a3; }
+  .input-filled { color: #141a26; }
   .search { border-color: #d5dae2; }
   .image { background: #e4e8ee; color: #8a93a3; border-radius: 8px; }
   .placeholder { border-color: #c6ccd6; border-radius: 8px; color: #8a93a3;

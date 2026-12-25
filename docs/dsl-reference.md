@@ -383,12 +383,13 @@ button ["<label>"] [variant:default|primary]
 A text field the user types into. Use [`search`](#search) for a search field, and [`field`](#field) to put a label over it.
 
 ```
-input [placeholder:<text>] [variant:default|underline]
+input [placeholder:<text>] [value:<text>] [variant:default|underline]
 ```
 
 | Prop | Takes | Unwritten | |
 |---|---|---|---|
 | `placeholder:` | text | an empty field | The hint drawn in the empty field. |
+| `value:` | text | nothing typed, so the hint shows | What the user has typed, drawn in place of the hint. |
 | `variant:` | `default`, `underline` | `default` | `underline` draws a line under the field instead of a box around it, as some forms do throughout. |
 
 ### `link`
@@ -422,12 +423,13 @@ State flags: `active` (see [state flags](#state-flags)).
 A search field. Use [`input`](#input) for any other text field.
 
 ```
-search [placeholder:<text>] [icon:<text>]
+search [placeholder:<text>] [value:<text>] [icon:<text>]
 ```
 
 | Prop | Takes | Unwritten | |
 |---|---|---|---|
 | `placeholder:` | text | an empty field | The hint drawn in the empty field. |
+| `value:` | text | nothing typed, so the hint shows | What the user has typed, drawn in place of the hint. |
 | `icon:` | text | no icon | An icon at the field's end, by any name (see [icon names](#icon-names)). |
 
 ### `checkbox`

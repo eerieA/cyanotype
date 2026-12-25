@@ -101,6 +101,16 @@ const PLACEHOLDER = {
   unset: "an empty field",
 };
 
+// What the user has typed, on `input` and `search` alike. A filled field shows
+// it in place of its hint, and is marked so that the two are drawn apart.
+const FIELD_VALUE = {
+  type: "string",
+  doc: "What the user has typed, drawn in place of the hint.",
+  unset: "nothing typed, so the hint shows",
+};
+const fieldText = (props) => props.value ?? props.placeholder ?? "";
+const filledClass = (props) => (props.value === undefined ? "" : " input-filled");
+
 const ICON_NAMES = "by any name (see [icon names](#icon-names))";
 
 // Each copy of an x: subtree shows a different example value. Valid only
@@ -363,12 +373,13 @@ const registry = {
   input: {
     role: "control",
     doc: "A text field the user types into. Use `search` for a search field, and `field` to put a label over it.",
-    // None, not the Control role's optional: the field shows its placeholder,
+    // None, not the Control role's optional: the field shows its placeholder or value,
     // and a label would be parsed and dropped.
     label: "none",
     children: false,
     props: {
       placeholder: PLACEHOLDER,
+      value: FIELD_VALUE,
       // underline: a label-over-line field, as in ecommerce/06's payment form.
       variant: {
         enum: ["default", "underline"],
@@ -378,7 +389,7 @@ const registry = {
     },
     render: (n, kids, ctx) => {
       const variant = n.props.variant === "underline" ? " input-underline" : "";
-      return `<div class="input${variant}">${ctx.esc(n.props.placeholder ?? "")}</div>`;
+      return `<div class="input${variant}${filledClass(n.props)}">${ctx.esc(fieldText(n.props))}</div>`;
     },
   },
 
@@ -495,16 +506,17 @@ const registry = {
   search: {
     role: "control",
     doc: "A search field. Use `input` for any other text field.",
-    // None, as for `input`: the field shows its placeholder.
+    // None, as for `input`: the field shows its placeholder or value.
     label: "none",
     children: false,
     props: {
       placeholder: PLACEHOLDER,
+      value: FIELD_VALUE,
       icon: { type: "string", doc: `An icon at the field's end, ${ICON_NAMES}.`, unset: "no icon" },
     },
     render: (n, kids, ctx) => {
       const icon = n.props.icon ? ctx.icon(n.props.icon) : "";
-      return `<div class="input search"><span>${ctx.esc(n.props.placeholder ?? "")}</span>${icon}</div>`;
+      return `<div class="input search${filledClass(n.props)}"><span>${ctx.esc(fieldText(n.props))}</span>${icon}</div>`;
     },
   },
 
