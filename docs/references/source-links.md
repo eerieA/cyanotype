@@ -69,3 +69,9 @@ https://dribbble.com/shots/2777994-Site-Flow
 
 site-flows-jason-kreider.webp
 https://dribbble.com/shots/5404213-Site-Flows
+
+adobe-photoshop.jpg
+Personally taken screenshot of Adobe Photoshop's (26.1.0) main window
+
+blender-4.4.jpg
+Personally taken screenshot of Blender's (4.4.0) main window
