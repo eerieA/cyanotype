@@ -6,6 +6,13 @@ A text-based DSL for authoring **static** UI/UX wireframes. Write a concise desc
 
 *Cyanotype* is the photographic process that made blueprints. Like a blueprint, a wireframe here is cheap to make and plainly provisional, so no reader mistakes it for the finished design.
 
+<p align="center">
+<img src="./docs/publishable/preview.jpg" alt="Preview" width="400">
+</p>
+
+**Code example**
+
+As a simple example, this
 ```
 screen "Login" {
     column padded gap:16 {
@@ -24,7 +31,7 @@ screen "Login" {
 
 compiles to a phone-width login card, with its two buttons aligned right and "Sign in" as the primary action.
 
-To try it without installing anything, open the [playground](https://eeriea.github.io/cyanotype/). It compiles the source as you type, and Copy link turns a source into a URL you can paste into an issue or a chat. Its Structure tab outlines the source and describes the type at the caret: what it takes, and what the line you are on writes. Its Graph tab draws each flow as a plain graph of its nodes and edges, without the screens.
+To try it quickly, open the [playground](https://eeriea.github.io/cyanotype/). It compiles the source as you type, and Copy link turns a source into a URL you can paste into an issue or a chat. Its Structure tab outlines the source and describes the type at the caret: what it takes, and what the line you are on writes. Its Graph tab draws each flow as a plain graph of its nodes and edges, without the screens.
 
 ## Quick start
 
