@@ -1,13 +1,11 @@
 # What this DSL must be able to describe
 
-The **scope** document: which UI/UX components and diagram constructs the language
-has to express, derived element-by-element from the reference corpus in
-`docs/references/`. `architecture.md` owns *how* the toolchain is built; this file
-owns *what it has to say*.
+The **scope** document: which UI/UX components and diagram constructs the language has
+to express, derived element-by-element from the reference corpus in `docs/references/`.
+`architecture.md` owns how the toolchain is built; this file owns what it has to say.
 
 Every vocabulary item below traces to at least one reference. If an item has no
-reference, it does not belong here - that is the discipline this document exists to
-enforce.
+reference, it does not belong here. This document exists to enforce that discipline.
 
 ## 1. The genres, and why one language can serve them
 
@@ -15,25 +13,25 @@ The corpus contains two established kinds of artifact, plus game UI, which is a
 wireframe draft in one case (§3.7) and shipped-game screenshots gathered as component
 evidence in the others (§3.9):
 
-**Genre A - screen wireframes.** A single screen's layout and elements.
+**Genre A: screen wireframes.** A single screen's layout and elements.
 `Restaurant-ui-ux/*` (lo-fi and hi-fi of the same screens), `modern-wireframe-design`
-(dashboard), `blogger-finance-dashboard` (dashboard), `Accountability-buddy` (~40 mobile screens),
-`ecommerce-website-wireframe/*` (6 desktop screens), `pet-sitting-app-wireframe/*`
-(8 mobile screens). `ever-accountable-sign-up` (a mobile
+(dashboard), `blogger-finance-dashboard` (dashboard), `Accountability-buddy` (~40 mobile
+screens), `ecommerce-website-wireframe/*` (6 desktop screens),
+`pet-sitting-app-wireframe/*` (8 mobile screens). `ever-accountable-sign-up` (a mobile
 sign-up form, step by step). `adobe-photoshop` and `blender-4.4` are screenshots of
 shipped desktop apps, gathered as evidence for `tree` (§3.4).
 
-**Genre B - screen-flow diagrams.** A graph whose nodes are screens and whose edges
-are user transitions. `mobile-app-ux-journey` (6 named stages, phones as nodes,
-labeled diamond and circle transitions), `HealthMes` (two flows: "Notification" and
-"Screen Map"), `sitemap-by-ed-moss` (hierarchy layout, numbered `1.0`/`2.1.1`
-addressing, a legend).
+**Genre B: screen-flow diagrams.** A graph whose nodes are screens and whose edges are
+user transitions. `mobile-app-ux-journey` (6 named stages, phones as nodes, labeled
+diamond and circle transitions), `HealthMes` (two flows: "Notification" and "Screen
+Map"), `sitemap-by-ed-moss` (hierarchy layout, numbered `1.0`/`2.1.1` addressing, a
+legend).
 
-The decisive observation from the corpus: **in Genre B, every graph node is a Genre A
-wireframe.** Not a labeled box - an actual rendered screen. In `mobile-app-ux-journey`
-each node is a phone containing a real search field, list rows, and toggles; in
-`HealthMes` each node is a watch containing real buttons; in `sitemap-by-ed-moss` each
-node is a miniature page with a real sidebar and content grid.
+**In Genre B, every graph node is a Genre A wireframe.** The node is an actual rendered
+screen, where other tools draw a labeled box. In `mobile-app-ux-journey` each node is a
+phone containing a real search field, list rows, and toggles; in `HealthMes` each node
+is a watch containing real buttons; in `sitemap-by-ed-moss` each node is a miniature
+page with a real sidebar and content grid.
 
 That is why PlantUML, Mermaid, and D2 are awkward at both genres. They offer a graph
 language in which **a node's content is a string**. Genre B needs a graph language in
@@ -63,14 +61,14 @@ flow. Consequences that make the second layer cheap rather than expensive:
 
 - A screen is renderable alone. Genre A is the whole product with Layer 2 absent.
 - A flow containing one screen renders as that screen. No special case.
-- Layer 2 consumes Layer-1 output as **opaque boxes** - it needs each screen's
-  rendered size, never its internals.
+- Layer 2 consumes Layer-1 output as **opaque boxes**: it needs each screen's rendered
+  size, never its internals.
 - Layer 2 adds no component vocabulary. It adds node/edge kinds and a screen
   reference.
 
 ## 2. Non-goals, stated before the inventory
 
-These are settled scope decisions, not deferrals awaiting a champion.
+These are settled scope decisions.
 
 **Not a general-purpose flowchart language.** Genre B is *screen*-flows: the nodes are
 screens a user sees. Business-process notation (swimlanes by actor, system boundaries,
@@ -79,70 +77,69 @@ is not a screen dissolves that advantage and puts us back in Mermaid's territory
 where we would compete badly.
 
 **No per-element visual control.** No `color:`, `font:`, `padding:`, `margin:`,
-`border-radius:` on individual elements. The corpus justifies this: the lo-fi and
-hi-fi Restaurant screens are the *same layout* at two fidelities. What differs is a
-global rendering decision, not per-element authoring. An element says *what it is*
-(`heading`, `button variant:primary`); the renderer decides how it looks. Admitting
-per-element styling makes the DSL a worse CSS and destroys its concision.
+`border-radius:` on individual elements. The corpus justifies this: the lo-fi and hi-fi
+Restaurant screens are the same layout at two fidelities. What differs is a global
+rendering decision, not per-element authoring. An element says what it is (`heading`,
+`button variant:primary`); the renderer decides how it looks. Per-element styling would
+duplicate CSS and cost the DSL its concision.
 
-**The derivability test.** The rule the two non-goals around this one are both
-instances of: *if component identity determines a property, the author does not state
-it.* A `dialogue` gets its tail because it is a `dialogue`; a `frame:phone` gets a bezel
+**The derivability test.** The rule the two non-goals around this one are both instances
+of: *if component identity determines a property, the author does not state it.* A
+`dialogue` gets its tail because it is a `dialogue`; a `frame:phone` gets a bezel
 because it is a phone; a `chart` gets a schematic shape because it is a chart. Applied
 as a standing test on new candidates, it keeps the vocabulary from accreting props the
 registry could have supplied, and it is the mechanism behind §8's claim that
 renderer-derived visual density costs zero source tokens. Its limit: a property that
-varies *between two instances of the same component* is not derivable, which is why
-§3.6's state flags and the size classes below are authored rather than inferred.
+varies between two instances of the same component is not derivable, which is why §3.6's
+state flags and the size classes below are authored rather than inferred.
 
 **No overlap, rotation, or fanning.** `qs-grill-draft/card-phase-01` draws a hand of
 seven playing cards on an arc with negative spacing, and `shop-01` tilts overlapping
 cards and rotates a panel to a diamond. The DSL expresses that hand as a `row` of
-`playingcard`s; how tightly they overlap and at what angle is a render-stage decision, exactly
-like the per-element styling above. A container whose job is z-order and rotation would
-be per-element visual control wearing a layout costume.
+`playingcard`s; how tightly they overlap and at what angle is a render-stage decision,
+exactly like the per-element styling above. A container whose job is z-order and
+rotation would be per-element visual control under another name.
 
-**Fidelity is one knob on the render stage, not vocabulary.** See §5. This
-supersedes the "no theming in v1" non-goal in `architecture.md` §6 - theming is not
-open-ended styling, it is the fidelity axis, and it is in scope as a render-stage
-concern only.
+**Fidelity is one knob on the render stage, not vocabulary.** See §5. This supersedes
+the "no theming in v1" non-goal in `architecture.md` §6. Theming here means the fidelity
+axis, and it is in scope as a render-stage concern only.
 
-**No motion.** Edges in Layer 2 denote *navigation*, not animation.
+**No motion.** Edges in Layer 2 denote navigation, not animation.
 
 **A flow is single-device.** All nodes in one Layer-2 flow share the `frame:` of §3.0,
 and the validator rejects mixing device classes in a flow. Every Genre-B reference is
-single-device - `HealthMes` is captioned "Apple Watch" and both of its flows are watch
-frames throughout, `mobile-app-ux-journey` is all phone, `sitemap` is all page - so the
+single-device (`HealthMes` is captioned "Apple Watch" and both of its flows are watch
+frames throughout, `mobile-app-ux-journey` is all phone, `sitemap` is all page), so the
 corpus gives no instance of a mixed-device flow in either direction. The alternative,
-normalising nodes to a common width, would distort the nodes it rescales: a watch
-screen laid out at desktop width is not a watch screen, and per §1 Layer 2 consumes
-screens as opaque rendered boxes and so cannot relayout them regardless. A real
-mixed-device flow entering the corpus reopens this under the two-sighting rule.
+normalising nodes to a common width, would distort the nodes it rescales: a watch screen
+laid out at desktop width is not a watch screen, and per §1 Layer 2 consumes screens as
+opaque rendered boxes and so cannot relayout them regardless. A real mixed-device flow
+entering the corpus reopens this under the two-sighting rule.
 
-## 3. Layer 1 inventory - screen components
+## 3. Layer 1 inventory: screen components
 
 The inventory started from the eight types the first renderer drew: `screen`,
 `column`, `row`, `box`, `text`, `button`, `input` and `image`. The tables below say
 "shipped" for those, where the other types cite the corpus. The vocabulary as built is
 `src/components/registry.js`, and `docs/dsl-reference.md` documents it.
 
-### 3.0 `screen` - the root
+### 3.0 `screen`: the root
 
 `screen` is shipped, and it is the fifth role in `architecture.md`'s taxonomy rather
 than a container: it is the mandatory root of a Layer-1 document, it does not nest, and
 it is the unit Layer 2 references by name (§4 `step`). Its props are therefore listed
 here rather than mixed into §3.4.
 
-The corpus is not a set of fidelity variants on one canvas - it is four distinct
-**device classes**: `ecommerce/*` desktop, `pet-sitting/*` phone, `iPad mini 8.3`
-tablet (the device is in the filename), `HealthMes` watch. A wireframe DSL that cannot
-say "this is the 375pt-wide one" cannot express the corpus, because canvas width is
-what decides whether a 4-across grid fits at all.
+The corpus covers four distinct **device classes**: `ecommerce/*` desktop,
+`pet-sitting/*` phone, `iPad mini 8.3` tablet (the device is in the filename),
+`HealthMes` watch. A wireframe DSL that cannot say "this is the 375pt-wide one" cannot
+express the corpus, because canvas width is what decides whether a 4-across grid fits at
+all.
 
 | Prop | Meaning | Evidence |
 |---|---|---|
-| `frame:` | device class - `desktop` / `tablet` / `phone` / `watch`. Expands to canvas dimensions *and* selects a bezel | phone (`mobile-app-ux-journey`, `pet-sitting/*`), watch (`HealthMes`), page (`sitemap`), tablet (`iPad mini 8.3`), desktop (`ecommerce/*`, `modern-wireframe-design`) |
-| `size:` | explicit `WIDTHxHEIGHT` escape hatch; no bezel drawn | no corpus sighting - present so an unlisted canvas is expressible without adding a preset |
+| `frame:` | device class: `desktop` / `tablet` / `phone` / `watch`. Expands to canvas dimensions and selects a bezel | phone (`mobile-app-ux-journey`, `pet-sitting/*`), watch (`HealthMes`), page (`sitemap`), tablet (`iPad mini 8.3`), desktop (`ecommerce/*`, `modern-wireframe-design`) |
+| `size:` | explicit `WIDTHxHEIGHT` escape hatch; no bezel drawn | no corpus sighting; present so an unlisted canvas is expressible without adding a preset |
 | `statusbar` | draw the clock/signal/wifi/battery strip | `pet-sitting/02`–`08`, on every mobile screen |
 
 ```
@@ -153,26 +150,26 @@ screen "Rings" frame:watch               # 184x224
 screen "Kiosk" size:1920x1080            # explicit, no bezel
 ```
 
-`frame:` and `size:` are mutually exclusive - the validator rejects both on one screen.
-Presets exist because the four device classes cover every reference in the corpus and
-an author asking for "the mobile one" should not have to recall 375x812; one prop
-carries both dimensions and bezel because neither alone is enough (`frame:phone` gives
-the renderer no width, a bare width gives it no bezel).
+`frame:` and `size:` are mutually exclusive, and the validator rejects both on one
+screen. Presets exist because the four device classes cover every reference in the
+corpus and an author asking for "the mobile one" should not have to recall 375x812; one
+prop carries both dimensions and bezel because neither alone is enough (`frame:phone`
+gives the renderer no width, a bare width gives it no bezel).
 
-Height defaults to *as tall as its content*. The dimension in a preset is a starting
+Height defaults to as tall as its content. The dimension in a preset is a starting
 canvas, not a viewport clip: `Accountability-buddy` and `ecommerce/*` screens are long
 scrolls, and clipping them at 900px would truncate the reference.
 
-Two deliberate omissions. **No `ratio:`** - wireframe layout is driven by absolute
-width, and an aspect ratio cannot answer the question the renderer is asking. **No
-responsive breakpoints** - one screen, one width; a page needed at two widths is two
+Two deliberate omissions. **No `ratio:`**, because wireframe layout is driven by
+absolute width, and an aspect ratio cannot answer the question the renderer is asking.
+**No responsive breakpoints**: one screen, one width; a page needed at two widths is two
 `screen`s, which is how the corpus does it too.
 
-#### `anchor:` - the one escape from document flow
+#### `anchor:`: the one escape from document flow
 
 | Prop | Meaning | Evidence |
 |---|---|---|
-| `anchor:` | pin a *direct child of `screen`* to one of nine viewport positions - `top-left` … `bottom-right`, `center` | `qs-grill-draft/card-phase-*` HUD top-left, hand of cards bottom, deck bottom-right |
+| `anchor:` | pin a direct child of `screen` to one of nine viewport positions: `top-left` … `bottom-right`, `center` | `qs-grill-draft/card-phase-*` HUD top-left, hand of cards bottom, deck bottom-right |
 
 Every other reference in the corpus is a document-flow layout, and `qs-grill-draft` is
 the first that is not: its HUD, hand and deck are pinned to the viewport over a scene of
@@ -181,10 +178,10 @@ art (the customer, the table, the dish), and no §3.1 container places a child a
 This is the closest thing in this document to per-element positioning, and it is
 admitted where `padding:` is not because **anchoring is structural role, not
 appearance.** "This is the persistent HUD" and "this is the deck you always draw from"
-are facts about what a region *is*, the same kind of fact `frame:` records, and a
+are facts about what a region is, the same kind of fact `frame:` records, and a
 wireframe that cannot say them is describing a different screen. Padding says only how
-something looks. The nine values are a closed vocabulary, not coordinates or offsets,
-so the renderer never has to solve a layout problem.
+something looks. The nine values are a closed vocabulary, not coordinates or offsets, so
+the renderer never has to solve a layout problem.
 
 Restricted to direct children of `screen` deliberately. Anchoring inside an arbitrary
 container reintroduces a containing-block question the browser box model would have to
@@ -199,10 +196,10 @@ stacks them in that order. Within a layer, what lies on something is its child, 
 container's children are drawn over it: the played cards sit on the dish, so they nest
 in it. Elements that do not overlap need no order, so a `z:` prop has nothing to say.
 
-A full-width bar at the top or bottom of a screen does not need `anchor:` either, and
-the two that once stood as its evidence were withdrawn for that reason. `ecommerce/*`'s
-promo strip is the screen's first child, so document flow already puts it at the top;
-`pet-sitting/*`'s tab bar is a `bottomnav`, placed by its identity (§3.4).
+A full-width bar at the top or bottom of a screen does not need `anchor:` either.
+`ecommerce/*`'s promo strip is the screen's first child, so document flow already puts
+it at the top; `pet-sitting/*`'s tab bar is a `bottomnav`, placed by its identity
+(§3.4).
 
 ### 3.1 Containers
 
@@ -214,7 +211,7 @@ promo strip is the screen's first child, so document flow already puts it at the
 | `grid` | `Restaurant/Menu` 4-across item grid; `iPad mini 8.3` category row; `modern-wireframe-design` 4-across KPI row; `ecommerce/02` 4×4 product grid; `pet-sitting/03` 3-across sitter grid |
 | `scroll` | `Accountability-buddy` long lists; `low-fidelity-wireframe-flow` tables |
 | `section` | `iPad mini 8.3` and `Restaurant/Menu` alternate full-width bands ("View Our Menu", "Chef Recommended"); `ecommerce/01home` alternating bands ("Just in!", "Love our tea?", "Try our bestsellers") |
-| `footer` | `ecommerce/*` - newsletter sign-up, logo, and "Help" / "Other" link columns, on all six screens; `iPad mini 8.3` footer nav |
+| `footer` | `ecommerce/*`: newsletter sign-up, logo, and "Help" / "Other" link columns, on all six screens; `iPad mini 8.3` footer nav |
 | `columns` | `modern-wireframe-design` sidebar + main; `low-fidelity-wireframe-flow` left rail + content; `ecommerce/03` filter rail + product area |
 
 `grid` earns a place over nesting rows-in-columns because the corpus's most repeated
@@ -222,14 +219,14 @@ layout is an N-across wrapping card grid, and expressing that as manual rows for
 the author to hand-assign items to rows. The column count is `cols:` (`grid cols:3`);
 children fill it left to right and wrap.
 
-`columns` is the opposite case, which is why it is a separate type rather than a prop
-on `grid`. A grid's children are interchangeable and wrap; a page skeleton's columns
-hold *different* content and the author assigns it deliberately, so the hand-assignment
-`grid` exists to avoid is the point here. Its column count is the number of its
-children, so it takes no `cols:`; each child's width is its `span:` (§3.8) as a share
-of the spans' total, and a child without one spans 1. A `columns` holding
-`heading span:2` and `image span:3` is two columns, two fifths and three fifths wide.
-Per-column styling is not a prop (§2).
+`columns` is the opposite case, which is why it is a separate type rather than a prop on
+`grid`. A grid's children are interchangeable and wrap; a page skeleton's columns hold
+different content and the author assigns it deliberately, so the hand-assignment `grid`
+exists to avoid is the point here. Its column count is the number of its children, so it
+takes no `cols:`; each child's width is its `span:` (§3.8) as a share of the spans'
+total, and a child without one spans 1. A `columns` holding `heading span:2` and `image
+span:3` is two columns, two fifths and three fifths wide. Per-column styling is not a
+prop (§2).
 
 `footer` is a container rather than a §3.4 composite, because its contents vary: the
 `ecommerce/*` footer holds a sign-up field, a logo and two link columns, and `iPad
@@ -243,12 +240,12 @@ with (`gap:`, `padded`, `pad:`, `align:`, `justify:`), because they lay out thei
 children the same way. `card-phase-03`'s HUD is a `card gap:8`.
 
 `row` takes a **`fill`** flag: its children divide the row evenly instead of
-shrink-wrapping their content. Every bar in the corpus is built this way -
-`pet-sitting/02`–`08`'s four tabs span the screen, as do `ecommerce/*`'s nav links -
-and a row of shrink-wrapped buttons leaves trailing empty space that reads as a
-layout error. It is opt-in because an action row wants the opposite: `justify:flex-end`
-needs its buttons shrink-wrapped to have anything to align. A label too long for its
-share is truncated by the renderer, which is why §3.8's container type scale matters.
+shrink-wrapping their content. Every bar in the corpus is built this way
+(`pet-sitting/02`–`08`'s four tabs span the screen, as do `ecommerce/*`'s nav links),
+and a row of shrink-wrapped buttons leaves trailing empty space that reads as a layout
+error. It is opt-in because an action row wants the opposite: `justify:flex-end` needs
+its buttons shrink-wrapped to have anything to align. A label too long for its share is
+truncated by the renderer, which is why §3.8's container type scale matters.
 
 ### 3.2 Displays (static leaves)
 
@@ -256,21 +253,21 @@ share is truncated by the renderer, which is why §3.8's container type scale ma
 |---|---|
 | `text` | shipped |
 | `heading` | `iPad mini 8.3` "View Our Menu"; `ecommerce/01home` "Just in!"; `pet-sitting/03` "Top rated". Distinct from `text size:xl` because a heading is semantic, and fidelity rendering treats it differently |
-| `image` | shipped - corpus renders these as X-crossed grey boxes (`iPad mini 8.3`, `Restaurant/Menu`) or plain grey fills (`ecommerce/*`, `pet-sitting/*`) |
+| `image` | shipped; the corpus renders these as X-crossed grey boxes (`iPad mini 8.3`, `Restaurant/Menu`) or plain grey fills (`ecommerce/*`, `pet-sitting/*`) |
 | `icon` | `modern-wireframe-design` sidebar/KPI icons; `HealthMes` social icons; `pet-sitting/02` tabbar + card glyphs; `ecommerce/01home` subscription-benefit icons |
 | `divider` | `modern-wireframe-design` sidebar "Main Menus"/"Others" separator |
 | `badge` | `modern-wireframe-design` status pills ("Under Review", "Active", "Pending"); `low-fidelity-wireframe-flow` counts; `ecommerce/02` price pills ("$15"); `ecommerce/01home` "NEW PRODUCT" circle; `blogger-finance-dashboard` trend pills ("↗ 20%", "↙ 8%") |
 | `avatar` | `modern-wireframe-design` header; `Accountability-buddy` member lists; `low-fidelity-wireframe-flow` user rows; `pet-sitting/03` sitter circles; `pet-sitting/07` reviewer circles; `blogger-finance-dashboard` header |
-| `chart` | `modern-wireframe-design` bar/line, and a donut splitting "Registered User" into Job Seeker / Employer; `low-fidelity-wireframe-flow` sparkline/pie; `Accountability-buddy` progress rings; `blogger-finance-dashboard` all four kinds in one screen - "Expenditure" donut with a "Total Value 83%" readout, "Income Cources" bars with a "2,313" callout, "Monthly income" area line with a "$574" point callout and month axis, a sparkline in the Visitors tile - each with a legend |
-| `placeholder` | `Accountability-buddy` onboarding illustrations - a deliberate "art goes here" block, distinct from `image`. Also `pet-sitting/01` logo circle, `ecommerce/*` "Logo" box |
+| `chart` | `modern-wireframe-design` bar/line, and a donut splitting "Registered User" into Job Seeker / Employer; `low-fidelity-wireframe-flow` sparkline/pie; `Accountability-buddy` progress rings; `blogger-finance-dashboard` all four kinds in one screen: "Expenditure" donut with a "Total Value 83%" readout, "Income Cources" bars with a "2,313" callout, "Monthly income" area line with a "$574" point callout and month axis, a sparkline in the Visitors tile, each with a legend |
+| `placeholder` | `Accountability-buddy` onboarding illustrations, a deliberate "art goes here" block, distinct from `image`. Also `pet-sitting/01` logo circle, `ecommerce/*` "Logo" box |
 | `rating` | `ecommerce/04product-details` 5 stars + "483 Reviews"; `pet-sitting/03` star + "4,9/5" + "(1,204 reviews)". Two independent references, and neither is expressible as icons-in-a-row without the author hand-placing five glyphs |
-| `dots` | `ecommerce/01home` bestseller carousel indicator; `pet-sitting/04`,`05`,`06` in-card image dots; `Accountability-buddy` onboarding. A position indicator, *not* a carousel - see §3.6 |
-| `progressbar` | `Accountability-buddy` progress rings; `modern-wireframe-design` "Profile Completed 78%" ring; `built-by-buffalo`'s "A FEW STATS" row - five arcs reading 40%/80%/57%/83%/90%, each a numeral in a partial ring over a caption. Promoted by the second sighting; see the `kind:` note below |
+| `dots` | `ecommerce/01home` bestseller carousel indicator; `pet-sitting/04`,`05`,`06` in-card image dots; `Accountability-buddy` onboarding. A position indicator, not a carousel (see §3.6) |
+| `progressbar` | `Accountability-buddy` progress rings; `modern-wireframe-design` "Profile Completed 78%" ring; `built-by-buffalo`'s "A FEW STATS" row: five arcs reading 40%/80%/57%/83%/90%, each a numeral in a partial ring over a caption. Promoted by the second sighting; see the `kind:` note below |
 
 `chart` is a **single type with a `kind:` prop** (`bar`/`line`/`donut`/`spark`), not
-four types, and it renders as a schematic shape - never real data. A wireframe states
-"a bar chart lives here"; it does not plot. This is the one place where refusing to
-model data keeps a whole category cheap.
+four types, and it renders as a schematic shape, never real data. A wireframe states "a
+bar chart lives here"; it does not plot. This is the one place where refusing to model
+data keeps a whole category cheap.
 
 What a chart's author does write is its **text**. Both dashboards in the corpus label
 their charts the same three ways, a legend naming the series, labels along the axis, and
@@ -288,13 +285,13 @@ string: its entries are labels the renderer places in order and computes nothing
 which keeps it on the near side of §3.5's line against data.
 
 `progressbar` is a type rather than a fifth `chart kind:`. A donut chart shows a
-*composition*: several series summing to a whole, schematic because §3.2 refuses to
-plot. A progress indicator shows **one proportion of one thing**, and that single value
-is the entire content, so an author writing `progressbar value:40` has said everything
-the component says. Both of its sightings carry that value visibly
-(`built-by-buffalo`'s percentage numerals, `Accountability-buddy`'s rings), which is what
-makes `value:` an authored prop here and a plotted series there. It takes a
-`kind:bar`/`ring` prop for the shape, on the same reasoning that gives `chart` one.
+composition: several series summing to a whole, schematic because §3.2 refuses to plot.
+A progress indicator shows **one proportion of one thing**, and that single value is the
+entire content, so an author writing `progressbar value:40` has said everything the
+component says. Both of its sightings carry that value visibly (`built-by-buffalo`'s
+percentage numerals, `Accountability-buddy`'s rings), which is what makes `value:` an
+authored prop here and a plotted series there. It takes a `kind:bar`/`ring` prop for the
+shape, on the same reasoning that gives `chart` one.
 
 It also takes `chart`'s optional `legend:`, naming the two parts of the fill.
 `modern-wireframe-design`'s ring keys its grey track "In Progress" and its dark fill
@@ -322,10 +319,10 @@ Writing it as a `row` of five shape glyphs was rejected: it is the hand-placemen
 evidence row above names, it would need a per-glyph fill colour that §2 refuses, and
 the stars follow from the identity under §2's derivability test.
 
-What `rating` and `progressbar` do share - a single value drawn as a partial fill - is
+What `rating` and `progressbar` do share (a single value drawn as a partial fill) is
 shared in the renderer, as one drawing routine both call, not in the vocabulary. No
-reference draws a bare geometric shape as content, so a basic-shape type has no
-sighting to stand on.
+reference draws a bare geometric shape as content, so a basic-shape type has no sighting
+to stand on.
 
 **An icon is named, from an open set.** The name is the label of an `icon` leaf, and
 an `icon:` prop on the types that carry one:
@@ -349,15 +346,15 @@ grows with the screens written, and is render-stage data, not vocabulary.
 
 | Type | Evidence |
 |---|---|
-| `input` | shipped. Needs an `underline` variant - `ecommerce/06purchase` renders its whole payment form as label-over-underline fields, versus boxed fields elsewhere. Takes a `value:`, as `search` does; see below |
+| `input` | shipped. Needs an `underline` variant: `ecommerce/06purchase` renders its whole payment form as label-over-underline fields, versus boxed fields elsewhere. Takes a `value:`, as `search` does; see below |
 | `button` | shipped (`variant:primary` for the filled dark/orange CTAs throughout) |
-| `search` | `iPad mini 8.3`; `modern-wireframe-design`; `low-fidelity-wireframe-flow`; `mobile-app-ux-journey`; `ecommerce/*` header ("Search product"); `pet-sitting/*` ("Enter your location", with a trailing pin icon); `blogger-finance-dashboard` header - frequent enough to beat `input placeholder:"Search…"` |
+| `search` | `iPad mini 8.3`; `modern-wireframe-design`; `low-fidelity-wireframe-flow`; `mobile-app-ux-journey`; `ecommerce/*` header ("Search product"); `pet-sitting/*` ("Enter your location", with a trailing pin icon); `blogger-finance-dashboard` header; frequent enough to beat `input placeholder:"Search…"` |
 | `select` | `modern-wireframe-design` "Yearly ⌄"/"Monthly ⌄"; `Accountability-buddy` sign-up dropdowns; `ecommerce/03` filter dropdowns ("Tea type ⌄"); `blogger-finance-dashboard` "Month View ⌄" |
-| `checkbox` | `low-fidelity-wireframe-flow` task lists; `Accountability-buddy` feedback form; `ecommerce/03` "Caffeinated"/"Decaffeinated"; `ecommerce/05` gift/newsletter opt-ins - the latter shows one checked and one unchecked, so a `checked` flag is required |
+| `checkbox` | `low-fidelity-wireframe-flow` task lists; `Accountability-buddy` feedback form; `ecommerce/03` "Caffeinated"/"Decaffeinated"; `ecommerce/05` gift/newsletter opt-ins; the latter shows one checked and one unchecked, so a `checked` flag is required |
 | `radio` | `Accountability-buddy` feedback ("Very Satisfied" …); `ecommerce/06purchase` shipping method + payment option, each a filled dot in a bordered full-width row |
 | `toggle` | `mobile-app-ux-journey`'s toggle switches, drawn in its yellow circles; `Accountability-buddy` settings |
 | `link` | `Restaurant/Menu` "Read more"; `modern-wireframe-design` "Sell all"; `iPad mini 8.3` footer nav; `ecommerce/*` footer columns; `pet-sitting/03` "View all"; `pet-sitting/04` "View more" |
-| `chip` | `ecommerce/02`,`03` tea-type filter row (one selected); `pet-sitting/04`,`05` pet-type row (one selected); `pet-sitting/06`,`07` attribute tags ("Junior", "Loves company"); `ecommerce/04` variant selector ("Loose leaf tea" / "Tea bags", one selected). Four independent references and the corpus's most common selection control after `button` - needs a `selected` flag |
+| `chip` | `ecommerce/02`,`03` tea-type filter row (one selected); `pet-sitting/04`,`05` pet-type row (one selected); `pet-sitting/06`,`07` attribute tags ("Junior", "Loves company"); `ecommerce/04` variant selector ("Loose leaf tea" / "Tea bags", one selected). Four independent references and the corpus's most common selection control after `button`; needs a `selected` flag |
 | `stepper` | `ecommerce/04product-details` "− 1 +" quantity; `ecommerce/05shopping-basket` "Quantity: − +". Second sighting promotes it out of the excluded list |
 
 A field's `placeholder:` is the hint it shows while empty, and its `value:` is what the
@@ -376,22 +373,22 @@ where a wireframe DSL becomes verbose enough to lose to a drawing tool.
 
 | Type | Evidence |
 |---|---|
-| `field` | label + control - the single most repeated wireframe pattern, and the first composite `architecture.md` §2 scoped. `ecommerce/06purchase` is five stacked fields |
-| `navbar` | `iPad mini 8.3` top nav; `modern-wireframe-design` header; `ecommerce/*` (logo + nav links + search, with the active link underlined - needs an `active` marker) |
-| `appbar` | `pet-sitting/02`–`08` - back arrow + centred title, on every mobile screen. Distinct from `navbar`: mobile back-navigation, not site-wide links. `ecommerce/05`,`06` show the same idea as a standalone "‹ Back" |
+| `field` | label + control; the single most repeated wireframe pattern, and the first composite `architecture.md` §2 scoped. `ecommerce/06purchase` is five stacked fields |
+| `navbar` | `iPad mini 8.3` top nav; `modern-wireframe-design` header; `ecommerce/*` (logo + nav links + search, with the active link underlined, which needs an `active` marker) |
+| `appbar` | `pet-sitting/02`–`08`: back arrow + centred title, on every mobile screen. Distinct from `navbar`: mobile back-navigation, not site-wide links. `ecommerce/05`,`06` show the same idea as a standalone "‹ Back" |
 | `sidebar` | `modern-wireframe-design` "Main Menus / Others" nav; `low-fidelity-wireframe-flow` left rail; `blogger-finance-dashboard` "Menu / Other" nav |
-| `bottomnav` | `Accountability-buddy` bottom tabs; `pet-sitting/02`–`08` HOME/PETS/SITTERS/SETTINGS with one active - confirms an `active` marker. Its items are `tab`s; see below |
+| `bottomnav` | `Accountability-buddy` bottom tabs; `pet-sitting/02`–`08` HOME/PETS/SITTERS/SETTINGS with one active, which confirms an `active` marker. Its items are `tab`s; see below |
 | `listitem` | `HealthMes` message rows; `modern-wireframe-design` job posts; `Accountability-buddy` challenge rows; `pet-sitting/07` review rows (avatar + name + title + body) |
-| `table` | `low-fidelity-wireframe-flow` sales table; `modern-wireframe-design` applications/funnels tables. Needs column headers + repeated rows - the single most awkward thing to express with `row`/`column` by hand |
-| `stattile` | `modern-wireframe-design` "Active Jobs 24" and the funnel KPI row - icon + label + number; `blogger-finance-dashboard` follower tiles ("Instagram 56.830 Follower" with a trend `badge`) and the "This Month's Target 20.985K" tiles |
-| `accordion` | `ecommerce/02`,`03` filter panel - stacked collapsible groups, and `03` shows "Caffeine" expanded with checkbox children while its siblings stay collapsed. Needs an `open` flag; the collapsed/expanded pair across two screens is exactly the state a wireframe exists to communicate |
-| `tree` | `adobe-photoshop` Layers panel - groups nested three deep, some open and some closed, the current layer ("horns") on a filled row; `blender-4.4` Outliner - collections holding objects holding their data, with an icon per kind of object |
+| `table` | `low-fidelity-wireframe-flow` sales table; `modern-wireframe-design` applications/funnels tables. Needs column headers + repeated rows, the single most awkward thing to express with `row`/`column` by hand |
+| `stattile` | `modern-wireframe-design` "Active Jobs 24" and the funnel KPI row: icon + label + number; `blogger-finance-dashboard` follower tiles ("Instagram 56.830 Follower" with a trend `badge`) and the "This Month's Target 20.985K" tiles |
+| `accordion` | `ecommerce/02`,`03` filter panel: stacked collapsible groups, and `03` shows "Caffeine" expanded with checkbox children while its siblings stay collapsed. Needs an `open` flag; the collapsed/expanded pair across two screens is exactly the state a wireframe exists to communicate |
+| `tree` | `adobe-photoshop` Layers panel: groups nested three deep, some open and some closed, the current layer ("horns") on a filled row; `blender-4.4` Outliner: collections holding objects holding their data, with an icon per kind of object |
 | `banner` | `ecommerce/*` top promo strip ("For free shipping…", on all 6 screens); `modern-wireframe-design` trial notice; `pet-sitting/03`–`05` "Want to become pet sitter? / Join!" |
 | `breadcrumb` | `ecommerce/04product-details` "Home › All products › Green Tea"; `low-fidelity-wireframe-flow` "🏠 › Sales". Second sighting promotes it out of the excluded list |
 | `modal` | `sitemap-by-ed-moss` legend names "MODAL WINDOW" as a first-class kind; `Accountability-buddy` share sheet; `modern-wireframe-design` row context menu |
 | `dialogue` | speaker + prose. `qs-grill-draft/shop-01` "You're buying that…?" beside the Vendor panel; `narrative-phase-02` "Is it…?", `-04` "I agree. That must be it.", `-05` three stacked lines; `HealthMes` message rows are the same shape without a game frame |
 | `toast` | transient unattached feedback, no speaker; one event, one or more lines. `qs-grill-draft/card-phase-03` "[Cookware 03] +10 FP / [Cookware01] +5 FP" floating over the hand, raised by the game and gone after a few seconds, and the same frame's blue tally bullets ("Tallying 232 FP !", "Pref cond *[metallic]* is hit!") |
-| `radialmenu` | ring of items, one selected, with a readout naming the selection. `samsung-centerstage-menu` - eight icon+label sectors, a centre dismiss control, `Back`/`Home`/`Help` on an inner ring; `Dishonored-radial-menu` - twelve items, count `badge`s per item, the selection's name and count in the hub; `Fortnite-radial-menu` - six icon sectors under a "QUICK CHAT" title, selected sector highlighted, its label "NEED WEAPON" below the ring and the hub empty |
+| `radialmenu` | ring of items, one selected, with a readout naming the selection. `samsung-centerstage-menu`: eight icon+label sectors, a centre dismiss control, `Back`/`Home`/`Help` on an inner ring; `Dishonored-radial-menu`: twelve items, count `badge`s per item, the selection's name and count in the hub; `Fortnite-radial-menu`: six icon sectors under a "QUICK CHAT" title, selected sector highlighted, its label "NEED WEAPON" below the ring and the hub empty |
 
 `field` is a label and **at most one child**, the control or value the label names:
 
@@ -462,14 +459,14 @@ speaker-plus-body every time is the verbosity that sends an author to a drawing 
 is not game-specific (a chat bubble is the same composite), and the speaker label is
 what distinguishes it from a `card` holding two `text`s.
 
-`bottomnav` is named for its position because the position is part of what it is.
-A bar of tabs is three different components depending on where it sits: across the
-top of an app it is `navbar`, down the side it is `sidebar`, and pinned to the bottom
-it is this. The neutral name `tabbar` invited exactly that confusion, and the first
-draft of this table cited `low-fidelity-wireframe-flow`'s tab strip as a sighting
-of it. By §2's derivability test the pinning follows from the identity, so a
-`bottomnav` takes no `anchor:`: it sits at the bottom of the screen because it is a
-`bottomnav`, as `statusbar` sits at the top.
+`bottomnav` is named for its position because the position is part of what it is. A bar
+of tabs is three different components depending on where it sits: across the top of an
+app it is `navbar`, down the side it is `sidebar`, and pinned to the bottom it is this.
+The neutral name `tabbar` invites that confusion: `low-fidelity-wireframe-flow`'s tab
+strip, which sits in document flow, could be taken for a sighting of it. By §2's
+derivability test the pinning follows from the identity, so a `bottomnav` takes no
+`anchor:`: it sits at the bottom of the screen because it is a `bottomnav`, as
+`statusbar` sits at the top.
 
 Its items are a `tab` type rather than `button`s, on the reasoning §3.6 gives for
 `chip`: `active` belongs to a tab, and as a `button` prop it would be accepted on
@@ -492,31 +489,32 @@ flow leaves the bar out rather than invent names for it, a fidelity loss against
 reference. A second sighting makes the label optional where `icon:` is given.
 (`Accountability-buddy`'s tabs carry labels under their icons, so it is not one.)
 
-`toast` and `dialogue` stay separate because a dialogue is *attributed*. A toast has no
+`toast` and `dialogue` stay separate because a dialogue is attributed. A toast has no
 speaker and belongs to no character; it reports that something happened. Merging them
 would put an empty speaker slot on every notification in the corpus.
 
 A toast is a container of `text` lines rather than a labelled leaf, because a toast is
-one event and an event can carry several lines: the Cookware box's two awards appear
-and disappear together, so they are one toast. That it is drawn as a box and the tally
-as bare bullets is appearance. Where a toast sits is not authored, unless it belongs
-with what raised it. Written directly under `screen`, a toast is unattached: the
-renderer stacks a screen's toasts in source order in one column at the canvas's right
-edge, over everything else, as `card-phase-03` floats its tally. Written inside another
-element's group, it is drawn there, beside what raised it: `card-phase-03`'s cookware
-bonuses come from cards in the deck, so that toast is grouped with the Deck button, and
-the relationship is stated by the source's structure rather than by a placement prop. How long a toast stays is behaviour, which §2's "No
-motion" keeps out of the source; the wireframe draws the frame in which it is visible.
+one event and an event can carry several lines: the Cookware box's two awards appear and
+disappear together, so they are one toast. That it is drawn as a box and the tally as
+bare bullets is appearance. Where a toast sits is not authored, unless it belongs with
+what raised it. Written directly under `screen`, a toast is unattached: the renderer
+stacks a screen's toasts in source order in one column at the canvas's right edge, over
+everything else, as `card-phase-03` floats its tally. Written inside another element's
+group, it is drawn there, beside what raised it: `card-phase-03`'s cookware bonuses come
+from cards in the deck, so that toast is grouped with the Deck button, and the
+relationship is stated by the source's structure rather than by a placement prop. How
+long a toast stays is behaviour, which §2's "No motion" keeps out of the source; the
+wireframe draws the frame in which it is visible.
 
 `radialmenu` is admitted on structural convergence across domains: an appliance UI and
-two unrelated games arrive at the same composite - a ring of items, one `selected`, and
-a readout naming the selection. Its children are ordinary vocabulary (`icon`, `text`,
+two unrelated games arrive at the same composite: a ring of items, one `selected`, and a
+readout naming the selection. Its children are ordinary vocabulary (`icon`, `text`,
 `badge`) and its selection is §3.6's flag, so what the type contributes is the
-arrangement, and per §2's derivability test the arrangement follows from the identity:
-a `radialmenu` gets a circle because it is one. Per-child `angle:`/`radius:`/`start:`
+arrangement, and per §2's derivability test the arrangement follows from the identity: a
+`radialmenu` gets a circle because it is one. Per-child `angle:`/`radius:`/`start:`
 therefore stays out; that is `padding:` in polar coordinates.
 
-The three references disagree about *where* the selection readout sits: in the hub
+The three references disagree about where the selection readout sits: in the hub
 (`Dishonored`), below the ring with the hub empty (`Fortnite`), or absent in favour of a
 dismiss control (`samsung`). That disagreement makes placement a render-stage decision
 rather than authored. The author says the menu has a selection; the renderer decides
@@ -528,27 +526,26 @@ its items across an inner and an outer ring, and a second reference decides whet
 is a `ring:` prop on children or nesting one `radialmenu` inside another. Until then a
 radial menu has one ring.
 
-`frame` and `statusbar` are props on `screen` rather than composites - see §3.0.
+`frame` and `statusbar` are props on `screen` rather than composites (see §3.0).
 
-Deliberately excluded: `carousel` as a component - see §3.6. (`Restaurant`'s countdown
+Deliberately excluded: `carousel` as a component (see §3.6). (`Restaurant`'s countdown
 blocks are `badge`s in a `row`, not a progress indicator; `progressbar` itself moved to
 §3.2 on its second sighting.)
 
 **The two-sighting rule.** A construct enters the vocabulary when two *independent*
 references show it; one sighting is deferred. The Miro sets promoted `breadcrumb` and
-`stepper` (both listed as excluded in the first draft) and added `chip`, `rating`,
-`accordion`, `banner`, `appbar`, `statusbar`, `dots`. `qs-grill-draft` then added
-`dialogue`, `toast`, `anchor:` and, as an exception, `playingcard`, and deferred one
-candidate - see §3.7.
-The radial/hexagonal references then added `radialmenu` and promoted `progressbar`,
-which this rule had held out when applied retrospectively.
+`stepper` and added `chip`, `rating`, `accordion`, `banner`, `appbar`, `statusbar`,
+`dots`. `qs-grill-draft` then added `dialogue`, `toast`, `anchor:` and, as an exception,
+`playingcard`, and deferred one candidate (see §3.7). The radial/hexagonal references
+then added `radialmenu` and promoted `progressbar`, which this rule had held out when
+applied retrospectively.
 
 ### 3.6 State flags, not new components
 
-The Miro sets are the first references to show the *same* control in two states, and
-that changes what the vocabulary needs. `ecommerce/02` vs `03` differ only in which
-accordion group is open and which chip is selected; `pet-sitting/04` vs `05` differ
-only in the selected chip; `ecommerce/05` shows one checkbox ticked and one not.
+The Miro sets are the first references to show the same control in two states, and that
+changes what the vocabulary needs. `ecommerce/02` vs `03` differ only in which accordion
+group is open and which chip is selected; `pet-sitting/04` vs `05` differ only in the
+selected chip; `ecommerce/05` shows one checkbox ticked and one not.
 
 A wireframe's job includes communicating that state, so these are props on existing
 components, never separate types:
@@ -580,6 +577,9 @@ an accordion group are tempting to write as `button` with a state value
   one group; its children are its expanded content and are drawn only when the group
   is `open`, so toggling a group between two screens changes one flag rather than
   adding and deleting its contents.
+
+Two more rules cover `treeitem`:
+
 - **`closed` is not the opposite of `open` written out.** An item whose children are
   written and which is not `open` is drawn closed, as an accordion is. `closed` is for
   one whose contents are not written: without it, Photoshop's "cat" would look like a
@@ -609,26 +609,26 @@ its toasts show. This is a convention rather than a validator rule, because whet
 screen shows its resting state is the author's intent.
 
 This also settles `carousel`: `ecommerce/01home` and `pet-sitting/04` both draw a
-carousel as *the current frame plus a dots indicator plus a next-arrow* - all three
-already in the vocabulary (`image`/`card`, `dots`, `icon`). A carousel is motion, and
-per §2 the DSL renders the static frame it is showing. No `carousel` type.
+carousel as the current frame plus a dots indicator plus a next-arrow, all three already
+in the vocabulary (`image`/`card`, `dots`, `icon`). A carousel is motion, and per §2 the
+DSL renders the static frame it is showing. No `carousel` type.
 
-### 3.5 Repetition - the one syntax addition Layer 1 needs
+### 3.5 Repetition: the one syntax addition Layer 1 needs
 
 `Restaurant/Menu` contains 32 near-identical item cards. `ecommerce/02tea-selection`
-contains 16 product cards whose only variation is a name and a price;
-`ecommerce/03` repeats 9 cards with the *same* name ("Green Tea") throughout.
-`Accountability-buddy` lists repeat 4–8 rows. `modern-wireframe-design` tables repeat
-data rows. Wireframes are *full of* placeholder repetition, and writing 32 cards by
-hand is the failure mode that sends an author back to Figma.
+contains 16 product cards whose only variation is a name and a price; `ecommerce/03`
+repeats 9 cards with the same name ("Green Tea") throughout. `Accountability-buddy`
+lists repeat 4–8 rows. `modern-wireframe-design` tables repeat data rows. Wireframes are
+full of placeholder repetition, and writing 32 cards by hand is the failure mode that
+sends an author back to Figma.
 
-`ecommerce/03` shows this is repetition and not data: nine cards, one label. The author
-was never expressing nine products.
+`ecommerce/03` shows this is repetition: nine cards, one label. The author was never
+expressing nine products.
 
-Needed: a repeat count on any node - e.g. `card x:8 { … }` - meaning "render this
-subtree N times". It is not a loop over data; there is no data. It is the wireframe
-idiom "and more of these" made explicit, and it applies to Layer 1 broadly rather than
-to one component.
+Needed: a repeat count on any node, e.g. `card x:8 { … }`, meaning "render this subtree
+N times". It is not a loop over data; there is no data. It is the wireframe idiom "and
+more of these" made explicit, and it applies to Layer 1 broadly rather than to one
+component.
 
 **`x:` and written-out copies are not two spellings of one thing.** `card x:9 { … }`
 says the copies are interchangeable; nine written-out cards say they are nine different
@@ -671,7 +671,7 @@ and N identical copies of a whole screen say nothing that one copy does not. Els
 the copies are siblings in the written node's parent, so a rule about the parent holds
 for each of them: `card x:3 span:2` inside `columns` is three children of span 2.
 
-### 3.7 Genre C - game UI, first sighting
+### 3.7 Genre C: game UI, first sighting
 
 `qs-grill-draft/` is a card-game UI draft, and it is the corpus's first artifact that is
 neither a screen wireframe nor a screen-flow diagram. Most of it is already expressible:
@@ -702,25 +702,24 @@ Deferred at one sighting:
 
 | Candidate | Sighting | Promotion trigger |
 |---|---|---|
-| varied-size tile grid | `shop-01`'s unequal pack boxes | a second reference showing *deliberate* unequal tile sizes. Held back because spans (`span:2x1` per child) are per-element layout control returning through the back door |
+| varied-size tile grid | `shop-01`'s unequal pack boxes | a second reference showing *deliberate* unequal tile sizes. Held back because spans (`span:2x1` per child) are per-element layout control, which §2 rules out |
 
-Rejected outright: fanned/rotated/overlapping layout - see §2, it renders as a `row`.
+Rejected outright: fanned/rotated/overlapping layout, which renders as a `row` (see §2).
 
-The genuinely unresolved thing is not a component. `card-phase-01`–`06` and
-`narrative-phase-01`–`05` are one screen at six and five points in a **turn** - same
-composition, different game state, sequence numbered in the filenames.
-`card-phase-05` ("Goes for another 2 rounds") is a time ellipsis, not a screen. That is
-a *temporal* sequence: not navigation, so Layer 2's edges do not describe it, and §2's
-"No motion" currently excludes it. §7 carries it as an open question, because whether
-this DSL describes state progression over time is a scope decision, not a vocabulary
-one.
+What stays unresolved is how to describe a sequence of game states. `card-phase-01`–`06`
+and `narrative-phase-01`–`05` are one screen at six and five points in a **turn**: same
+composition, different game state, sequence numbered in the filenames. `card-phase-05`
+("Goes for another 2 rounds") is a time ellipsis, not a screen. That is a temporal
+sequence: not navigation, so Layer 2's edges do not describe it, and §2's "No motion"
+currently excludes it. §7 carries it as an open question, because whether this DSL
+describes state progression over time is a scope decision.
 
-Where the sequences *are* already served: `narrative-phase-01`–`04` differ only in
+Where the sequences are already served: `narrative-phase-01`–`04` differ only in
 redacted bars going grey → blue and a button label changing, which is the §3.6
 state-flag pattern exactly. Frames of one screen in different states need no new
-vocabulary - only their *ordering* does.
+vocabulary. Only their ordering does.
 
-### 3.8 Size classes - relative magnitude, not measurement
+### 3.8 Size classes: relative magnitude, not measurement
 
 Like §3.6's flags, these are cross-cutting props rather than types. They exist because
 §2 discards the information that layout questions need, and an agent working in the
@@ -733,7 +732,7 @@ source (§8) cannot otherwise ask whether a region dominates its neighbours.
 
 The corpus forces the distinction constantly: `modern-wireframe-design`'s KPI numerals
 against its row labels, `qs-grill-draft`'s `232/800` against the `Hands 1/3` beneath it,
-`ecommerce/01home`'s "Just in!" band heading against its card titles - and for `span:`,
+`ecommerce/01home`'s "Just in!" band heading against its card titles; and for `span:`,
 `modern-wireframe-design`'s narrow sidebar against its wide main area, `ecommerce/03`'s
 filter rail against its product grid.
 
@@ -756,10 +755,10 @@ These are authored rather than derived because they fail §2's derivability test
 stated way: two `text` leaves in one screen differ in magnitude, so component identity
 cannot supply it.
 
-Deliberately *not* included: `sm`/`lg` on containers, *as a statement about the
-container's own size*. A container's size follows from its contents and its `span:`,
-and admitting both would give two mechanisms for one question. If a real reference
-needs a container sized against its siblings, that is a `columns` + `span:` case.
+Deliberately not included: `sm`/`lg` on containers, as a statement about the container's
+own size. A container's size follows from its contents and its `span:`, and admitting
+both would give two mechanisms for one question. If a real reference needs a container
+sized against its siblings, that is a `columns` + `span:` case.
 
 **Open: `size:` on a container as an inherited type scale.** A different meaning of
 the same prop from the one ruled out above. A tab bar's four labels share one type
@@ -789,34 +788,34 @@ spatial UI, and six references were gathered to settle it: `samsung-centerstage-
 `built-by-buffalo-hexagonal-layout`, `the-sequence-game-ui-1`. They resolve in opposite
 directions: the two candidates look alike only until the references are compared.
 
-**Radial: admitted.** Three independent references converging across an appliance and two
-unrelated games - see `radialmenu` in §3.4.
+**Radial: admitted.** Three independent references converging across an appliance and
+two unrelated games (see `radialmenu` in §3.4).
 
-**Hexagonal: one-construct short.** The three hexagonal references have almost nothing
-structurally in common, and under a rule that counts *independent sightings of the same
-construct*, they are not three sightings of one thing:
+**Hexagonal: one sighting, deferred.** The three hexagonal references have almost
+nothing structurally in common, and under a rule that counts independent sightings of
+the same construct, they are not three sightings of one thing:
 
 | Reference | What it actually is | Expressible today as |
 |---|---|---|
-| `honeycomb-layout` | four labeled steps in a staggered strip over a decorative honeycomb *background*; the hexes behind them hold no content | a `row` of four `card`s (or `stattile`s); the honeycomb is §2 appearance |
-| `built-by-buffalo` | ~14 hexagonal tiles of images and labels, staggered across three rows - a portfolio gallery of interchangeable items | nothing; this is the real hex-container case |
+| `honeycomb-layout` | four labeled steps in a staggered strip over a decorative honeycomb background; the hexes behind them hold no content | a `row` of four `card`s (or `stattile`s); the honeycomb is §2 appearance |
+| `built-by-buffalo` | ~14 hexagonal tiles of images and labels, staggered across three rows, a portfolio gallery of interchangeable items | nothing; this is the real hex-container case |
 | `the-sequence-game-ui-1` | a puzzle **board**: hexes at fixed coordinates, some empty, some holding oriented pieces, two labeled `C1`/`C2` cells, a numbered path (1–7) through the cells, plus a piece tray and transport bar | the tray, transport, and counter, yes; the board as a `placeholder` |
 
-So hexagonal *tiling of content* has one sighting, and it is deferred on the ordinary
-rule. Hexagonal *boards* are a different matter; `the-sequence` is kept as the anchor
-that shows where the line falls rather than as a candidate.
+So hexagonal tiling of content has one sighting, and it is deferred on the ordinary
+rule. Hexagonal boards are a different matter; `the-sequence` is kept as the anchor that
+shows where the line falls rather than as a candidate.
 
 | Candidate | Sighting | Promotion trigger |
 |---|---|---|
-| hex tiling | `built-by-buffalo` only | a second reference tiling interchangeable content items in hexagons. Settle then whether it is a type or `grid tiling:hex` - §3.1's grid-versus-`columns` argument points at the prop, since hex tiles are interchangeable and wrap, which is already `grid`'s job, and only the packing differs |
-| hex **board** | `the-sequence-game-ui-1` | likely never. A board's cells carry content and adjacency, not layout: describing that screen needs per-cell occupancy, piece orientation, and path order - a game-state format, not a wireframe. §3.2's `chart` drew this boundary first, and the honest wireframe of a board is a `placeholder`, exactly as a wireframe says a chart lives here without plotting |
+| hex tiling | `built-by-buffalo` only | a second reference tiling interchangeable content items in hexagons. Settle then whether it is a type or `grid tiling:hex`. §3.1's grid-versus-`columns` argument points at the prop, since hex tiles are interchangeable and wrap, which is already `grid`'s job, and only the packing differs |
+| hex **board** | `the-sequence-game-ui-1` | likely never. A board's cells carry content and adjacency, not layout: describing that screen needs per-cell occupancy, piece orientation, and path order, which is a game-state format, not a wireframe. §3.2's `chart` drew this boundary first, and the wireframe of a board is a `placeholder`, exactly as a wireframe says a chart lives here without plotting |
 
-The board case also fails §8 in a way `x:` cannot rescue, and the contrast with §3.5 is-
+The board case also fails §8 in a way `x:` cannot rescue, and the contrast with §3.5 is
 exact: `ecommerce/03` was nine cards under one label, where the author was never
-expressing nine products, whereas a board author *is* expressing each distinct cell.
+expressing nine products, whereas a board author is expressing each distinct cell.
 
 **Spatial UI remains a §2-level scope question, not a component.** Neither radial
-reference is an AR/MR artifact - one is an appliance, one is a flat-screen game - so
+reference is an AR/MR artifact (one is an appliance, one is a flat-screen game), so
 `radialmenu` enters on its own evidence and grants nothing to spatial UI. The original
 motivation there was ergonomic, reachable without precise pointing, which is a claim
 about physical reach that §2 and §8 jointly discard the information to evaluate (§8:
@@ -824,17 +823,17 @@ about physical reach that §2 and §8 jointly discard the information to evaluat
 are depth, world- versus head- versus hand-anchoring, occlusion, and gaze targets; per
 §2's single-device reasoning, a 2D projection of a volumetric layout is no more that
 layout than a watch screen at desktop width is a watch screen. If AR/MR becomes a target
-it arrives as a `frame:` class and a scope decision, driven by references - not as a
+it arrives as a `frame:` class and a scope decision, driven by references, not as a
 component admitted ahead of them.
 
-## 4. Layer 2 inventory - flow constructs
+## 4. Layer 2 inventory: flow constructs
 
 Six node/edge kinds and a screen reference. That is the whole layer.
 
 | Construct | Evidence | Notes |
 |---|---|---|
 | `flow` | all three Genre B refs | the root of a flow document; `HealthMes` has two in one file, so a file holds ≥1 |
-| `stage` | `mobile-app-ux-journey`'s 6 numbered columns ("Onboarding Page", "Primary Stage", … "Post-Planning"); `sitemap`'s "PRIMARY NAVIGATION" / "SECONDARY NAVIGATION" bands | a named, ordered group of steps - also the v1 layout primitive (§6) |
+| `stage` | `mobile-app-ux-journey`'s 6 numbered columns ("Onboarding Page", "Primary Stage", … "Post-Planning"); `sitemap`'s "PRIMARY NAVIGATION" / "SECONDARY NAVIGATION" bands | a named, ordered group of steps; also the v1 layout primitive (§6) |
 | `step` | every phone/watch/page node in all three refs | references a Layer-1 screen by name; carries an id (`1A`, `2B`, `5.6`) and an optional note |
 | `decision` | `mobile-app-ux-journey` diamonds ("SELECT RAIL STATION"); its circles ("TOGGLE BY LINES OR STATIONS", "SEARCH TRAIN LINES") | a branch point; edges out are the labeled options. The circles are decisions too (below) |
 | `terminal` | `sitemap` "External Site" dashed boxes; `mobile-app-ux-journey` "PASS / PAYMENT PORTAL" | flow leaves the system |
@@ -862,23 +861,23 @@ state repeats the screen's back edge, and one state has no edge into it.
 Two further facts the corpus forces:
 
 **Edges may target an element inside a screen, not just the screen.** In
-`mobile-app-ux-journey` and `HealthMes`, arrows originate from a *specific button*
-("Reply with voice" → the Voice Message screen) with a visible dot on that control.
-"This control leads there" is what a screen-flow diagram is *for*, so the reference
-syntax needs to address an element inside a screen. This is the one place Layer 2
-reaches into Layer 1, and it must stay read-only: it addresses an element, it never
-modifies it. An edge names a control by quoting its label, and a region by its
-`name:`; ADR-006 records that choice and the alternatives.
+`mobile-app-ux-journey` and `HealthMes`, arrows originate from a specific button ("Reply
+with voice" → the Voice Message screen) with a visible dot on that control. "This
+control leads there" is what a screen-flow diagram is for, so the reference syntax needs
+to address an element inside a screen. This is the one place Layer 2 reaches into Layer
+1, and it must stay read-only: it addresses an element, it never modifies it. An edge
+names a control by quoting its label, and a region by its `name:`; ADR-006 records that
+choice and the alternatives.
 
-**What may be addressed: any labelled control, as itself, and any named region.** The edge leaves the
-control where the corpus draws its dot, whether the control sits in a stack or along
-a row. Its position is measured by the browser when the flow page loads (ADR-007);
-the routing spike computed positions instead, and could not place a control along a
-row. A control with a neighbour on its right ("BUS" beside "RAIL") leaves by its left
-side and passes under its screen, as `mobile-app-ux-journey` draws it, so the edge
+**What may be addressed: any labelled control, as itself, and any named region.** The
+edge leaves the control where the corpus draws its dot, whether the control sits in a
+stack or along a row. Its position is measured by the browser when the flow page loads
+(ADR-007); the routing spike computed positions instead, and could not place a control
+along a row. A control with a neighbour on its right ("BUS" beside "RAIL") leaves by its
+left side and passes under its screen, as `mobile-app-ux-journey` draws it, so the edge
 does not seem to leave the neighbour. When the target is not below the screen, it leaves
-by its top and passes over the screen, if that crosses less of what the screen draws than
-going right does: a sidebar's search button would otherwise draw its edge over the
+by its top and passes over the screen, if that crosses less of what the screen draws
+than going right does: a sidebar's search button would otherwise draw its edge over the
 document beside it.
 
 A region is left or entered by its side when nothing is beside it there. Otherwise it
@@ -896,10 +895,10 @@ elements with one source. The corpus's addressed list rows (`mobile-app-ux-journ
 
 **Reuse of one screen at many points.** `sitemap` shows `2.0 Content` twice (once as a
 node, once as a return target drawn as a circle) with an explicit "ACCESS VIA 1.0
-Dashboard, 4.0 Calendar" annotation. So a step is a *reference* to a screen, and one
-screen may be referenced by many steps - which the one-way dependency already gives
-us for free. Within one flow, though, a node is defined once (below), so drawing it
-twice is the open question in §7.
+Dashboard, 4.0 Calendar" annotation. So a step is a reference to a screen, and one
+screen may be referenced by many steps, which the one-way dependency already gives us
+for free. Within one flow, though, a node is defined once (below), so drawing it twice
+is the open question in §7.
 
 ### 4.1 How a flow is written
 
@@ -941,13 +940,13 @@ the edge. The source is the parent, so it is never
 written twice.
 
 **A node's label is its name, unique within the flow.** A step's name is the label of
-the screen it shows, and that label is drawn as its caption. `caption:` draws other
-text where the name has to differ. Both targets need it: `HealthMes`'s screens 3 and 4
-are different screens captioned alike, and `mobile-app-ux-journey` draws "SEARCH TRAIN
-LINES" on two decisions that lead to different places. So some names are drawn
-nowhere. ADR-006 counts that as a cost for a container's `name:`, because there it
-puts a flow concern into a screen; here the name lives in the flow. `like:` names the other node,
-to say the two are meant to look alike (§7).
+the screen it shows, and that label is drawn as its caption. `caption:` draws other text
+where the name has to differ. Both targets need it: `HealthMes`'s screens 3 and 4 are
+different screens captioned alike, and `mobile-app-ux-journey` draws "SEARCH TRAIN
+LINES" on two decisions that lead to different places. So some names are drawn nowhere.
+ADR-006 counts that as a cost for a container's `name:`, because there it puts a flow
+concern into a screen; here the name lives in the flow. `like:` names the other node, to
+say the two are meant to look alike (§7).
 
 **The grid is the stages, and rows are counted per column.** A `stage` is a column,
 drawn with its label and `id:` as a header, or with none when it has neither
@@ -984,37 +983,37 @@ edge colours, one per transport mode, are appearance (§2): the decisions' label
 already carry the mode ("BROWSE BY STOPS & BUS ROUTES"), and an author never sets a
 colour.
 
-## 5. Fidelity - one knob, three stops
+## 5. Fidelity: one knob, three stops
 
-The corpus spans a wide fidelity range,-and this is the scope risk that worries me
-more than the two-genre question. `Restaurant-ui-ux` contains the same screens at two
-fidelities; `modern-wireframe-design` implies real type and spacing;
-`sitemap-by-ed-moss` draws its node screens as grey boxes with labels as bars.
+The corpus spans a wide fidelity range, which is a larger scope risk than the two-genre
+question. `Restaurant-ui-ux` contains the same screens at two fidelities;
+`modern-wireframe-design` implies real type and spacing; `sitemap-by-ed-moss` draws its
+node screens as grey boxes with labels as bars.
 
 The resolution: **the same source renders at any fidelity.** Fidelity selects a
 stylesheet at the render stage. It never appears in the AST and never adds vocabulary.
 
 | Stop | Corpus anchor | Rendering |
 |---|---|---|
-| `wire` | `sitemap-by-ed-moss`'s node screens | grey boxes, no real text - labels become bars; the one accent kept, as the sitemap keeps its publish pill. In a flow, screens are drawn as thumbnails while the flow's own text (stage headers, captions, notes, node names) stays real text at full size, as the sitemap's node names do. A thumbnail's scale is per `frame:` preset: a watch, whose canvas is half a phone's, is drawn at twice a phone's scale, as wide as its caption as `HealthMes` draws it. Tablet and desktop take a phone's scale until a flow drawn with one shows what it needs |
+| `wire` | `sitemap-by-ed-moss`'s node screens | grey boxes, no real text (labels become bars); the one accent kept, as the sitemap keeps its publish pill. In a flow, screens are drawn as thumbnails while the flow's own text (stage headers, captions, notes, node names) stays real text at full size, as the sitemap's node names do. A thumbnail's scale is per `frame:` preset: a watch, whose canvas is half a phone's, is drawn at twice a phone's scale, as wide as its caption as `HealthMes` draws it. Tablet and desktop take a phone's scale until a flow drawn with one shows what it needs |
 | `lofi` (default) | `iPad mini 8.3`, `Restaurant/Menu`; `ecommerce/*`, `pet-sitting/*` for images | real text, grey fills, image boxes as plain grey fills naming their content, icons as solid circles, avatars as plain discs, a single unbranded accent; a red suit's red is content, not accent |
 | `mid` | `modern-wireframe-design` | type scale, spacing scale (the padding `padded` and each component stand for; a written `gap:` or `pad:` is the author's and stays), restrained palette, schematic charts; icons, avatars and images drawn as recognisable pictures; the main action and the current choice in a darker accent; three levels of depth, being the page, what is raised on it (cards, tiles, rows) and what floats over it (toasts, anchored cards); device details on the bezel: a home indicator on phone and tablet, window buttons on desktop, whose bar carries no address since `frame:desktop` is any window and not only a browser's |
 
 Each stop answers its own question for an audience. `wire` shows a whole set of flows:
 which screens there are and how they connect. `lofi` shows one journey: what each screen
 says and does. `mid` shows one or two screens closely: what they would be like as a
-product. So `mid` must show what a screen *is* faster than `lofi` does, and a rule that
-only makes it prettier does not belong in it. Heading levels are the same at both,
-since hierarchy is part of what `lofi` has to say.
+product. So `mid` must show what a screen is faster than `lofi` does, and a rule that
+only makes it prettier does not belong in it. Heading levels are the same at both, since
+hierarchy is part of what `lofi` has to say.
 
 `low-fidelity-wireframe-flow` is not a `wire` anchor despite its name: it draws real
 text and numbers on slate fills, which no row above describes.
 
-There is no `hi` stop. High-fidelity visual design - real photography, brand color,
-custom type - is a design-tool job. The `mid` ceiling is the meaning of "moderately
-high fidelity" in scope: it looks *designed*, not *branded*.
+There is no `hi` stop. High-fidelity visual design (real photography, brand color,
+custom type) is a design-tool job. The `mid` ceiling is the meaning of "moderately high
+fidelity" in scope: it looks designed, not branded.
 
-Canvas size is the one thing fidelity does *not* control. `frame:`/`size:` (§3.0) are
+Canvas size is the one thing fidelity does not control. `frame:`/`size:` (§3.0) are
 authored props that reach the AST, because a 375pt screen and a 1440pt screen are
 different wireframes rather than the same wireframe drawn two ways; the bezel those
 props select is drawn by the render stage, and each stop draws it at its own weight.
@@ -1028,25 +1027,24 @@ flow's text stays legible.
 ## 6. What this costs to build
 
 Layer 1 additions are cheap because they are registry entries in the design
-`architecture.md` already specifies - one entry each, feeding validation, rendering,
-and docs. The `x:` repeat count is a parser addition, small and local.
+`architecture.md` already specifies: one entry each, feeding validation, rendering, and
+docs. The `x:` repeat count is a parser addition, small and local.
 
 Layer 2 has one new engineering problem: **Layer 1 leans on the browser's box model,
 and that gives us nothing for arrows between arbitrary boxes.** Edges need absolute
 positions and routed paths. Two ways:
 
-- **Author-placed grid (recommended for v1).** The author declares stages and rows;
-  the renderer places screens on that grid and routes orthogonal arrows. Deterministic,
-  no layout engine, and it matches the corpus - all three Genre B references are built
-  on a visible column grid, and `mobile-app-ux-journey`'s columns are literally named
-  stages. `stage` therefore does double duty: a semantic grouping *and* the layout
-  primitive.
+- **Author-placed grid (recommended for v1).** The author declares stages and rows; the
+  renderer places screens on that grid and routes orthogonal arrows. Deterministic, no
+  layout engine, and it matches the corpus: all three Genre B references are built on a
+  visible column grid, and `mobile-app-ux-journey`'s columns are literally named stages.
+  `stage` therefore does double duty: a semantic grouping and the layout primitive.
 - **Auto-layout.** A graph layout algorithm places nodes. Better for messy graphs,
   substantially more machinery, and a poor fit for a corpus that is already
-  hand-gridded.-
+  hand-gridded.
 
 Sequencing follows from the one-way dependency: **finish Layer 1 first.** Layer 2 is
-cheap *only because* screens are self-contained. Designing both at once is how flow
+cheap only because screens are self-contained. Designing both at once is how flow
 concerns leak into the screen tree and that cheapness is lost.
 
 Two things this section supplies to the build:
@@ -1099,11 +1097,11 @@ first, then `mobile-app-ux-journey`.
   near-identical, merge them behind a prop.
 - **Are temporal sequences in scope?** §3.7's two `qs-grill-draft` sequences are one
   screen at successive points in a turn. The frames themselves need no new vocabulary
-  (§3.6 state flags cover them); what has no home is their *order*. Three ways out:
-  leave it - a sequence is N screens an author names `-01`…`-05`, and the DSL says
-  nothing; extend Layer 2 with a sequence edge kind distinct from navigation, which
-  reopens the §2 "No motion" non-goal; or rule it out as animation and close the
-  question. Unresolved, and it wants a second Genre C reference before committing.
+  (§3.6 state flags cover them); what has no home is their order. Three ways out: leave
+  it, so a sequence is N screens an author names `-01`…`-05`, and the DSL says nothing;
+  extend Layer 2 with a sequence edge kind distinct from navigation, which reopens the
+  §2 "No motion" non-goal; or rule it out as animation and close the question.
+  Unresolved, and it wants a second Genre C reference before committing.
 - **The `mid` fidelity stop has one anchor.** `modern-wireframe-design` is the only
   reference at that level. It is built on that one; a second reference at that level
   revisits its rendering rules. `blogger-finance-dashboard` does not count, being
@@ -1123,27 +1121,26 @@ first, then `mobile-app-ux-journey`.
 ## 8. The machine-workflow objective, and its budget
 
 The preceding sections derive vocabulary from the corpus. This one states the goal that
-vocabulary is *also* accountable to, because a design can satisfy every section above
-and still fail it.
+vocabulary is also accountable to, because a design can satisfy every section above and
+still fail it.
 
 **The objective.** A screen in this DSL should be more structured than an ASCII-art
 wireframe and cheaper than a screenshot, so that token-based machine-assisted workflows
-- an LLM agent reading, writing, and revising designs - can work in the source rather
-than in images.
+(an LLM agent reading, writing, and revising designs) can work in the source rather than
+in images.
 
 The structural half is won by construction: ASCII art has no parse target, so it cannot
 be validated, diffed by component, or queried for what a screen contains. A typed tree
 over a registry vocabulary can be all three, and `chip selected` encodes a fact no
 character grid can.
---
+
 **The budget.** A corpus Genre A screen's source should cost **fewer tokens than a
-screenshot of the same screen** legible enough for an agent to read its labels. A
-screen at or above its screenshot's cost is a scope signal, not a rounding error.
+screenshot of the same screen** legible enough for an agent to read its labels. A screen
+at or above its screenshot's cost is a scope signal.
 
 The budget is a ratio rather than a fixed count because a fixed count depends on which
-tokenizer measures it. An earlier draft set it at 600 tokens, estimated with OpenAI's
-`tiktoken`; Claude's tokenizer counts this syntax about 1.5 times higher. Measured, every
-screen but one passes:
+tokenizer measures it: Claude's counts this syntax about 1.5 times higher than OpenAI's
+`tiktoken`. Measured, every screen but one passes:
 
 | Screen | Canvas | Source | Screenshot | Ratio |
 |---|---|---|---|---|
@@ -1214,24 +1211,25 @@ usage. HealthMes has nine questions: a tenth, on the gesture between screens 3 a
 dropped because the reference contradicts itself there.
 
 Three things the table says. **The text languages are cheap and read well, and these
-questions do not separate them.** Cyanotype, Mermaid and Salt cost within a third of each
-other on the same item and score at or near full marks; Mermaid is the cheapest for
-flows, since it draws no screen layout, which no flow question asked about. **The drawing
-formats cost 8 to 50 times the Cyanotype source and buy no accuracy.** draw.io runs 8 to
-16 times, Figma SVG 12 to 15, Excalidraw 30 to 50, because each element carries its
-position, size and style whether or not it means anything; their misses are misread
-arrows, rows and captions. **The image is the cheapest version and misreads flows:** the journey's
-image missed one of SEARCH's two targets and read the wrong row on 2A.
+questions do not separate them.** Cyanotype, Mermaid and Salt cost within a third of
+each other on the same item and score at or near full marks; Mermaid is the cheapest for
+flows, since it draws no screen layout, which no flow question asked about. **The
+drawing formats cost 8 to 50 times the Cyanotype source and buy no accuracy.** draw.io
+runs 8 to 16 times, Figma SVG 12 to 15, Excalidraw 30 to 50, because each element
+carries its position, size and style whether or not it means anything; their misses are
+misread arrows, rows and captions. **The image is the cheapest version and misreads
+flows:** the journey's image missed one of SEARCH's two targets and read the wrong row
+on 2A.
 
 Cyanotype's one miss is the journey's "which screens are captioned 'Rail Mode Landing'?",
 wrong five times of five: the answer named 5A and 5B, which carry `caption:`, and left
 out 2A, whose caption is its step name. Mermaid, which prints each caption as a subgraph
 title, scored five of five. §7 holds the question it raises.
 
-**What earns the margin.** Not terse syntax - abbreviating keywords or adding
+**What earns the margin.** Terse syntax does not: abbreviating keywords or adding
 punctuation-dense forms trades away the readability that lets an agent write the
 language, and tokenizers do not reward it proportionally. The savings come from what is
-*not said*:
+not said:
 
 - **§2's no-per-element-styling rule is the largest single win.** Every refused
   `color:`/`padding:` is a token never spent, and it is why a screen stays in the
@@ -1247,11 +1245,9 @@ language, and tokenizers do not reward it proportionally. The savings come from 
   about one screen never has to load the flow that references it.
 
 **What the budget does not cover.** A screen whose content is irreducibly visual cannot
-be described more cheaply than shown, and the DSL should not pretend otherwise - §3.2's
-`chart` already concedes this boundary by rendering schematically and never plotting
-data. The honest scope of the claim is *cheaper than an image for structural questions*,
-not *as informative as an image*. Layout questions that need real measurements -
-does this fit, is the CTA above the fold - are ones §2 deliberately discards the
-information to answer. §3.8's size classes win back the relative-magnitude half of that
-at one token per element; the absolute half stays out of reach by design.
----
+be described more cheaply than shown. §3.2's `chart` already concedes this boundary by
+rendering schematically and never plotting data. The claim is *cheaper than an image for
+structural questions*. Layout questions that need real measurements (does this fit, is
+the CTA above the fold) are ones §2 deliberately discards the information to answer.
+§3.8's size classes win back the relative-magnitude half of that at one token per
+element; the absolute half stays out of reach by design.
