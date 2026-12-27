@@ -2,12 +2,19 @@
 // The smoke test: compile every example at every fidelity stop, hold login's
 // markup to its baseline, check each flow page in a headless browser, hold the
 // playground's bundle and built page to the CLI, confirm broken sources fail
-// with their line, and confirm the committed reference is current. Run with
-// `npm test`.
+// with their line, and confirm the committed reference is current.
+//
+//   npm test                    every group
+//   npm test -- edges           one group (GROUPS, below), at every stop it covers
+//   npm test -- edges:wire docs a group at one stop, and another group
+//
+// Each group runs in a process of its own, several at once, and writes into its
+// own folder under build/smoke/, so groups must not read each other's output.
 
-import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { spawn, spawnSync } from "node:child_process";
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { availableParallelism, tmpdir } from "node:os";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { join, basename } from "node:path";
 import { createRequire } from "node:module";
 import vm from "node:vm";
@@ -21,39 +28,58 @@ const { STOPS } = require(join(ROOT, "src", "components", "theme.css.js"));
 const { parse, rootsOf } = require(join(ROOT, "src", "parser.js"));
 const { format, minify } = require(join(ROOT, "src", "format.js"));
 
-// Compile every example, assert the output is non-trivial HTML, and confirm a
-// deliberately-broken source fails loudly.
-function smoke() {
-  const exDir = join(ROOT, "examples");
+const exDir = join(ROOT, "examples");
+const bad = join(BUILD, "_bad.ui"); // where a check writes a source the CLI must refuse
+const missingBrace = 'screen "X" {\n';
+
+// What `npm test` runs, by the name it is asked for. A group in STOP_GROUPS
+// runs once for each fidelity stop.
+const STOP_GROUPS = {
+  pages: checkPages,
+  edges: (stop) => { checkBackEdges(stop); checkRegionEdges(stop); checkTopEdges(stop); checkTreeEdges(stop); },
+  layout: (stop) => { checkParts(stop); checkPanes(stop); checkFields(stop); checkBezels(stop); },
+};
+const GROUPS = {
+  ...Object.fromEntries(Object.entries(STOP_GROUPS).flatMap(([name, check]) =>
+    Object.keys(STOPS).map((stop) => [`${name}:${stop}`, () => check(stop)]))),
+  playground: checkPlayground,
+  views: checkViews,
+  format: checkFormat,
+  errors: checkErrors,
+  names: checkNames,
+  markup: checkMarkup,
+  docs: checkDocs,
+};
+
+// Every example compiles to non-trivial HTML, and a flow's page is measured.
+function checkPages(stop) {
   const examples = readdirSync(exDir).filter((f) => f.endsWith(".ui"));
   if (examples.length === 0) throw new Error("no examples/*.ui found");
+  for (const ex of examples) {
+    const out = compile(join(exDir, ex), undefined, stop);
+    const html = readFileSync(out, "utf8");
+    if (!html.includes("<!doctype html>") || !/class="screen[ "]/.test(html))
+      throw new Error(`${ex} at ${stop}: output missing expected wireframe markup`);
+    console.log(`  ok  ${ex} at ${stop} -> ${out} (${html.length} bytes)`);
+  }
 
   // login's markup is frozen at examples/login.body.html, at
   // every stop: only the stylesheet may differ, so compare <body> alone.
   const baseline = readFileSync(join(exDir, "login.body.html"), "utf8");
-  for (const stop of Object.keys(STOPS)) {
-    for (const ex of examples) {
-      const out = compile(join(exDir, ex), undefined, stop);
-      const html = readFileSync(out, "utf8");
-      if (!html.includes("<!doctype html>") || !/class="screen[ "]/.test(html))
-        throw new Error(`${ex} at ${stop}: output missing expected wireframe markup`);
-      console.log(`  ok  ${ex} at ${stop} -> ${out} (${html.length} bytes)`);
-    }
-    if (body(readFileSync(outName("login.ui", stop, ".html"), "utf8")) !== baseline)
-      throw new Error(`login.ui at ${stop}: <body> differs from examples/login.body.html`);
-    console.log(`  ok  login.ui <body> at ${stop} matches examples/login.body.html`);
-  }
+  if (body(readFileSync(outName("login.ui", stop, ".html"), "utf8")) !== baseline)
+    throw new Error(`login.ui at ${stop}: <body> differs from examples/login.body.html`);
+  console.log(`  ok  login.ui <body> at ${stop} matches examples/login.body.html`);
 
   for (const ex of examples) {
     const source = readFileSync(join(exDir, ex), "utf8");
-    if (!/^flow\b/m.test(source)) continue;
-    for (const stop of Object.keys(STOPS)) checkFlowPage(ex, source, stop);
+    if (/^flow\b/m.test(source)) checkFlowPage(ex, source, stop);
   }
-  for (const stop of Object.keys(STOPS)) { checkBackEdges(stop); checkRegionEdges(stop); checkTopEdges(stop); checkTreeEdges(stop); checkParts(stop); checkPanes(stop); checkFields(stop); }
+}
 
-  // The playground compiles every example as the CLI does: the same HTML byte
-  // for byte, and the same diagnostics. Its parse is the parser's, for the
-  // Structure panel to draw.
+// The playground compiles every example as the CLI does: the same HTML byte
+// for byte, and the same diagnostics. Its parse is the parser's, for the
+// Structure panel to draw.
+function checkPlayground() {
   const playground = loadPlayground();
   for (const [name, source] of Object.entries(playground.examples)) {
     const file = join(exDir, name);
@@ -99,9 +125,6 @@ function smoke() {
     console.log(`  ok  the playground page renders ${name} at ${stop} as the CLI does, outlined in ${expected} rows`);
   }
 
-  checkViews(playground);
-  checkFormat();
-
   // The Graph tab draws every node of every flow as a box and every edge, with
   // no coordinate left unworked: each flow example, then a source whose `to`
   // names no node, which draws a stub. That source does not validate, and the
@@ -117,9 +140,32 @@ function smoke() {
     console.log(`  ok  the Graph tab draws ${name}: ${expected.boxes} boxes, ${expected.edges} edges, ${expected.stubs} stubs`);
   }
 
+  // The playground page lists a broken source's errors as the CLI prints them,
+  // counts them on the Problems tab, and dims the preview: a syntax error,
+  // then an error the validator finds.
+  const broken = {
+    "a missing brace": missingBrace,
+    "a misnamed from:": `screen "A" {\n    button "Stop"\n}\nscreen "B"\n`
+      + `flow {\n  stage {\n    step "A" {\n      to "B" from:"Go"\n    }\n  }\n  stage {\n    step "B"\n  }\n}\n`,
+  };
+  for (const [what, src] of Object.entries(broken)) {
+    writeFileSync(bad, src);
+    const cli = spawnSync("node", [CLI, bad], { encoding: "utf8" }).stderr
+      .split("\n").filter(Boolean).map((l) => l.slice(`${bad}: `.length));
+    const page = openPlayground(src, "lofi");
+    if (cli.length === 0 || JSON.stringify(page.problems) !== JSON.stringify(cli) || !page.stale
+        || page.count !== cli.length)
+      throw new Error(`${what}: the playground page lists ${JSON.stringify(page.problems)}, `
+        + `counts ${page.count}, the CLI ${JSON.stringify(cli)}${page.stale ? "" : ", and the preview is not dimmed"}`);
+    console.log(`  ok  the playground page lists ${what} as the CLI does: ${page.problems.join("; ")}`);
+  }
+}
+
+// A source that does not parse is refused, with the line at fault.
+function checkErrors() {
+  const playground = loadPlayground();
+
   // Negative case: unbalanced brace must be rejected with a non-zero exit.
-  const bad = join(BUILD, "_bad.ui");
-  mkdirSync(BUILD, { recursive: true });
   writeFileSync(bad, 'screen "X" {');
   const r = spawnSync("node", [CLI, bad], { encoding: "utf8" });
   if (r.status === 0 || r.stderr.trim() !== `${bad}: Line 1: missing '}'`)
@@ -133,7 +179,7 @@ function smoke() {
     "x:0": ['screen "X" {\n  row x:0\n}\n', 2],
     "two labels": ['screen "X" "Y"\n', 1],
     "a brace where a type belongs": ['screen "X" {\n  {\n}\n', 2],
-    "a missing brace": ['screen "X" {\n', 2],
+    "a missing brace": [missingBrace, 2],
     "an unexpected brace": ['screen "X"\n}\n', 2],
   };
   for (const [what, [src, line]] of Object.entries(syntaxErrors)) {
@@ -147,10 +193,16 @@ function smoke() {
       throw new Error(`expected the playground to report ${what} at line ${line}, got: ${JSON.stringify(diagnostics)}`);
     console.log(`  ok  ${what} throws with line ${line}: ${error.message}`);
   }
+}
+
+// What a type's own markup holds.
+function checkMarkup() {
+  const playground = loadPlayground();
 
   // Every type that takes name: writes it into its markup, once, and only when
   // it is written.
-  const named = Object.keys(vocabularies.registry).filter((type) => vocabularies.registry[type].props.name);
+  const { registry } = require(join(ROOT, "src", "components", "registry.js"));
+  const named = Object.keys(registry).filter((type) => registry[type].props.name);
   if (named.length === 0) throw new Error("no type takes name:");
   for (const type of named) {
     const count = (src) => render(parse(src)).split(" data-name=").length - 1;
@@ -182,9 +234,6 @@ function smoke() {
     throw new Error('icon "bell" does not carry its picture');
   console.log("  ok  a pictured icon carries its picture");
 
-  // Every device keeps its bezel at every stop, whose stylesheet restyles .screen.
-  for (const stop of Object.keys(STOPS)) checkBezels(stop);
-
   // A tree item has an arrow only when it holds something, draws what it holds
   // only when it is open, and cannot be both open and closed.
   const inner = ` {\n    treeitem "Inner"\n  }`;
@@ -204,6 +253,11 @@ function smoke() {
       throw new Error(`tree: ${what} gave ${JSON.stringify(drawn)}, not ${JSON.stringify(wanted)}`);
     console.log(`  ok  tree: ${what}`);
   }
+}
+
+// A name a flow uses must mean one thing in the file.
+function checkNames() {
+  const playground = loadPlayground();
 
   // An edge's from: must name exactly one control the author wrote (ADR-006),
   // and a name that does not is reported at compile time with its line.
@@ -270,39 +324,20 @@ function smoke() {
       throw new Error(`${what}: expected ${expected ?? "no diagnostics"}, got: ${found.join("; ") || "none"}`);
     console.log(`  ok  ${expected === null ? "accepts" : "rejects"} ${what}`);
   }
+}
 
-  // The playground page lists a broken source's errors as the CLI prints them,
-  // counts them on the Problems tab, and dims the preview: a syntax error,
-  // then an error the validator finds.
-  const broken = {
-    "a missing brace": syntaxErrors["a missing brace"][0],
-    "a misnamed from:": `screen "A" {\n    button "Stop"\n}\nscreen "B"\n`
-      + `flow {\n  stage {\n    step "A" {\n      to "B" from:"Go"\n    }\n  }\n  stage {\n    step "B"\n  }\n}\n`,
-  };
-  for (const [what, src] of Object.entries(broken)) {
-    writeFileSync(bad, src);
-    const cli = spawnSync("node", [CLI, bad], { encoding: "utf8" }).stderr
-      .split("\n").filter(Boolean).map((l) => l.slice(`${bad}: `.length));
-    const page = openPlayground(src, "lofi");
-    if (cli.length === 0 || JSON.stringify(page.problems) !== JSON.stringify(cli) || !page.stale
-        || page.count !== cli.length)
-      throw new Error(`${what}: the playground page lists ${JSON.stringify(page.problems)}, `
-        + `counts ${page.count}, the CLI ${JSON.stringify(cli)}${page.stale ? "" : ", and the preview is not dimmed"}`);
-    console.log(`  ok  the playground page lists ${what} as the CLI does: ${page.problems.join("; ")}`);
-  }
-
-  // The committed reference must be what docs-gen makes of the vocabulary now.
+// The committed reference must be what docs-gen makes of the vocabulary now.
+function checkDocs() {
   const docs = spawnSync("node", [join(ROOT, "src", "docs-gen.js"), "--check"], { encoding: "utf8" });
   if (docs.status !== 0) throw new Error(`docs-gen --check failed:\n${docs.stderr}`);
   console.log(`  ok  docs/dsl-reference.md is current`);
-
-  console.log("smoke: PASS");
 }
 
 // --flow and --screen draw one of a file's flows or screens, named alike here to
 // show that each option finds its own type. The playground does the same, from a
 // share link that ends in the view.
-function checkViews(playground) {
+function checkViews() {
+  const playground = loadPlayground();
   const source = `screen "A" {\n  button "Go"\n}\nscreen "B & C"\nflow "All" {\n  stage {\n    step "A" {\n      to "B & C" from:"Go"\n    }\n  }\n`
     + `  stage {\n    step "B & C"\n  }\n}\nflow "A" {\n  stage {\n    step "A"\n  }\n}\n`;
   const file = join(BUILD, "_views.ui");
@@ -342,7 +377,6 @@ function checkViews(playground) {
 // a minified source formats to what the original does.
 function checkFormat() {
   const tree = (source) => JSON.stringify(parse(source), (key, value) => (key === "line" || key === "end" ? undefined : value));
-  const exDir = join(ROOT, "examples");
   const examples = readdirSync(exDir, { recursive: true }).filter((f) => f.endsWith(".ui"));
   for (const ex of examples) {
     const source = readFileSync(join(exDir, ex), "utf8");
@@ -402,7 +436,8 @@ function checkFormat() {
   console.log("  ok  --format and --minify print or write, and refuse a broken source and drawing options");
 }
 
-// A device's bezel is a ring of box-shadow, a desktop's a bar of border.
+// Every device keeps its bezel, though a stop's stylesheet restyles .screen. It
+// is a ring of box-shadow, and a desktop's a bar of border.
 function checkBezels(stop) {
   const frames = ["phone", "watch", "tablet", "desktop"];
   const probe = join(BUILD, `_bezels.${stop}.html`);
@@ -488,9 +523,27 @@ function graphOf(source) {
 const linkTo = (page, source, stop) =>
   `${pathToFileURL(page).href}#${stop}/${deflateRawSync(source).toString("base64url")}`;
 
-function dumpDom(url) {
+// A browser profile of the group's own, so groups do not wait on each other's
+// browser. It is in the system's temp folder rather than under build/, since a
+// browser is many times slower to start from a profile on a slow disk.
+let profile;
+function profileFolder() {
+  if (!profile) {
+    profile = mkdtempSync(join(tmpdir(), "cyanotype-smoke-"));
+    process.on("exit", () => {
+      try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+      catch (e) { console.error(`could not remove ${profile}: ${e.message}`); }
+    });
+  }
+  return profile;
+}
+
+// Without the networking flag, Edge often takes 15 seconds more to exit after it
+// has written the page.
+function dumpDom(url, budget = 5000) {
   return spawnSync(findBrowser(),
-    ["--headless=new", "--disable-gpu", "--no-sandbox", "--virtual-time-budget=5000", "--dump-dom", url],
+    ["--headless=new", "--disable-gpu", "--no-sandbox", "--disable-background-networking", `--user-data-dir=${profileFolder()}`,
+      `--virtual-time-budget=${budget}`, "--dump-dom", url],
     { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 }).stdout
     .replace(/\r\n/g, "\n"); // a Windows browser writes its dump with CRLF line ends
 }
@@ -516,9 +569,7 @@ function checkFlowPage(ex, source, stop) {
 
   const probe = join(BUILD, `_probe_${basename(ex, ".ui")}.${stop}.html`);
   writeFileSync(probe, html.replace("</body>", `<script>${PROBE}</script></body>`));
-  const dump = spawnSync(findBrowser(),
-    ["--headless=new", "--disable-gpu", "--no-sandbox", "--virtual-time-budget=2000", "--dump-dom", pathToFileURL(probe).href],
-    { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 }).stdout;
+  const dump = dumpDom(pathToFileURL(probe).href, 2000);
   const found = /PROBE(.*?)<\/title>/s.exec(dump);
   if (!found) throw new Error(`${ex} at ${stop}: no probe result in the DOM dump`);
   const rows = JSON.parse(found[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"));
@@ -779,8 +830,53 @@ const PROBE = `window.addEventListener("load", () => {
   document.title = "PROBE" + JSON.stringify(rows);
 });`;
 
+// The groups the command line asks for: every one, or each whose name is given,
+// with or without its stop.
+function groupsAsked(names) {
+  const all = Object.keys(GROUPS);
+  for (const name of names)
+    if (!all.some((g) => g === name || g.split(":")[0] === name))
+      throw new Error(`no group "${name}"; the groups are ${all.join(", ")}`);
+  return all.filter((g) => names.length === 0 || names.includes(g) || names.includes(g.split(":")[0]));
+}
+
+// Runs one group in a process of its own, which finds its folder in
+// CYANOTYPE_BUILD (scripts/driver.mjs). The folder is emptied first, so a check
+// cannot pass on what an earlier run left. Output is held until the group ends,
+// so groups do not interleave.
+function runGroup(name) {
+  const build = join(ROOT, "build", "smoke", name.replace(":", "-"));
+  rmSync(build, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  mkdirSync(build, { recursive: true });
+  const started = Date.now();
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), IN_PROCESS, name], { env: { ...process.env, CYANOTYPE_BUILD: build } });
+    let output = "";
+    for (const stream of [child.stdout, child.stderr]) stream.setEncoding("utf8").on("data", (text) => { output += text; });
+    child.on("close", (code) => {
+      console.log(`${name} (${((Date.now() - started) / 1000).toFixed(1)}s)\n${output.trimEnd()}`);
+      resolve({ name, passed: code === 0, checks: output.match(/^  ok  /gm)?.length ?? 0 });
+    });
+  });
+}
+
+// Runs the groups, half as many at once as there are cores, since a browser is
+// several processes itself. A failing group does not stop the others.
+async function runGroups(names) {
+  const waiting = [...names];
+  const results = [];
+  const worker = async () => { while (waiting.length > 0) results.push(await runGroup(waiting.shift())); };
+  await Promise.all(Array.from({ length: Math.max(2, Math.floor(availableParallelism() / 2)) }, worker));
+  const failed = results.filter((r) => !r.passed).map((r) => r.name);
+  if (failed.length > 0) throw new Error(`failed in ${failed.join(", ")}`);
+  console.log(`smoke: PASS (${results.reduce((n, r) => n + r.checks, 0)} checks in ${results.length} groups)`);
+}
+
+const IN_PROCESS = "--in-process"; // how runGroup asks for a group itself
+const args = process.argv.slice(2);
 try {
-  smoke();
+  if (args[0] === IN_PROCESS) GROUPS[args[1]]();
+  else await runGroups(groupsAsked(args));
 } catch (e) {
   console.error("smoke error:", e.message);
   process.exit(1);

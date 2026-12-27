@@ -155,6 +155,8 @@ Here is one small flow, [`examples/password-reset.ui`](examples/password-reset.u
 
 `npm test` runs the smoke test, `test/smoke.mjs`. It compiles examples at every fidelity stop, holds `examples/login.ui`'s markup to `examples/login.body.html`, checks each flow page's edges in a headless browser, checks that `--flow` and `--screen` each draw only what they name, holds the playground to the CLI's output, checks that its Graph tab draws every node and edge, confirms that broken sources fail with their line, and checks that `docs/dsl-reference.md` is current.
 
+The checks are in groups that run several at once. To run only some, name them, with a stop if you want just one: `npm test -- format` or `npm test -- edges:wire`. The groups are listed in `GROUPS` in `test/smoke.mjs`, and each writes into its own folder under `build/smoke/`.
+
 The flow and playground checks and the screenshot command need Chrome or Edge. The scripts look in the usual install locations; if yours is elsewhere, set `CYANOTYPE_BROWSER` to its path.
 
 `scripts/driver.mjs` compiles a source into `build/`, and can screenshot the result. For example:

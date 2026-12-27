@@ -19,7 +19,8 @@ import { dirname, join, resolve, basename } from "node:path";
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, "..");
 export const CLI = join(ROOT, "src", "cli.js");
-export const BUILD = join(ROOT, "build");
+// The smoke test's groups run at once, each with a build folder of its own.
+export const BUILD = process.env.CYANOTYPE_BUILD ?? join(ROOT, "build");
 
 // --- Browser discovery -------------------------------------------------------
 // Prefer an already-installed system browser (no download needed). Order:
