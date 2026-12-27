@@ -49,6 +49,9 @@ const LOFI = `
      no longer holding the button open - it only steals room from the label and
      makes the ellipsis engage early ("HO…" on a 70px tab). */
   .stack-fill > .btn { padding-left: 6px; padding-right: 6px; text-align: center; }
+  /* In any other row, a text field takes the width its siblings leave: at its
+     text's width, a short one such as "Find" looks like a button. */
+  .stack-row > .input { flex: 1 1 auto; }
   .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .input { padding: ${CONTROL_PAD_Y}px 10px; border: ${CONTROL_BORDER}px solid #bbb; border-radius: 4px;
            color: #999; background: #fff; font-size: ${CONTROL_FONT}px; }

@@ -250,6 +250,12 @@ error. It is opt-in because an action row wants the opposite: `justify:flex-end`
 its buttons shrink-wrapped to have anything to align. A label too long for its share is
 truncated by the renderer, which is why §3.8's container type scale matters.
 
+In a row without `fill`, `input` and `search` take the width the other children leave,
+and two fields share it. This is not authored, by §2's derivability test: a text field
+is wider than its text because it is a text field, as `ecommerce/*`'s newsletter field
+is, with "Subscribe now" at the footer's right edge. So a row holding a field directly
+leaves `justify:` nothing to place.
+
 ### 3.2 Displays (static leaves)
 
 | Type | Evidence |

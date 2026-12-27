@@ -48,7 +48,7 @@ function smoke() {
     if (!/^flow\b/m.test(source)) continue;
     for (const stop of Object.keys(STOPS)) checkFlowPage(ex, source, stop);
   }
-  for (const stop of Object.keys(STOPS)) { checkBackEdges(stop); checkRegionEdges(stop); checkTopEdges(stop); checkTreeEdges(stop); checkParts(stop); checkPanes(stop); }
+  for (const stop of Object.keys(STOPS)) { checkBackEdges(stop); checkRegionEdges(stop); checkTopEdges(stop); checkTreeEdges(stop); checkParts(stop); checkPanes(stop); checkFields(stop); }
 
   // The playground compiles every example as the CLI does: the same HTML byte
   // for byte, and the same diagnostics. Its parse is the parser's, for the
@@ -624,6 +624,32 @@ function checkPanes(stop) {
   const page = heights(screen(`  columns name:first {\n    text "One"\n  }\n  columns name:second {\n    text "Two"\n  }`));
   if (page.tall.first > 100 || page.tall.second > 100) throw new Error(`panes at ${stop}: two columns in one screen are stretched`);
   console.log(`  ok  panes at ${stop} reach the foot of the window and divide it by span:`);
+}
+
+// In a row, text fields share the width the other children leave, which keep
+// their own. A `fill` row still divides evenly, and in a column with height to
+// spare a field is no taller than its text.
+function checkFields(stop) {
+  const source = `screen "S" frame:tablet {\n  columns {\n    column name:tall {\n      input placeholder:"A" name:stacked\n    }\n    column {\n`
+    + `      row {\n        button "Go"\n      }\n`
+    + `      row name:one gap:8 {\n        input placeholder:"A" name:only\n        button "Go"\n      }\n`
+    + `      row name:two gap:8 {\n        input placeholder:"A" name:left\n        search placeholder:"A" name:right\n        button "Go"\n      }\n`
+    + `      row fill {\n        input placeholder:"A longer hint" name:even\n        input placeholder:"A" name:odd\n      }\n    }\n  }\n}\n`;
+  const { named, buttons } = measured("fields", stop, source, `(() => {
+    const box = (el) => { const r = el.getBoundingClientRect(); return { right: r.right, w: r.width, h: r.height }; };
+    return { named: Object.fromEntries([...document.querySelectorAll("[data-name]")].map((el) => [el.dataset.name, box(el)])),
+      buttons: [...document.querySelectorAll("button")].map(box) };
+  })()`);
+  const near = (a, b) => Math.abs(a - b) <= 1;
+  const [alone, besideOne, besideTwo] = buttons;
+
+  if (!near(besideOne.right, named.one.right) || !near(besideTwo.right, named.two.right))
+    throw new Error(`fields at ${stop}: a row's fields leave width at its end`);
+  if (!near(besideOne.w, alone.w) || !near(besideTwo.w, alone.w)) throw new Error(`fields at ${stop}: a field changes the width of the button beside it`);
+  if (!near(named.left.w, named.right.w)) throw new Error(`fields at ${stop}: two fields are ${named.left.w}px and ${named.right.w}px wide`);
+  if (!near(named.even.w, named.odd.w)) throw new Error(`fields at ${stop}: a fill row's fields are ${named.even.w}px and ${named.odd.w}px wide`);
+  if (!near(named.stacked.h, named.only.h)) throw new Error(`fields at ${stop}: a field in a column is ${named.stacked.h}px high, in a row ${named.only.h}px`);
+  console.log(`  ok  fields at ${stop} take the width their row's other children leave`);
 }
 
 // Compiles `source` at `stop`, opens it, and returns the value of `expression`,

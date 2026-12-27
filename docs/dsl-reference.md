@@ -97,7 +97,7 @@ Its direct children take:
 
 ### `row`
 
-Lays its children out left to right, each as wide as its content. Use [`column`](#column) to stack them, and [`columns`](#columns) for a page's side-by-side regions.
+Lays its children out left to right, each as wide as its content, except that an [`input`](#input) or [`search`](#search) takes the width the others leave. Use [`column`](#column) to stack them, and [`columns`](#columns) for a page's side-by-side regions.
 
 ```
 row [gap:<number>] [padded] [pad:<number>] [align:<text>] [justify:<text>] [name:<text>] [fill] [{ … }]

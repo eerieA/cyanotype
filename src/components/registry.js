@@ -230,7 +230,8 @@ const registry = {
 
   row: {
     role: "container",
-    doc: "Lays its children out left to right, each as wide as its content. "
+    doc: "Lays its children out left to right, each as wide as its content, "
+      + "except that an `input` or `search` takes the width the others leave. "
       + "Use `column` to stack them, and `columns` for a page's side-by-side regions.",
     label: "none",
     children: true,
@@ -246,8 +247,8 @@ const registry = {
       },
     },
     render: (n, kids, ctx) => {
-      const fill = n.props.fill ? " stack-fill" : "";
-      return `<div class="stack${fill}"${ctx.nameAttr(n.props)} style="${ctx.containerStyle(n.props, "row")}">${kids}</div>`;
+      const widths = n.props.fill ? "stack-fill" : "stack-row";
+      return `<div class="stack ${widths}"${ctx.nameAttr(n.props)} style="${ctx.containerStyle(n.props, "row")}">${kids}</div>`;
     },
   },
 
