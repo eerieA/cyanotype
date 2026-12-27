@@ -93,6 +93,13 @@ node src/cli.js --fidelity mid examples/login.ui build/login.mid.html
 node src/cli.js --screen "Reset password" --fidelity mid examples/password-reset.ui build/reset.html
 ```
 
+`--format` indents a source for reading, and `--minify` strips its indentation and blank lines, which saves an LLM agent roughly a tenth of the tokens. Both keep comments and change nothing in what the source draws. They print to stdout, or write to an output path, which may be the input itself.
+
+```bash
+node src/cli.js --minify examples/login.ui build/login.min.ui
+node src/cli.js --format build/login.min.ui build/login.min.ui
+```
+
 ## The language
 
 A node is its type, then on the same line its label, props and flags, then its children in braces. [docs/dsl-reference.md](docs/dsl-reference.md) is the reference for syntax, types and their defaults, and examples where necessary. It is generated from the component registry.
@@ -122,7 +129,8 @@ Two different nodes may still draw the same text, with `caption:`. The validator
 - **`src/docs-gen.js`** - writes `docs/dsl-reference.md` from the registry and the flow vocabulary. `node src/docs-gen.js --check` exits non-zero when the committed reference is out of date.
 - **`src/compile.js`** - wires them together: source in, diagnostics and HTML out. The CLI, the playground and docs-gen all call it.
 - **`src/view.js`** - picks the one flow or screen to draw when `--flow` or `--screen` names it.
-- **`src/cli.js`** - the command line around `compile.js`.
+- **`src/format.js`** - lays a source out again for `--format` and `--minify`.
+- **`src/cli.js`** - the command line around `compile.js` and `format.js`.
 
 The AST shape is the contract between the stages.
 

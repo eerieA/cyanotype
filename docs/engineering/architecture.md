@@ -301,6 +301,7 @@ src/
   parser.js            # text -> AST (syntax only)
   validate.js          # AST + vocabulary -> diagnostics; never changes the tree
   renderer.js          # walks the AST, fills defaults, calls each entry's render
+  format.js            # source text -> the same source, indented or minified
   view.js              # the one flow or screen to draw, when not the whole file
   cli.js               # wires parse -> validate -> render, or hands a flow file to flow/; prints diagnostics
   components/

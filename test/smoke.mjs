@@ -19,6 +19,7 @@ const require = createRequire(import.meta.url);
 const { render } = require(join(ROOT, "src", "renderer.js"));
 const { STOPS } = require(join(ROOT, "src", "components", "theme.css.js"));
 const { parse, rootsOf } = require(join(ROOT, "src", "parser.js"));
+const { format, minify } = require(join(ROOT, "src", "format.js"));
 
 // Compile every example, assert the output is non-trivial HTML, and confirm a
 // deliberately-broken source fails loudly.
@@ -99,6 +100,7 @@ function smoke() {
   }
 
   checkViews(playground);
+  checkFormat();
 
   // The Graph tab draws every node of every flow as a box and every edge, with
   // no coordinate left unworked: each flow example, then a source whose `to`
@@ -333,6 +335,71 @@ function checkViews(playground) {
   const page = openPlayground(source, "mid", "/screen/B%20%26%20C");
   if (page.srcdoc !== run("--fidelity", "mid", "--screen", "B & C").stdout) throw new Error("the playground page does not open a link at its view");
   console.log("  ok  the playground page opens a link at its view");
+}
+
+// --format and --minify rewrite a source's layout and nothing else: every
+// example keeps its tree and its comments, a second pass changes nothing, and
+// a minified source formats to what the original does.
+function checkFormat() {
+  const tree = (source) => JSON.stringify(parse(source), (key, value) => (key === "line" || key === "end" ? undefined : value));
+  const exDir = join(ROOT, "examples");
+  const examples = readdirSync(exDir, { recursive: true }).filter((f) => f.endsWith(".ui"));
+  for (const ex of examples) {
+    const source = readFileSync(join(exDir, ex), "utf8");
+    const comments = (text) => text.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("#")).join("\n");
+    for (const rewrite of [format, minify]) {
+      const out = rewrite(source);
+      if (tree(out) !== tree(source)) throw new Error(`${ex}: ${rewrite.name} changes the tree`);
+      if (comments(out) !== comments(source)) throw new Error(`${ex}: ${rewrite.name} changes the comments`);
+      if (rewrite(out) !== out) throw new Error(`${ex}: ${rewrite.name} twice differs from once`);
+    }
+    if (/^\s/m.test(minify(source))) throw new Error(`${ex}: minify leaves indentation or a blank line`);
+    const blankless = (text) => text.replace(/\n{2,}/g, "\n");
+    if (format(minify(source)) !== blankless(format(source))) throw new Error(`${ex}: minified, it formats differently`);
+  }
+  console.log(`  ok  format and minify keep the tree and comments of ${examples.length} examples`);
+
+  // Each source, then what format and minify make of it.
+  const cases = {
+    "a brace in a string or a comment": ['row { # not a {\ntext "a } b"\n}\n', 'row { # not a {\n    text "a } b"\n}\n', 'row { # not a {\ntext "a } b"\n}\n'],
+    "a # inside a word": ['row {\ntext a#b {\n}\n}', "row {\n    text a#b {\n    }\n}\n", "row {\ntext a#b {\n}\n}\n"],
+    "several braces on a line": ['column { row {\ntext "a"\n} }\n', 'column { row {\n        text "a"\n} }\n', 'column { row {\ntext "a"\n} }\n'],
+    "a string over two lines": ['row {\n  text "a\n   b"\n}\n', 'row {\n    text "a\n   b"\n}\n', 'row {\ntext "a\n   b"\n}\n'],
+    "blank lines and trailing spaces": ["\nrow {  \n\n\n  divider\t\n}\n\n", "row {\n\n\n    divider\n}\n", "row {\ndivider\n}\n"],
+    "CRLF line ends": ["row {\r\n\r\n divider\r\n}\r\n", "row {\r\n\r\n    divider\r\n}\r\n", "row {\r\ndivider\r\n}\r\n"],
+  };
+  for (const [what, [source, formatted, minified]] of Object.entries(cases)) {
+    for (const [rewrite, expected] of [[format, formatted], [minify, minified]])
+      if (rewrite(source) !== expected)
+        throw new Error(`${what}: ${rewrite.name} gave ${JSON.stringify(rewrite(source))}, not ${JSON.stringify(expected)}`);
+    console.log(`  ok  format and minify: ${what}`);
+  }
+
+  // The CLI prints either, or writes it, over the input too. It refuses a
+  // source that does not parse, and an option that is about drawing.
+  const file = join(BUILD, "_format.ui");
+  const source = 'row {\n  text "a"\n}\n';
+  const run = (...args) => spawnSync("node", [CLI, ...args], { encoding: "utf8" });
+  for (const [option, rewrite] of [["--format", format], ["--minify", minify]]) {
+    writeFileSync(file, source);
+    const printed = run(option, file);
+    if (printed.status !== 0 || printed.stdout !== rewrite(source)) throw new Error(`${option}: printed ${JSON.stringify(printed.stdout)}\n${printed.stderr}`);
+    if (run(option, file, file).status !== 0 || readFileSync(file, "utf8") !== rewrite(source)) throw new Error(`${option}: did not write over its input`);
+  }
+  const broken = "row {\n";
+  writeFileSync(file, broken);
+  const refused = [
+    [["--format", file, file], `${file}: Line 2: missing '}'`],
+    [["--format", "--minify", file], "usage: "],
+    [["--format", "--fidelity", "mid", file], "usage: "],
+    [["--minify", "--screen", "A", file], "usage: "],
+  ];
+  for (const [args, expected] of refused) {
+    const cli = run(...args);
+    if (cli.status !== 1 || cli.stdout !== "" || !cli.stderr.startsWith(expected)) throw new Error(`${args.join(" ")}: expected ${expected}, got:\n${cli.stderr}`);
+  }
+  if (readFileSync(file, "utf8") !== broken) throw new Error("--format overwrote a source that does not parse");
+  console.log("  ok  --format and --minify print or write, and refuse a broken source and drawing options");
 }
 
 // A device's bezel is a ring of box-shadow, a desktop's a bar of border.

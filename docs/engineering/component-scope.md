@@ -1088,8 +1088,8 @@ first, then `mobile-app-ux-journey`.
 
 - **Checking the `x:` canonical form.** §3.5 says identical sibling subtrees are
   written with `x:`. Nothing enforces it: the validator checks one node at a time, and
-  comparing siblings for identity is a formatter's or linter's job, neither of which
-  exists yet. Three or more identical siblings is a likely threshold for a suggestion.
+  comparing siblings for identity is a linter's job, and there is none. `--format`
+  (`src/format.js`) changes only layout. Three or more identical siblings is a likely threshold for a suggestion.
 - **Teaching graph discipline.** A flow is a graph, and an author coming from a drawing
   tool may draw one node twice to keep a path short and readable: `sitemap`'s second
   `2.0 Content`. §4.1 already prevents the copy, since names are unique. The

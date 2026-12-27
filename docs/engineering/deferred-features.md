@@ -5,6 +5,12 @@ here is not a commitment to build it.
 
 ## Playground
 
+- **Format and Minify buttons**, rewriting the editor's text with `format` and
+  `minify` (`src/format.js`), as the CLI's `--format` and `--minify` do. The bundle
+  would expose both through `playground/compile.js`. A source that does not parse is
+  left as it is, since both throw the parser's error, which the Problems tab already
+  lists. Selecting everything and calling `insert` (`playground/playground.js`) keeps
+  the change on the textarea's undo stack, which setting its `value` would clear.
 - **A code editor in place of the textarea.** CodeMirror 6 would add syntax
   highlighting and a lint gutter fed by the same diagnostics the list below the
   editor shows. The rest of the page does not depend on which editor it uses
