@@ -70,7 +70,7 @@ const vocabulary = {
       into: {
         type: "string",
         doc: "Where in the `part-of:` screen this part goes: a region's `name:`, or an element's label. "
-          + "Only with `part-of:`.",
+          + "A screen with no `frame:` is drawn as wide as the region. Only with `part-of:`.",
         unset: "the place is not said",
       },
       row: ROW,

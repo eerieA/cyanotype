@@ -216,6 +216,13 @@ an edge's other end is named by the same rule, with `into:`, and so is the place
 step's `part-of:` screen is changed in. The parser drops quotes, so a label and a name
 cannot be told apart; both are looked among at once. A name is unique in its screen.)
 
+(Amended: `input` and `search` take `name:` too. They have no label, only a placeholder
+or a value, so they lack a text to be named by as a container does. Lichra's search box
+opens its results when typed in, and had to be wrapped in a column that meant nothing in
+the design. An edge treats a named field as a control and not as a region, so it leaves by
+the side that crosses least. Matching a field by its placeholder was rejected: a "Find"
+field beside a "Find" button would become ambiguous, in files that compile now.)
+
 No match is an error, and so is more than one. A label found only in `x:` copies is
 an error asking the author to write the addressed item out: the copies are N
 elements with one source, and no single one of them is named.
@@ -248,8 +255,8 @@ elements with one source, and no single one of them is named.
   taken literally: a `name:` is the screen's own source, and is in its markup whether
   or not a flow uses it.
 - (−) A `name:` is in a screen mainly for flows to use, the leak this record first
-  avoided. It is limited to the types that lay out a region, and costs nothing where
-  it is not written.
+  avoided. It is limited to the types that lay out a region and to the text fields, and
+  costs nothing where it is not written.
 - (−) A name on the wrong container is not caught. Only the drawing shows it.
 - (+) Every other failure is loud. Edited copy finds no match, repeated text finds two.
   Inserting or moving blocks never redirects an edge, and moving a control moves
@@ -259,8 +266,8 @@ elements with one source, and no single one of them is named.
   and RAIL).
 - (−) A control's copy becomes load-bearing for every flow that addresses it.
 - (−) Only labels are matched, so text written as a prop, such as a `search`'s
-  placeholder, cannot be addressed; an author who needs an edge there writes the
-  control with a label. Nor can an `icon`, whose label names a glyph and is never
+  placeholder, cannot be addressed; an author who needs an edge there gives the field
+  a `name:`. Nor can an `icon`, whose label names a glyph and is never
   drawn as text for ADR-007's script to find; the compiler rejects it.
 - (−) Labels repeat in real trees, as a folder and a file in it may share a name, and an
   edge cannot tell two that are both drawn apart.

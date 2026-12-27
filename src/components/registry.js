@@ -25,7 +25,8 @@
 // docs-gen prints and checks compiles.
 //
 // `childProps` are props a node takes because of its parent rather than its
-// type: `span:` on any child of `columns`, `anchor:` on any child of `screen`.
+// type: `span:` on any child of `columns`, `column` or `sidebar`, `anchor:` on any
+// child of `screen`.
 // The parent declares them, so no child entry knows they exist. A child prop's
 // `style(value)`, when it has one, is applied by the renderer to a wrapper
 // around each child, since a child's `render` cannot see its parent. It is
@@ -70,14 +71,27 @@ const STACK_PROPS = {
   },
 };
 
-// The types that lay out a region of a screen take a name for it. They have no
-// label, so this is what a flow can find one by (ADR-006). It is never drawn:
+// The types that lay out a region of a screen take a name for it, and so do the
+// text fields, `input` and `search`. They have no label, so this is what a flow can find one by (ADR-006). It is never drawn:
 // ctx.nameAttr writes it into the markup, for the flow page's script.
 const REGION_PROPS = {
   name: {
     type: "string",
-    doc: "Names this region of the screen, so that a flow can refer to it. Never drawn.",
+    doc: "Names this part of the screen, so that a flow can refer to it. Never drawn.",
     unset: "no name",
+  },
+};
+
+// A stacked child's share of the height, on any child of `column` or `sidebar`.
+// It has no default, so an unwritten one adds no wrapper. A child is never
+// shorter than its content, and the one-cell grid makes it fill its share.
+const HEIGHT_SHARE = {
+  span: {
+    type: "number",
+    doc: "This child's share of the height left over, as a ratio to its siblings' spans, "
+      + "such as two panes that divide a window.",
+    unset: "its content's height",
+    style: (span) => span && `flex:${Number(span)} 1 0;display:grid;grid-template-columns:minmax(0,1fr)`,
   },
 };
 
@@ -209,6 +223,7 @@ const registry = {
     label: "none",
     children: true,
     props: { ...STACK_PROPS, ...REGION_PROPS },
+    childProps: HEIGHT_SHARE,
     render: (n, kids, ctx) =>
       `<div class="stack"${ctx.nameAttr(n.props)} style="${ctx.containerStyle(n.props, "column")}">${kids}</div>`,
   },
@@ -387,10 +402,11 @@ const registry = {
         doc: "`underline` draws a line under the field instead of a box around it, as some forms do throughout.",
         default: "default",
       },
+      ...REGION_PROPS,
     },
     render: (n, kids, ctx) => {
       const variant = n.props.variant === "underline" ? " input-underline" : "";
-      return `<div class="input${variant}${filledClass(n.props)}">${ctx.esc(fieldText(n.props))}</div>`;
+      return `<div class="input${variant}${filledClass(n.props)}"${ctx.nameAttr(n.props)}>${ctx.esc(fieldText(n.props))}</div>`;
     },
   },
 
@@ -514,10 +530,11 @@ const registry = {
       placeholder: PLACEHOLDER,
       value: FIELD_VALUE,
       icon: { type: "string", doc: `An icon at the field's end, ${ICON_NAMES}.`, unset: "no icon" },
+      ...REGION_PROPS,
     },
     render: (n, kids, ctx) => {
       const icon = n.props.icon ? ctx.icon(n.props.icon) : "";
-      return `<div class="input search${filledClass(n.props)}"><span>${ctx.esc(fieldText(n.props))}</span>${icon}</div>`;
+      return `<div class="input search${filledClass(n.props)}"${ctx.nameAttr(n.props)}><span>${ctx.esc(fieldText(n.props))}</span>${icon}</div>`;
     },
   },
 
@@ -726,6 +743,7 @@ const registry = {
     label: "none",
     children: true,
     props: REGION_PROPS,
+    childProps: HEIGHT_SHARE,
     render: (n, kids, ctx) => `<div class="sidebar"${ctx.nameAttr(n.props)}>${kids}</div>`,
   },
 

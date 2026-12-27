@@ -48,7 +48,7 @@ function smoke() {
     if (!/^flow\b/m.test(source)) continue;
     for (const stop of Object.keys(STOPS)) checkFlowPage(ex, source, stop);
   }
-  for (const stop of Object.keys(STOPS)) { checkBackEdges(stop); checkRegionEdges(stop); checkTopEdges(stop); checkTreeEdges(stop); }
+  for (const stop of Object.keys(STOPS)) { checkBackEdges(stop); checkRegionEdges(stop); checkTopEdges(stop); checkTreeEdges(stop); checkParts(stop); checkPanes(stop); }
 
   // The playground compiles every example as the CLI does: the same HTML byte
   // for byte, and the same diagnostics. Its parse is the parser's, for the
@@ -543,6 +543,100 @@ function checkTreeEdges(stop) {
     + `      treeitem "Bag"\n      treeitem "Box" closed {\n        treeitem "Bag"\n      }\n    }\n  }\n}\nscreen "P"\n`
     + `flow {\n  stage {\n    step "T" {\n      to "P" from:"Records"\n      to "P" from:"Bag"\n    }\n  }\n  stage {\n    step "P"\n  }\n}\n`);
   console.log(`  ok  ${edges.length} edges from tree items at ${stop} are drawn`);
+}
+
+// A window whose search box and editor each open a part of it, and whose parts
+// lead back: four labelled edges in one gap. Each part is as wide as the region
+// it goes in, a framed one keeps its device's width, no label covers another, an
+// edge of another or a screen, and no two edges share a vertical. The sidebar
+// is inside a region the search edge enters, so two ends share a middle.
+function checkParts(stop) {
+  const { screens, regions, labels, paths, edges } = measured("parts", stop, `screen "W" frame:tablet {\n  columns {\n`
+    + `    column name:side span:1 padded {\n      search name:find placeholder:"Find"\n      column name:files {\n        image h:300\n      }\n    }\n`
+    + `    column name:editor span:2 {\n      image h:300\n    }\n    column name:preview span:1 {\n      image h:300\n    }\n  }\n}\n`
+    + `screen "Results" {\n  search name:find value:"words"\n  image h:200\n}\nscreen "Panel" {\n  button "Close"\n  image h:100\n}\nscreen "Watch" frame:watch\n`
+    + `flow {\n  stage {\n    step "W" {\n      to "Results" from:find label:"Type a search term"\n      to "Panel" from:editor label:"Press Ctrl+F"\n`
+    + `      to "Watch" from:files\n    }\n  }\n  stage {\n    step "Results" part-of:"W" into:side {\n      to "W" from:find into:side label:"Delete the search term"\n    }\n`
+    + `    step "Panel" part-of:"W" into:editor {\n      to "W" from:"Close" into:editor label:"Click Close"\n    }\n    step "Watch" part-of:"W" into:side\n  }\n}\n`,
+  `(() => {
+    const o = document.querySelector(".flow").getBoundingClientRect();
+    const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
+    const byName = (list, name) => Object.fromEntries([...list].map((el) => [name(el), box(el)]));
+    return { screens: byName(document.querySelectorAll(".flow-node .screen"), (el) => el.closest(".flow-node").dataset.node),
+      regions: byName(document.querySelectorAll('[data-node="W"] [data-name]'), (el) => el.dataset.name),
+      labels: [...document.querySelectorAll(".flow-edge-label")].map((el) => ({ text: el.textContent, ...box(el) })),
+      paths: [...document.querySelectorAll(".flow-edge")].map((el) => el.getAttribute("d")),
+      edges: JSON.parse(document.querySelector(".flow-edge-list").textContent) };
+  })()`);
+  const same = (a, b) => Math.abs(a - b) <= 0.5;
+  for (const [part, region] of [["Results", "side"], ["Panel", "editor"]])
+    if (!same(screens[part].w, regions[region].w))
+      throw new Error(`parts at ${stop}: '${part}' is ${screens[part].w}px wide, and '${region}' ${regions[region].w}px`);
+  if (same(screens.Watch.w, regions.side.w)) throw new Error(`parts at ${stop}: a framed part lost its device's width`);
+
+  if (labels.length !== 4) throw new Error(`parts at ${stop}: ${labels.length} of 4 labels drawn`);
+  const drawn = paths.map(segments);
+  const meets = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  labels.forEach((label, i) => {
+    const what = `parts at ${stop}: the label "${label.text}"`;
+    if (labels.some((other, j) => j !== i && meets(label, other))) throw new Error(`${what} covers another`);
+    if (drawn.some((path, j) => edges[j].label !== label.text && crosses(path, label))) throw new Error(`${what} covers another's edge`);
+    if (Object.values(screens).some((screen) => meets(label, screen))) throw new Error(`${what} covers a screen`);
+  });
+
+  const verticals = drawn.flatMap((path, i) => path.filter(([x1, , x2]) => x1 === x2)
+    .map(([x, y1, , y2]) => ({ i, x, top: Math.min(y1, y2), foot: Math.max(y1, y2) })));
+  for (const a of verticals) for (const b of verticals)
+    if (a.i < b.i && Math.abs(a.x - b.x) < 1 && a.top < b.foot && b.top < a.foot)
+      throw new Error(`parts at ${stop}: edges ${a.i} and ${b.i} share a vertical at ${a.x}`);
+
+  // The search box's edge climbs out over the window, and an arrowhead at a
+  // region's foot stops inside the screen, clear of the bezel.
+  if (!(drawn[0][0][3] < screens.W.y)) throw new Error(`parts at ${stop}: the search box's edge does not leave by its top`);
+  const foot = screens.W.y + screens.W.h;
+  drawn.forEach((path, i) => {
+    if (edges[i].to === "W" && path[path.length - 1][3] > foot - 10)
+      throw new Error(`parts at ${stop}: the edge into '${edges[i].into}' ends under the bezel`);
+  });
+  console.log(`  ok  parts at ${stop} are as wide as their regions, and their ${labels.length} labels are clear`);
+}
+
+// A framed screen's only columns reach its foot, and children with a span: in a
+// column or a sidebar divide its height. Two columns in one screen are bands of
+// a page, and end with their content.
+function checkPanes(stop) {
+  const screen = (body) => `screen "S" frame:desktop {\n${body}\n}\n`;
+  const heights = (source) => measured("panes", stop, source, `(() => {
+    const foot = (el) => el.getBoundingClientRect().bottom;
+    return { screen: foot(document.querySelector(".screen-body")),
+      feet: Object.fromEntries([...document.querySelectorAll("[data-name]")].map((el) => [el.dataset.name, foot(el)])),
+      tall: Object.fromEntries([...document.querySelectorAll("[data-name]")].map((el) => [el.dataset.name, el.getBoundingClientRect().height])) };
+  })()`);
+  const near = (a, b) => Math.abs(a - b) <= 1;
+
+  const panes = heights(screen(`  columns {\n    column name:files span:1\n    column span:3 {\n      box name:top span:1\n      box name:bottom span:2\n    }\n`
+    + `    sidebar span:1 {\n      column name:rail span:1\n    }\n  }`));
+  for (const name of ["files", "bottom"])
+    if (!near(panes.feet[name], panes.screen)) throw new Error(`panes at ${stop}: '${name}' ends at ${panes.feet[name]}, the screen at ${panes.screen}`);
+  if (!near(panes.tall.bottom, 2 * panes.tall.top)) throw new Error(`panes at ${stop}: span:2 is ${panes.tall.bottom}px high beside span:1's ${panes.tall.top}px`);
+  if (!near(panes.feet.rail, panes.screen - 16)) throw new Error(`panes at ${stop}: a column with a span: in a sidebar does not reach its foot`);
+
+  const page = heights(screen(`  columns name:first {\n    text "One"\n  }\n  columns name:second {\n    text "Two"\n  }`));
+  if (page.tall.first > 100 || page.tall.second > 100) throw new Error(`panes at ${stop}: two columns in one screen are stretched`);
+  console.log(`  ok  panes at ${stop} reach the foot of the window and divide it by span:`);
+}
+
+// Compiles `source` at `stop`, opens it, and returns the value of `expression`,
+// read in the page after its own script has run.
+function measured(what, stop, source, expression) {
+  const base = join(BUILD, `_${what}.${stop}`);
+  writeFileSync(`${base}.ui`, source);
+  const page = compile(`${base}.ui`, `${base}.html`, stop);
+  writeFileSync(page, readFileSync(page, "utf8").replace("</body>",
+    () => `<script>window.addEventListener("load", () => { document.title = "PROBE" + JSON.stringify(${expression}); });</script></body>`));
+  const found = /PROBE(.*?)<\/title>/s.exec(dumpDom(pathToFileURL(page).href));
+  if (!found) throw new Error(`${what} at ${stop}: no probe result in the DOM dump`);
+  return JSON.parse(unescapeHtml(found[1]));
 }
 
 // Compiles `source` at `stop`, opens it, and returns what its script measured

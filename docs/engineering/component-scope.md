@@ -228,6 +228,9 @@ total, and a child without one spans 1. A `columns` holding `heading span:2` and
 span:3` is two columns, two fifths and three fifths wide. Per-column styling is not a
 prop (§2).
 
+A framed screen's only `columns` are its panes and reach its foot. Where a screen has
+several, each is a band of a page, as in `ecommerce/03`, and ends with its content.
+
 `footer` is a container rather than a §3.4 composite, because its contents vary: the
 `ecommerce/*` footer holds a sign-up field, a logo and two link columns, and `iPad
 mini 8.3`'s holds a row of links. What the type contributes is identity. Written as a
@@ -538,7 +541,9 @@ references show it; one sighting is deferred. The Miro sets promoted `breadcrumb
 `dots`. `qs-grill-draft` then added `dialogue`, `toast`, `anchor:` and, as an exception,
 `playingcard`, and deferred one candidate (see §3.7). The radial/hexagonal references
 then added `radialmenu` and promoted `progressbar`, which this rule had held out when
-applied retrospectively.
+applied retrospectively. `name:` on `input` and `search`, and `span:` in a `column`, are
+exceptions on one sighting, Lichra: each is an existing prop on more types, not a new
+construct.
 
 ### 3.6 State flags, not new components
 
@@ -729,12 +734,18 @@ source (§8) cannot otherwise ask whether a region dominates its neighbours.
 |---|---|---|
 | `size:` | any display or control leaf, and `stattile`, whose readout it sizes | `sm` / `md` / `lg` / `xl`; unwritten is `md`, or `lg` for a `heading` and a `stattile` readout, whose content is the magnitude |
 | `span:` | direct children of `columns` | integer share of the parent's width; default 1 |
+| `span:` | direct children of `column` and `sidebar` | integer share of the height left over; unwritten is the child's own height |
 
 The corpus forces the distinction constantly: `modern-wireframe-design`'s KPI numerals
 against its row labels, `qs-grill-draft`'s `232/800` against the `Hands 1/3` beneath it,
 `ecommerce/01home`'s "Just in!" band heading against its card titles; and for `span:`,
 `modern-wireframe-design`'s narrow sidebar against its wide main area, `ecommerce/03`'s
 filter rail against its product grid.
+
+The share of a height comes from Lichra, a desktop note app whose window splits into panes
+side by side and stacked. The author states it, because stacked panes look like any other
+stacked content to the renderer. It is the same word because it is the same idea, a share
+of the parent along the direction it lays its children out.
 
 **Why this is not the per-element visual control §2 rules out.** A size class is a role
 in a scale the renderer owns; `font-size:22px` is an appearance the author owns. The
@@ -866,7 +877,7 @@ with voice" → the Voice Message screen) with a visible dot on that control. "T
 control leads there" is what a screen-flow diagram is for, so the reference syntax needs
 to address an element inside a screen. This is the one place Layer 2 reaches into Layer
 1, and it must stay read-only: it addresses an element, it never modifies it. An edge
-names a control by quoting its label, and a region by its `name:`; ADR-006 records that
+names a control by quoting its label, and a region or a text field by its `name:`; ADR-006 records that
 choice and the alternatives.
 
 **What may be addressed: any labelled control, as itself, and any named region.** The
@@ -975,6 +986,13 @@ screen the part goes is the step's `into:`, a region's name, drawn in the captio
 since a reader of the page would otherwise need a `note` repeating it. Rejected:
 drawing the whole screen with the part swapped in, which draws the large screen once
 per state.
+
+The part is drawn as wide as the region, so its controls fit as they do in the app. The
+script sizes it when the page loads, before it measures any edge. A screen shown by two
+flows is drawn in each, at the width that flow's step gives it. The part keeps the width
+of any other screen when `into:` is not written or names a control by its label, when the
+flow has no step for the whole screen, and when the part is drawn alone with `--screen`,
+where no step says where it goes. A part with a `frame:` keeps its device's width.
 
 **Two marks are not constructs.** `HealthMes`'s swipe gesture, on its edge from screen
 3 to 4, is content, a trigger the reader needs: it is the edge's label, drawn as text
@@ -1086,7 +1104,9 @@ first, then `mobile-app-ux-journey`.
   only vertically: written with decisions in the gaps (§4.1), every edge lands in the
   next column or in its own, and none crosses a stage. Edges that cross one gap each
   take a lane of it, so they do not merge into one trunk; what is left are crossings
-  where one control's edge passes another's lane, which the reference draws too. An
+  where one control's edge passes another's lane, which the reference draws too. A
+  label moves along its own edge to where it covers the least: in a gap between very
+  small screens no place may be clear. An
   edge to a node two or more columns on is still drawn straight across the columns
   between, through whatever sits there. No target has one; routing it around nodes
   waits for a flow that does. An edge back to an earlier column passes under the

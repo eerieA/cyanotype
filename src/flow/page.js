@@ -53,7 +53,8 @@ const FLOW_CSS = `
              font-size: 12px; background: var(--accent); color: #fff; }
   .flow-part { margin-top: 2px; font-style: italic; }
   .flow-notes { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-  .flow-edge-label { position: absolute; transform: translate(-50%, -100%); padding-bottom: 4px;
+  /* On the page's colour, so an edge passes behind the text. */
+  .flow-edge-label { position: absolute; transform: translate(-50%, -50%); padding: 0 4px; background: var(--page);
                      font-size: 12px; color: #444; white-space: nowrap; }
   .flow-edges { position: absolute; inset: 0; width: 100%; height: 100%;
                 overflow: visible; pointer-events: none; }
@@ -110,7 +111,9 @@ function renderStep(step, screen, nameOf) {
   const caption = `<div class="flow-caption"><div class="flow-caption-head">${badge(step.props.id)}<span>${drawnName(step)}</span></div>`
     + (whole === undefined ? "" : `<div class="flow-part">Part of ${nameOf(String(whole))}${place === undefined ? "" : `, in ${esc(place)}`}</div>`)
     + (notes && `<ul class="flow-notes">${notes}</ul>`) + `</div>`;
-  return `<div class="flow-node" data-node="${esc(step.label)}">${renderScreen(screen)}${caption}</div>`;
+  // Where a part goes, for the script to draw it at that region's width.
+  const part = whole === undefined || place === undefined ? "" : ` data-part-of="${esc(whole)}" data-into="${esc(place)}"`;
+  return `<div class="flow-node" data-node="${esc(step.label)}"${part}>${renderScreen(screen)}${caption}</div>`;
 }
 
 // A decision or a terminal: its name in a shape, which is the box an edge

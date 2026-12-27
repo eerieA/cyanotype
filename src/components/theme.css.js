@@ -20,8 +20,8 @@ const WINDOW_BUTTONS = cssImage("0 0 42 10", `<g fill="#8a93a3"><circle cx="5" c
 const LOFI = `
   * { box-sizing: border-box; font-family: system-ui, sans-serif; }
   :root { ${style.SERIES_SHADES.map((c, i) => `--series-${i + 1}: ${c};`).join(" ")} --accent: #3355dd;
-          --padded: ${style.PADDED}px; }
-  body { margin: 0; padding: 32px; background: #f0f0f0; }
+          --padded: ${style.PADDED}px; --page: #f0f0f0; }
+  body { margin: 0; padding: 32px; background: var(--page); }
   ${Object.entries(style.SIZE_TO_FONT).map(([k, px]) => `.size-${k} { font-size: ${px}px; }`).join(" ")}
   .screen { width: ${SCREEN_W}px; margin: 0 auto; background: #fff;
             border: ${SCREEN_BORDER}px solid #ccc; border-radius: 8px; overflow: hidden; }
@@ -171,8 +171,11 @@ const LOFI = `
              border-right: 1px solid #eee; }
   .sidebar > .text { margin-top: 8px; color: #999; }
   /* A side rail runs to the foot of a framed screen, as a bottomnav sinks to
-     it: the columns holding it take the height the bars above leave. */
-  .frame .screen-body > .columns:has(> * > .sidebar) { flex: 1; }
+     it: the columns holding it take the height the bars above leave. So do a
+     framed screen's only columns, which are its panes; where there are several,
+     each is a band of a page and ends with its content. */
+  .frame .screen-body > .columns:has(> * > .sidebar),
+  .frame .screen-body > .columns:not(.columns ~ *, :has(~ .columns)) { flex: 1; }
   .sidebar > .tab { gap: 10px; padding: 10px 12px; border-radius: 6px; }
   .sidebar > .tab-active { background: var(--series-2); color: #fff; text-decoration: none; }
   .sidebar > .tab-active .icon { color: #fff; }
@@ -283,7 +286,7 @@ const WIRE = LOFI + `
 // sizes, which a flow page measures as the browser lays them out (ADR-007).
 const MID = LOFI + `
   :root { --series-1: #dfe3ea; --series-2: #74829b; --series-3: #b7c0cf; --series-4: #3f4a5c;
-          --accent: #74829b; --padded: 20px;
+          --accent: #74829b; --padded: 20px; --page: #eceef2;
           /* The accent for what must stand out: the main action, the current choice. */
           --accent-strong: #4a5872;
           /* Depth has three levels: the page, what is raised on it, and what floats over it. */
@@ -292,7 +295,6 @@ const MID = LOFI + `
   .size-sm { font-size: 12px; } .size-md { font-size: 14px; }
   .size-lg { font-size: 20px; } .size-xl { font-size: 28px; }
   .appbar-title, .playingcard-rank, .progress-ring .progress-value { font-size: 28px; }
-  body { background: #eceef2; }
   /* Unframed only: a frame's border, corners and shadow are its bezel. */
   .screen:not([class*="frame-"]) { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(20, 26, 38, .08); }
   .screen-title { background: #fff; color: #141a26; border-bottom-color: #eef0f3; }

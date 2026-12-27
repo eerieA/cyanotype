@@ -210,7 +210,7 @@ button: {
   needs neither: unwritten, it is off. ADR-008 records why defaults are filled here
   and not by the validator.
 - `childProps` (optional) → props the entry grants its *direct children*, whatever
-  their type: `columns` grants `span:`, `screen` grants `anchor:`. The validator
+  their type: `columns`, `column` and `sidebar` grant `span:`, `screen` grants `anchor:`. The validator
   checks a node's props against its own entry and its parent's grant. A granted
   prop's optional `style(value)` is applied by the renderer to a wrapper around the
   child, because `render(node, kids, ctx)` cannot see a parent. This keeps both

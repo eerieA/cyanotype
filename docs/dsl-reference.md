@@ -89,6 +89,12 @@ Also takes the [stacking props](#stacking-props).
 
 Also takes the [region name](#region-name).
 
+Its direct children take:
+
+| Prop | Takes | Unwritten | |
+|---|---|---|---|
+| `span:` | number | its content's height | This child's share of the height left over, as a ratio to its siblings' spans, such as two panes that divide a window. |
+
 ### `row`
 
 Lays its children out left to right, each as wide as its content. Use [`column`](#column) to stack them, and [`columns`](#columns) for a page's side-by-side regions.
@@ -383,7 +389,7 @@ button ["<label>"] [variant:default|primary]
 A text field the user types into. Use [`search`](#search) for a search field, and [`field`](#field) to put a label over it.
 
 ```
-input [placeholder:<text>] [value:<text>] [variant:default|underline]
+input [placeholder:<text>] [value:<text>] [variant:default|underline] [name:<text>]
 ```
 
 | Prop | Takes | Unwritten | |
@@ -391,6 +397,8 @@ input [placeholder:<text>] [value:<text>] [variant:default|underline]
 | `placeholder:` | text | an empty field | The hint drawn in the empty field. |
 | `value:` | text | nothing typed, so the hint shows | What the user has typed, drawn in place of the hint. |
 | `variant:` | `default`, `underline` | `default` | `underline` draws a line under the field instead of a box around it, as some forms do throughout. |
+
+Also takes the [region name](#region-name).
 
 ### `link`
 
@@ -423,7 +431,7 @@ State flags: `active` (see [state flags](#state-flags)).
 A search field. Use [`input`](#input) for any other text field.
 
 ```
-search [placeholder:<text>] [value:<text>] [icon:<text>]
+search [placeholder:<text>] [value:<text>] [icon:<text>] [name:<text>]
 ```
 
 | Prop | Takes | Unwritten | |
@@ -431,6 +439,8 @@ search [placeholder:<text>] [value:<text>] [icon:<text>]
 | `placeholder:` | text | an empty field | The hint drawn in the empty field. |
 | `value:` | text | nothing typed, so the hint shows | What the user has typed, drawn in place of the hint. |
 | `icon:` | text | no icon | An icon at the field's end, by any name (see [icon names](#icon-names)). |
+
+Also takes the [region name](#region-name).
 
 ### `checkbox`
 
@@ -562,6 +572,12 @@ sidebar [name:<text>] [{ … }]
 
 Also takes the [region name](#region-name).
 
+Its direct children take:
+
+| Prop | Takes | Unwritten | |
+|---|---|---|---|
+| `span:` | number | its content's height | This child's share of the height left over, as a ratio to its siblings' spans, such as two panes that divide a window. |
+
 ### `listitem`
 
 One row of a list, such as a message or a job post: its title, and its children under the title. A [`button`](#button), [`link`](#link) or [`select`](#select) among them sits at the row's end.
@@ -653,7 +669,7 @@ table {
 
 | Prop | Takes | Unwritten | |
 |---|---|---|---|
-| `name:` | text | no name | Names this region of the screen, so that a flow can refer to it. Never drawn. |
+| `name:` | text | no name | Names this part of the screen, so that a flow can refer to it. Never drawn. |
 
 ### State flags
 
@@ -711,7 +727,7 @@ step "<label>" [id:<text>] [caption:<text>] [like:<text>] [part-of:<text>] [into
 | `caption:` | text | the name | Text drawn in place of the node's name, where the two must differ: two nodes may draw the same text, but no two share a name. |
 | `like:` | text | a node drawing an earlier node's text gets a warning asking whether they are one node | The name of another node that draws the same text, to say the two are different nodes meant to look alike. |
 | `part-of:` | text | a whole screen | The name of the screen this one is only a part of, such as a panel that opens in it or a sidebar in another state. Everything else in that screen stays as it is, so it is not written again. Drawn under the caption; `into:` can say where in the screen the part goes. |
-| `into:` | text | the place is not said | Where in the `part-of:` screen this part goes: a region's `name:`, or an element's label. Only with `part-of:`. |
+| `into:` | text | the place is not said | Where in the `part-of:` screen this part goes: a region's `name:`, or an element's label. A screen with no `frame:` is drawn as wide as the region. Only with `part-of:`. |
 | `row:` | number | the row after the column's previous node | The row of its column the node sits in, counted from 1. Nodes given one row stack in source order. |
 
 Example:

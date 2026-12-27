@@ -102,7 +102,7 @@ function fillPercent(value, max) {
   return Math.min(100, Math.max(0, (Number(value) / max) * 100));
 }
 
-// A region's `name:` as an attribute, or nothing when it has none.
+// A region's or a field's `name:` as an attribute, or nothing when it has none.
 const nameAttr = (props) => (props.name === undefined ? "" : ` data-name="${esc(props.name)}"`);
 
 function esc(s) {

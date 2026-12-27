@@ -1,13 +1,13 @@
 // The flow page's script (ADR-007). It runs in the viewer's browser when the
-// page loads, measures each node and each addressed control or region where the
-// browser laid them out, writes those boxes into the page as the anchor table,
+// page loads, draws each partial screen at its region's width, measures each
+// node and each addressed control or region where the browser laid them out, writes those boxes into the page as the anchor table,
 // and draws the edges over the screens. page.js inlines it with toString(), so
 // it must not refer to anything outside its own body.
 //
 // The compiler has resolved every name before this runs (flow/validate.js), so
 // what is left to fail here is finding the place in the screen's markup, which
-// ADR-004 forbids marking for a flow. A region is found by the name its own
-// source gives it (`data-name`), and a control by its text: the one element in
+// ADR-004 forbids marking for a flow. A region or a field is found by the name
+// its own source gives it (`data-name`), and a control by its text: the one element in
 // the screen's body whose whole text is the quoted label, the deepest where a
 // wrapper's text is the same. The compiler has checked that exactly one
 // element in the source carries that label, but a screen can also draw text
@@ -45,6 +45,27 @@ function drawFlows() {
     return el;
   }
 
+  // A step's part-of: screen that names a region with into: is drawn as wide as
+  // that region. The whole is sized first, since it can be a part itself. A part
+  // keeps its own width when it has a frame:, when this flow has no step for the
+  // whole, or when into: names a control by its label. The width is scaled from
+  // the one measured, because a stop can draw the two screens at different zooms.
+  function sizeParts(nodes) {
+    const sized = new Set();
+    const size = (node) => {
+      const whole = nodes.get(node.dataset.partOf);
+      if (whole === undefined || sized.has(node)) return;
+      sized.add(node);
+      size(whole);
+      const screen = node.querySelector(":scope > .screen");
+      const region = [...whole.querySelectorAll("[data-name]")].find((el) => el.dataset.name === node.dataset.into);
+      if (screen === null || region === undefined) return;
+      const scale = region.getBoundingClientRect().width / screen.getBoundingClientRect().width;
+      screen.style.width = `${parseFloat(getComputedStyle(screen).width) * scale}px`;
+    };
+    nodes.forEach(size);
+  }
+
   // How far an edge stays off a screen's side, which clears a device's bezel
   // (drawn outside the screen's box) and leaves the arrowhead room.
   const CLEAR = 14;
@@ -63,7 +84,8 @@ function drawFlows() {
   // control that the other is not over, which takes a turn beside the source.
   function straight(source, target) {
     const down = target.node.y > source.node.y;
-    const start = { x: source.dropX ?? source.box.x + source.box.w / 2, y: down ? source.box.y + source.box.h : source.box.y };
+    const inset = source.region ? CLEAR : 0;
+    const start = { x: source.dropX ?? source.box.x + source.box.w / 2, y: down ? source.box.y + source.box.h - inset : source.box.y + inset };
     const over = target.dropX === undefined && start.x > target.box.x && start.x < target.box.x + target.box.w;
     const x = over || (target.isNode && !source.region) ? start.x : target.dropX ?? target.box.x + target.box.w / 2;
     const y = down ? target.box.y - off(target) : target.box.y + target.box.h + off(target);
@@ -158,8 +180,10 @@ function drawFlows() {
   // "left", "right" or "". Gives each place that turns its `bottom`: as a
   // source, a start, the path to its level and that level, and as a target, an
   // entry. Returns how far down each node's levels reach, which stays inside
-  // the gap between two nodes however many there are.
+  // the gap between two nodes however many there are. A region and one inside it
+  // can come to the same point, so points under one node are kept APART.
   const LEVELS = 30;
+  const APART = 8;
   function bottoms(ends) {
     const groups = (list, keyOf) => {
       const by = new Map();
@@ -172,6 +196,12 @@ function drawFlows() {
       const order = [...turning("left"), ...turning(""), ...turning("right").reverse()];
       order.forEach((e, i) => { e.place.dropX = round(e.place.box.x + (e.place.box.w * (i + 1)) / (order.length + 1)); });
     }
+    for (const group of groups(ends, (e) => e.name)) {
+      group.sort((a, b) => a.place.dropX - b.place.dropX);
+      group.forEach(({ place }, i) => {
+        if (i > 0 && place.dropX - group[i - 1].place.dropX < 1) place.dropX = group[i - 1].place.dropX + APART;
+      });
+    }
     const levels = new Map();
     for (const group of groups(ends.filter((e) => e.turns), (e) => e.name)) {
       const order = [...group.filter((e) => e.turns === "right").sort((a, b) => b.place.dropX - a.place.dropX),
@@ -179,7 +209,7 @@ function drawFlows() {
       const step = Math.min(CLEAR, LEVELS / order.length);
       order.forEach(({ place }, i) => {
         const x = place.dropX;
-        const edge = place.box.y + place.box.h;
+        const edge = place.box.y + place.box.h + off(place);
         const y = round(place.whole.y + place.whole.h + step * (i + 1));
         place.bottom = { start: { x, y: edge }, points: [`V${y}`], y, entry: { entryY: y, tail: `H${x}V${edge}` } };
       });
@@ -259,6 +289,55 @@ function drawFlows() {
     e.labelAt = { x: last.x, y: e.entryY };
   }
 
+  // The straight pieces of an edge's path, as [x1, y1, x2, y2].
+  function piecesOf(d) {
+    let [x, y] = /^M(\S+) ([\d.-]+)/.exec(d).slice(1).map(Number);
+    return [...d.matchAll(/([HV])([\d.-]+)/g)].map(([, axis, value]) => {
+      const from = [x, y];
+      if (axis === "H") x = Number(value); else y = Number(value);
+      return [...from, x, y];
+    });
+  }
+
+  // A label sits just above its edge's last turn (`labelAt`) where that is clear,
+  // and otherwise on the clearest place along its own edge, the nearest first.
+  // Covering another label is worst, then another edge or what the page draws,
+  // then a second piece of its own edge.
+  const LABEL_STEP = 8;
+  function placeLabels(flow, origin, edges) {
+    const meets = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    const boxOf = ([x1, y1, x2, y2]) => ({ x: Math.min(x1, x2) - 1, y: Math.min(y1, y2) - 1, w: Math.abs(x2 - x1) + 2, h: Math.abs(y2 - y1) + 2 });
+    const lines = edges.map((e) => piecesOf(e.d).map(boxOf));
+    const drawn = [...flow.querySelectorAll(".screen, .flow-shape, .flow-caption-head > *, .flow-part, .flow-notes, .flow-stage, .flow-name")]
+      .map((el) => boxIn(origin, el));
+    const taken = [];
+    edges.forEach((e, i) => {
+      if (e.labelEl === undefined) return;
+      const { w, h } = boxIn(origin, e.labelEl);
+      const boxAt = ({ x, y }) => ({ x: x - w / 2, y: y - h / 2, w, h });
+      const count = (boxes, box) => boxes.filter((b) => meets(box, b)).length;
+      const others = lines.filter((_, j) => j !== i).flat();
+      const first = { x: e.labelAt.x, y: e.labelAt.y - 4 - h / 2, on: -1 };
+      const cost = (spot) => {
+        const box = boxAt(spot);
+        const room = { x: box.x - 6, y: box.y - 3, w: w + 12, h: h + 6 };
+        const own = lines[i].filter((_, k) => k !== spot.on);
+        return 100 * count(taken, room) + 10 * (count(others, room) + count(drawn, room)) + count(own, box);
+      };
+      const along = piecesOf(e.d).flatMap(([x1, y1, x2, y2], on) => {
+        const n = Math.ceil((Math.abs(x2 - x1) + Math.abs(y2 - y1)) / LABEL_STEP);
+        return Array.from({ length: Math.max(0, n - 1) }, (_, k) =>
+          ({ x: x1 + ((x2 - x1) * (k + 1)) / n, y: y1 + ((y2 - y1) * (k + 1)) / n, on }));
+      });
+      const distance = (spot) => Math.abs(spot.x - first.x) + Math.abs(spot.y - first.y);
+      const [best] = [first, ...along].map((spot) => ({ spot, cost: cost(spot) }))
+        .sort((a, b) => a.cost - b.cost || distance(a.spot) - distance(b.spot));
+      taken.push(boxAt(best.spot));
+      e.labelEl.style.left = `${best.spot.x}px`;
+      e.labelEl.style.top = `${best.spot.y}px`;
+    });
+  }
+
   function draw(flow, svg, e) {
     svg.append(svgEl("path", { class: "flow-edge", d: e.d, "marker-end": "url(#flow-arrow)" }));
     if (!e.source.isNode) svg.append(svgEl("circle", { class: "flow-dot", cx: e.start.x, cy: e.start.y, r: 3 }));
@@ -266,17 +345,20 @@ function drawFlows() {
       const label = document.createElement("div");
       label.className = "flow-edge-label";
       label.textContent = e.label;
-      label.style.left = `${e.labelAt.x}px`;
-      label.style.top = `${e.labelAt.y}px`;
       flow.append(label);
+      e.labelEl = label;
     }
   }
+
+  // Every flow's parts first: one flow's width can move the flows beside it.
+  const nodesOf = (flow) => new Map([...flow.querySelectorAll(".flow-node")].map((n) => [n.dataset.node, n]));
+  for (const flow of document.querySelectorAll(".flow")) sizeParts(nodesOf(flow));
 
   for (const flow of document.querySelectorAll(".flow")) {
     const origin = flow.getBoundingClientRect();
     const svg = flow.querySelector(".flow-edges");
     const edges = JSON.parse(flow.querySelector(".flow-edge-list").textContent);
-    const nodes = new Map([...flow.querySelectorAll(".flow-node")].map((n) => [n.dataset.node, n]));
+    const nodes = nodesOf(flow);
     // A step's box is its screen; a decision's or a terminal's is its shape.
     const shapeOf = (name) => nodes.get(name).querySelector(".screen, .flow-shape");
     const colOf = (name) => Number(nodes.get(name).parentElement.dataset.col);
@@ -314,7 +396,9 @@ function drawFlows() {
       }
       const box = boxIn(origin, hits[0]);
       anchors.push({ node: name, [end]: wanted, ...box });
-      return { box, node, whole, isNode: false, region: region.length > 0 ? wanted : "",
+      // A named field is a control: only what holds other things is a region.
+      const isRegion = region.length > 0 && !hits[0].matches(".input");
+      return { box, node, whole, isNode: false, region: isRegion ? wanted : "",
         hemmed: (side) => hemmedIn(body, hits[0], side), crossed: (side) => crossed(body, hits[0], side) };
     };
 
@@ -380,6 +464,7 @@ function drawFlows() {
     for (const group of gaps.values()) lanes(group);
     for (const e of placed) if (e.crossings) through(e);
     for (const e of placed) draw(flow, svg, e);
+    placeLabels(flow, origin, placed);
     flow.querySelector(".flow-anchors").textContent = JSON.stringify(anchors);
   }
 }
