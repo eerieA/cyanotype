@@ -16,5 +16,6 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# A folder for misc temporary files
+# Folders for misc temp and self-reminder files
 tmp/
+docs/priv-notes/
