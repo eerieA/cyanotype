@@ -31,18 +31,18 @@ screen "Login" {
 
 compiles to a phone-width login card, with its two buttons aligned right and "Sign in" as the primary action.
 
-To try it quickly, open the [playground](https://eeriea.github.io/cyanotype/). It compiles the source as you type, and Copy link turns a source into a URL you can paste into an issue or a chat. Its Structure tab outlines the source and describes the type at the caret: what it takes, and what the line you are on writes. Its Graph tab draws each flow as a plain graph of its nodes and edges, without the screens.
+To try it quickly, open the [playground](https://eeriea.github.io/cyanotype/). It compiles the source as you type, and Copy link turns a source into a URL you can paste into an issue or a chat. Its Structure tab outlines the source and describes the type at the caret. Its Graph tab draws each flow as a plain graph of its nodes and edges.
 
 ## Quick start
 
-Requires [Node](https://nodejs.org) (tested on v24). There are no dependencies, needing no `npm install`.
+Requires [Node](https://nodejs.org) (tested on v24). There are no dependencies (no `npm install` needed).
 
 Cyanotype is not on npm yet. If you would rather install it from there, [open an issue](https://github.com/eerieA/cyanotype/issues) and I will publish it.
 
 Until then, another project can install it from GitHub, pinned to a release tag:
 
 ```bash
-npm install --save-dev github:eerieA/cyanotype#v0.2.1
+npm install --save-dev github:eerieA/cyanotype#<realease-tag>
 npx cyanotype screen.ui build/screen.html
 ```
 
