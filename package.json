@@ -1,6 +1,6 @@
 {
   "name": "cyanotype",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "private": true,
   "description": "A text-based DSL for authoring static UI/UX wireframes and screen flows, compiled to standalone HTML.",
   "license": "MIT",
