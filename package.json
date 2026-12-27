@@ -9,7 +9,9 @@
     "url": "git+https://github.com/eerieA/cyanotype.git"
   },
   "scripts": {
-    "test": "node test/smoke.mjs"
+    "test": "node test/smoke.mjs",
+    "preversion": "npm test",
+    "release": "npm version -m \"Release version %s\""
   },
   "bin": {
     "cyanotype": "src/cli.js"

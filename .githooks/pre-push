@@ -1,0 +1,33 @@
+#!/bin/sh
+# Reject a version tag that disagrees with package.json at the tagged commit.
+# Checked at push because git has no hook that can block `git tag` itself.
+
+failed=""
+
+# Git feeds one line per ref being pushed. A deleted ref has an all-zero hash.
+while read -r local_ref local_sha remote_ref remote_sha; do
+	case "$remote_ref" in
+		refs/tags/v[0-9]*) ;;
+		*) continue ;;
+	esac
+	case "$local_sha" in
+		*[!0]*) ;;
+		*) continue ;;
+	esac
+
+	tag=${remote_ref#refs/tags/}
+	version=$(git show "$local_sha^{commit}:package.json" |
+		sed -n 's/^  "version": "\(.*\)".*/\1/p')
+
+	if [ "$tag" != "v$version" ]; then
+		echo "Tag $tag points at a commit where package.json says \"$version\"." >&2
+		failed=1
+	fi
+done
+
+if [ -n "$failed" ]; then
+	echo "Nothing was pushed. Delete the tag (git tag -d <tag>), then make the release with:" >&2
+	echo "    npm run release -- patch    (or minor, major, or an exact version)" >&2
+	echo "To push anyway: git push --no-verify" >&2
+	exit 1
+fi
