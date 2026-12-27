@@ -42,7 +42,7 @@ Cyanotype is not on npm yet. If you would rather install it from there, [open an
 Until then, another project can install it from GitHub, pinned to a release tag:
 
 ```bash
-npm install --save-dev github:eerieA/cyanotype#v0.1.0
+npm install --save-dev github:eerieA/cyanotype#v0.2.1
 npx cyanotype screen.ui build/screen.html
 ```
 
